@@ -24,8 +24,19 @@ function integer(value, { min = 1, max = Number.MAX_SAFE_INTEGER } = {}) {
   return Number.isSafeInteger(parsed) && parsed >= min && parsed <= max ? parsed : null
 }
 
-function onlyFields(query, allowed) {
-  if (Object.keys(query).some(key => !allowed.has(key))) {
+function onlyFields(query, allowed, diagnostic) {
+  const unsupportedFields = Object.keys(query).filter(key => !allowed.has(key))
+  if (unsupportedFields.length) {
+    if (diagnostic) {
+      console.warn(JSON.stringify({
+        event: 'query-validation-rejected',
+        requestPath: diagnostic.requestPath,
+        queryParameterNames: unsupportedFields.slice(0, 20).map(key => key.slice(0, 100)),
+        additionalQueryParameterCount: Math.max(0, unsupportedFields.length - 20),
+        deploymentCommitSha: process.env.VERCEL_GIT_COMMIT_SHA || 'unknown',
+        validationLayer: diagnostic.validationLayer,
+      }))
+    }
     throw new RequestError(400, 'A query parameter is not supported.')
   }
 }
@@ -90,8 +101,11 @@ function parseSearchQuery(query) {
   return new URLSearchParams({ query: query.query.trim(), page: String(page) })
 }
 
-function parseTrendWindow(query) {
-  onlyFields(query, new Set(['page', 'window']))
+function parseTrendWindow(query, requestPath) {
+  onlyFields(query, new Set(['page', 'window']), {
+    requestPath,
+    validationLayer: 'backend/tmdb.js:parseTrendWindow',
+  })
   const page = query.page === undefined ? 1 : integer(query.page, { max: MAX_PAGE })
   const window = query.window === undefined ? 'week' : query.window
   if (page === null) throw new RequestError(400, 'Page must be an integer between 1 and 500.')
@@ -225,7 +239,7 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
     const category = type === 'movies' ? 'movie' : 'tv'
     router.get(`/${prefix}/trending`, (request, response, next) => {
       send(request, response, next, async () => {
-        const { page, window } = parseTrendWindow(request.query)
+        const { page, window } = parseTrendWindow(request.query, `${request.baseUrl}${request.path}`)
         return fetchPayload({
           path: `/trending/${category}/${window}`,
           params: new URLSearchParams({ page: String(page) }),
