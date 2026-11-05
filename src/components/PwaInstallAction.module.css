@@ -1,0 +1,127 @@
+.installButton {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(229, 9, 20, 0.5);
+  border-radius: 6px;
+  background: rgba(229, 9, 20, 0.08);
+  color: #f0d7d8;
+  font-size: 0.73rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.installButton:hover {
+  border-color: var(--accent);
+  background: rgba(229, 9, 20, 0.18);
+  color: #fff;
+}
+
+.installButton svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.guideBackdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.78);
+  place-items: center;
+}
+
+.guide {
+  position: relative;
+  width: min(100%, 430px);
+  padding: 1.8rem;
+  border: 1px solid #333;
+  border-radius: 10px;
+  background: #141414;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.65);
+}
+
+.close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #222;
+  color: #fff;
+  font-size: 1.4rem;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.guide h2 {
+  margin: 0.45rem 2rem 1rem 0;
+  color: #fff;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.guide ol {
+  display: grid;
+  gap: 0.7rem;
+  padding-left: 1.3rem;
+  color: #ddd;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.guide li::marker {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.guide li span {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #282828;
+  color: #fff;
+  font-weight: 800;
+  place-items: center;
+}
+
+.note {
+  margin-top: 1rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 820px) {
+  .installButton {
+    min-width: 42px;
+    width: 42px;
+    padding: 0;
+  }
+
+  .installButton span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,391 @@
+.overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+  opacity: 1;
+  transition: opacity 850ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.atmosphere {
+  position: absolute;
+  z-index: -1;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(116, 0, 8, 0.38), transparent 36%),
+    radial-gradient(ellipse at 50% 100%, rgba(48, 0, 4, 0.42), transparent 48%);
+  opacity: 0;
+  animation: atmosphere-on 3.2s 0.15s ease-out forwards, atmosphere-breathe 5s 3.5s ease-in-out infinite alternate;
+}
+
+.overlay::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.84) 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.brandReveal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(90vw, 680px);
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  margin-top: -1.5vh;
+}
+
+.emblemWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(160px, 33vw, 330px);
+  height: clamp(170px, 36vw, 350px);
+  margin-bottom: clamp(0.1rem, 1vw, 0.75rem);
+  transform: rotateX(10deg);
+  animation: emblem-arrive 1.85s 1.05s cubic-bezier(0.16, 0.8, 0.24, 1) both;
+}
+
+.emblem {
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.9));
+  animation: emblem-ignite 1.1s 2.85s ease-out both;
+}
+
+.emblemDepth {
+  fill: url("#aflix-metal-edge");
+  stroke: #36070a;
+  stroke-width: 1.5;
+}
+
+.emblemFace {
+  fill: url("#aflix-metal-face");
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.1;
+}
+
+.emblemCrossbar {
+  fill: #aeb1b7;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1;
+}
+
+.emblemLight {
+  fill: none;
+  stroke: url("#aflix-light-pass");
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: emblem-light-pass 1s 3.15s ease-out forwards;
+}
+
+.emblemFlare {
+  position: absolute;
+  z-index: 0;
+  right: -25%;
+  bottom: 10%;
+  left: -25%;
+  height: 16%;
+  background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.1), rgba(255, 36, 44, 0.9), rgba(229, 9, 20, 0.1), transparent);
+  filter: blur(16px);
+  opacity: 0;
+  transform: scaleX(0.2);
+  animation: flare-sweep 1.25s 3s ease-out both;
+}
+
+.wordmark {
+  color: #fff;
+  font-size: clamp(2.1rem, 6vw, 4.2rem);
+  font-weight: 900;
+  letter-spacing: clamp(0.42rem, 2.8vw, 1.15rem);
+  padding-left: clamp(0.42rem, 2.8vw, 1.15rem);
+  line-height: 1;
+  text-shadow: 0 0 26px rgba(255, 255, 255, 0.22), 0 0 44px rgba(229, 9, 20, 0.24);
+  opacity: 0;
+  animation: wordmark-reveal 0.9s 4.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tagline {
+  margin-top: 1rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: clamp(0.66rem, 1.6vw, 0.86rem);
+  font-weight: 500;
+  letter-spacing: clamp(0.12rem, 0.7vw, 0.32rem);
+  text-transform: uppercase;
+  text-align: center;
+  opacity: 0;
+  animation: tagline-reveal 0.8s 4.7s ease-out forwards;
+}
+
+.lightStreak {
+  position: absolute;
+  z-index: -1;
+  left: -45vw;
+  width: 42vw;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.08), rgba(255, 33, 42, 0.85), rgba(255, 150, 150, 0.45), transparent);
+  box-shadow: 0 0 12px rgba(229, 9, 20, 0.7), 0 0 32px rgba(229, 9, 20, 0.34);
+  opacity: 0;
+  transform: rotate(-12deg);
+}
+
+.streakOne {
+  top: 34%;
+  animation: streak-cross 1.5s 0.9s ease-out both;
+}
+
+.streakTwo {
+  top: 67%;
+  height: 2px;
+  animation: streak-cross 1.35s 2.45s ease-out both;
+}
+
+.streakThree {
+  top: 46%;
+  width: 32vw;
+  animation: streak-cross 1.2s 3.35s ease-out both;
+}
+
+.particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particles i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #ff6b70;
+  box-shadow: 0 0 9px 2px rgba(229, 9, 20, 0.55);
+  opacity: 0;
+  animation: particle-rise 4s ease-in-out infinite;
+}
+
+.particleOne { left: 22%; top: 72%; animation-delay: 0.2s; }
+.particleTwo { left: 74%; top: 62%; animation-delay: 1.1s; }
+.particleThree { left: 34%; top: 82%; animation-delay: 1.7s; }
+.particleFour { left: 66%; top: 78%; animation-delay: 0.8s; }
+.particleFive { left: 43%; top: 70%; animation-delay: 2.2s; }
+.particleSix { left: 58%; top: 86%; animation-delay: 1.45s; }
+
+.controls {
+  position: absolute;
+  z-index: 2;
+  top: max(1.25rem, env(safe-area-inset-top));
+  right: max(1.5rem, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  opacity: 0;
+  animation: controls-reveal 0.6s 0.5s ease-out forwards;
+}
+
+.soundButton,
+.skipButton {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font: inherit;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+.soundButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(18, 18, 18, 0.58);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.soundIndicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #777;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.soundEnabled .soundIndicator {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.8);
+}
+
+.soundButton:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.soundButton:hover,
+.skipButton:hover {
+  color: #fff;
+}
+
+.soundButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.skipButton span {
+  display: inline-block;
+  margin-left: 0.2rem;
+  color: var(--accent);
+  font-size: 1.15rem;
+  vertical-align: -1px;
+  transition: transform 180ms ease;
+}
+
+.skipButton:hover span {
+  transform: translateX(3px);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes atmosphere-on {
+  to { opacity: 1; }
+}
+
+@keyframes atmosphere-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+@keyframes emblem-arrive {
+  from { opacity: 0; transform: translateY(34px) rotateX(28deg) scale(0.72); filter: brightness(0.08) blur(7px); }
+  to { opacity: 1; transform: translateY(0) rotateX(10deg) scale(1); filter: brightness(0.72) blur(0); }
+}
+
+@keyframes emblem-ignite {
+  from { filter: brightness(0.7) drop-shadow(0 18px 22px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px rgba(229, 9, 20, 0.08)); }
+  40% { filter: brightness(1.45) drop-shadow(0 18px 22px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 58px rgba(229, 9, 20, 0.92)); }
+  to { filter: brightness(1.08) drop-shadow(0 18px 22px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 26px rgba(229, 9, 20, 0.42)); }
+}
+
+@keyframes flare-sweep {
+  0% { opacity: 0; transform: scaleX(0.2); }
+  30% { opacity: 1; }
+  100% { opacity: 0.45; transform: scaleX(1); }
+}
+
+@keyframes wordmark-reveal {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@keyframes tagline-reveal {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes emblem-light-pass {
+  0% { opacity: 0; stroke-dashoffset: 1; }
+  18% { opacity: 1; }
+  100% { opacity: 0.55; stroke-dashoffset: 0; }
+}
+
+@keyframes controls-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes streak-cross {
+  0% { opacity: 0; transform: translateX(0) rotate(-12deg); }
+  18% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(210vw) rotate(-12deg); }
+}
+
+@keyframes particle-rise {
+  0%, 100% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.6); }
+  35% { opacity: 0.75; }
+  75% { opacity: 0.35; transform: translate3d(14px, -38px, 0) scale(1); }
+}
+
+@media (max-width: 600px) {
+  .emblemWrap {
+    width: clamp(150px, 48vw, 230px);
+    height: clamp(160px, 52vw, 245px);
+  }
+
+  .brandReveal { margin-top: -2vh; }
+
+  .controls {
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    gap: 0.8rem;
+  }
+
+  .soundButton,
+  .skipButton {
+    font-size: 0.7rem;
+  }
+
+  .soundButton {
+    gap: 0.35rem;
+    padding: 0.4rem 0.58rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .overlay::after,
+  .atmosphere,
+  .emblemWrap,
+  .emblem,
+  .emblemLight,
+  .emblemFlare,
+  .wordmark,
+  .tagline,
+  .lightStreak,
+  .particles i {
+    animation: none;
+    transition: none;
+    filter: none;
+    transform: none;
+  }
+
+  .atmosphere {
+    opacity: 0.55;
+  }
+
+  .emblem,
+  .wordmark,
+  .tagline,
+  .emblemLight,
+  .controls {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run vercel:build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{certs/supabase-ca.crt/supabase-ca.crt,node_modules/argon2/prebuilds/**}"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/admin",
+      "destination": "/admin/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index",
+      "transforms": [
+        {
+          "type": "request.path",
+          "op": "set",
+          "args": "/api/:path*"
+        }
+      ]
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/:path((?!assets/)(?!.*\\.).*)",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/watch/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}

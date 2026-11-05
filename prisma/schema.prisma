@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MediaType {
+  MOVIE
+  TV
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum MoviePublicationStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+  ARCHIVED
+}
+
+enum TVPublicationStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+  ARCHIVED
+}
+
+enum AdminAuditAction {
+  MOVIE_IMPORTED
+  SETTINGS_UPDATED
+  MOVIE_PUBLISHED
+  MOVIE_HIDDEN
+  MOVIE_FEATURED
+  MOVIE_UNFEATURED
+  MOVIE_ARCHIVED
+}
+
+enum TVAdminAuditAction {
+  TV_SERIES_IMPORTED
+  TV_SETTINGS_UPDATED
+  TV_SERIES_PUBLISHED
+  TV_SERIES_HIDDEN
+  TV_SERIES_FEATURED
+  TV_SERIES_UNFEATURED
+  TV_SERIES_ARCHIVED
+}
+
+model User {
+  id                         String              @id @default(cuid())
+  email                      String              @unique
+  passwordHash               String
+  role                       UserRole            @default(USER)
+  createdAt                  DateTime            @default(now())
+  updatedAt                  DateTime            @updatedAt
+  profile                    Profile?
+  sessions                   Session[]
+  watchlist                  WatchlistEntry[]
+  activity                   RecentActivity[]
+  createdMovieCatalogEntries MovieCatalogEntry[] @relation("MovieCatalogCreatedBy")
+  updatedMovieCatalogEntries MovieCatalogEntry[] @relation("MovieCatalogUpdatedBy")
+  movieAdminAuditLogs        AdminAuditLog[]     @relation("MovieAdminAuditActor")
+  createdTVCatalogEntries    TVCatalogEntry[]    @relation("TVCatalogCreatedBy")
+  updatedTVCatalogEntries    TVCatalogEntry[]    @relation("TVCatalogUpdatedBy")
+  tvAdminAuditLogs           TVAdminAuditLog[]   @relation("TVAdminAuditActor")
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  displayName String?
+  avatarUrl   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  tokenHash      String   @unique
+  userId         String
+  expiresAt      DateTime
+  isAdminSession Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  lastSeenAt     DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model WatchlistEntry {
+  id         String    @id @default(cuid())
+  userId     String
+  mediaType  MediaType
+  tmdbId     Int
+  title      String
+  posterPath String?
+  addedAt    DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaType, tmdbId])
+  @@index([userId, addedAt])
+}
+
+model RecentActivity {
+  id            String    @id @default(cuid())
+  userId        String
+  mediaType     MediaType
+  tmdbId        Int
+  title         String
+  posterPath    String?
+  seasonNumber  Int?
+  episodeNumber Int?
+  openedAt      DateTime  @default(now())
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, openedAt])
+  @@index([userId, mediaType, tmdbId])
+}
+
+model MovieCatalogEntry {
+  id                   String                 @id @default(cuid())
+  tmdbId               Int                    @unique
+  status               MoviePublicationStatus @default(DRAFT)
+  isFeatured           Boolean                @default(false)
+  displayOrder         Int?
+  title                String
+  overview             String?
+  posterPath           String?
+  backdropPath         String?
+  releaseDate          DateTime?              @db.Date
+  genreIds             Int[]                  @default([])
+  metadataLastSyncedAt DateTime?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  createdById          String?
+  updatedById          String?
+
+  createdBy User?           @relation("MovieCatalogCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy User?           @relation("MovieCatalogUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  auditLogs AdminAuditLog[]
+
+  @@index([status, isFeatured, displayOrder])
+  @@index([status, updatedAt])
+  @@index([genreIds], type: Gin)
+}
+
+model AdminAuditLog {
+  id                         String           @id @default(cuid())
+  administratorId            String?
+  administratorIdSnapshot    String
+  administratorEmailSnapshot String
+  entryId                    String
+  action                     AdminAuditAction
+  beforeSettings             Json?            @db.JsonB
+  afterSettings              Json             @db.JsonB
+  createdAt                  DateTime         @default(now())
+
+  administrator User?             @relation("MovieAdminAuditActor", fields: [administratorId], references: [id], onDelete: SetNull)
+  entry         MovieCatalogEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+
+  @@index([entryId, createdAt])
+  @@index([administratorId, createdAt])
+  @@index([action, createdAt])
+}
+
+model TVCatalogEntry {
+  id                   String              @id @default(cuid())
+  tmdbId               Int                 @unique
+  status               TVPublicationStatus @default(DRAFT)
+  isFeatured           Boolean             @default(false)
+  displayOrder         Int?
+  name                 String
+  overview             String?
+  posterPath           String?
+  backdropPath         String?
+  firstAirDate         DateTime?           @db.Date
+  genreIds             Int[]               @default([])
+  metadataLastSyncedAt DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  createdById          String?
+  updatedById          String?
+
+  createdBy User?             @relation("TVCatalogCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy User?             @relation("TVCatalogUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  auditLogs TVAdminAuditLog[]
+
+  @@index([status, isFeatured, displayOrder])
+  @@index([status, updatedAt])
+  @@index([genreIds], type: Gin)
+}
+
+model TVAdminAuditLog {
+  id                         String             @id @default(cuid())
+  administratorId            String?
+  administratorIdSnapshot    String
+  administratorEmailSnapshot String
+  entryId                    String
+  action                     TVAdminAuditAction
+  beforeSettings             Json?              @db.JsonB
+  afterSettings              Json               @db.JsonB
+  createdAt                  DateTime           @default(now())
+
+  administrator User?          @relation("TVAdminAuditActor", fields: [administratorId], references: [id], onDelete: SetNull)
+  entry         TVCatalogEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+
+  @@index([entryId, createdAt])
+  @@index([administratorId, createdAt])
+  @@index([action, createdAt])
+}

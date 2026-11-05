@@ -1,0 +1,41 @@
+{
+  "name": "cinescope",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "customer:dev": "vite --host localhost --port 5173",
+    "admin:dev": "vite --config apps/admin/vite.config.js",
+    "server": "node backend/server.js",
+    "server:dev": "node --watch backend/server.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "admin:promote": "node backend/provision-admin.js",
+    "test": "node --test",
+    "build": "vite build",
+    "admin:build": "vite build --config apps/admin/vite.config.js",
+    "vercel": "npm run vercel:build",
+    "vercel:build": "node scripts/vercel-build.js",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "argon2": "^0.45.2",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.3",
+    "helmet": "^8.3.0",
+    "pg": "8.16.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "prisma": "7.10.1",
+    "supertest": "^7.3.1",
+    "vite": "^5.4.2"
+  }
+}

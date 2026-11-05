@@ -1,0 +1,205 @@
+.authPage {
+  display: grid;
+  min-height: min(760px, calc(100vh - 190px));
+  place-items: center;
+  padding: clamp(1.25rem, 5vw, 3.5rem) 0;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(229, 9, 20, 0.12), transparent 48%),
+    linear-gradient(180deg, rgba(20, 20, 20, 0.2), transparent 55%);
+}
+
+.authCard {
+  width: min(100%, 460px);
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  background: rgba(15, 15, 15, 0.94);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+  animation: aflix-page-enter 360ms ease both;
+}
+
+.brandMark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 1.25rem;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent);
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.authCard h1 {
+  margin-top: 0.35rem;
+  font-size: clamp(1.7rem, 5vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  margin-top: 0.55rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  color: #e8e8e8;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 0.85rem;
+  border: 1px solid #343434;
+  border-radius: 8px;
+  outline: none;
+  background: #101010;
+  color: var(--text);
+  font-size: 0.92rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.14);
+}
+
+.passwordInput {
+  position: relative;
+  display: block;
+}
+
+.passwordInput input {
+  padding-right: 4.2rem;
+}
+
+.showPassword {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.showPassword:hover {
+  color: var(--text);
+}
+
+.passwordHint {
+  margin-top: -0.65rem;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+}
+
+.submit {
+  min-height: 48px;
+  margin-top: 0.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 800;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--accent-hover);
+}
+
+.submit:disabled,
+.switchMode button:disabled,
+.browse:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.error,
+.success {
+  margin-top: 1.1rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(229, 9, 20, 0.38);
+  border-radius: 7px;
+  background: rgba(229, 9, 20, 0.1);
+  color: #ffb8bc;
+  font-size: 0.82rem;
+}
+
+.success {
+  border-color: rgba(80, 190, 130, 0.35);
+  background: rgba(80, 190, 130, 0.09);
+  color: #a7e8c1;
+}
+
+.switchMode {
+  margin-top: 1.4rem;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 0.83rem;
+}
+
+.switchMode button,
+.browse {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: inherit;
+  font-weight: 750;
+}
+
+.switchMode button:hover,
+.browse:hover {
+  color: #ff6b73;
+}
+
+.browse {
+  display: block;
+  margin: 1rem auto 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+
+@media (max-width: 480px) {
+  .authPage {
+    min-height: auto;
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-left: max(1rem, env(safe-area-inset-left));
+  }
+
+  .authCard {
+    border-radius: 14px;
+  }
+
+  .field input {
+    min-height: 48px;
+  }
+}

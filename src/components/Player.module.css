@@ -1,0 +1,371 @@
+.wrap {
+  margin-bottom: 2.5rem;
+  animation: fadeSlideIn 0.3s ease;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.meta {
+  margin-bottom: 1.15rem;
+}
+
+.metaTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.heading {
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: 0.18rem;
+  color: #fff;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 780;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.controlButton,
+.closeBtn {
+  min-height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #141414;
+  color: #eee;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.controlButton {
+  padding: 0 0.9rem;
+  border-radius: 5px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.closeBtn {
+  display: grid;
+  width: 42px;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.88rem;
+}
+
+.controlButton:hover,
+.closeBtn:hover {
+  border-color: var(--accent);
+  background: rgba(229, 9, 20, 0.15);
+  color: #fff;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.pill {
+  min-height: 27px;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: #141414;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+}
+
+.rating {
+  border-color: rgba(229, 9, 20, 0.35);
+  color: #fff;
+}
+
+.badge {
+  border-color: rgba(229, 9, 20, 0.55);
+  background: rgba(229, 9, 20, 0.12);
+  color: #ffb7bb;
+}
+
+.overview {
+  max-width: 760px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+.episodeNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.episodeButton {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 5px;
+  background: #141414;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: background var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.episodeButton:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(229, 9, 20, 0.14);
+}
+
+.episodeButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+.episodeButton span {
+  color: var(--accent);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.episodePosition {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.controlError {
+  margin: 0 0 0.6rem;
+  color: #ffb7bb;
+  font-size: 0.76rem;
+}
+
+.playerBox {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 240px;
+  max-height: 78svh;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at center, rgba(229, 9, 20, 0.07), transparent 56%),
+    #000;
+  box-shadow: 0 18px 56px rgba(0, 0, 0, 0.42);
+}
+
+.watchPagePlayer .playerBox {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.watchPagePlayer .playerBox iframe {
+  min-height: 0;
+}
+
+.wrap:fullscreen {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  flex-direction: column;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  overflow: auto;
+  background: #090909;
+}
+
+@media (max-width: 600px) {
+  .wrap:fullscreen {
+    min-height: 100dvh;
+    padding:
+      max(0.75rem, env(safe-area-inset-top))
+      max(0.75rem, env(safe-area-inset-right))
+      max(0.75rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
+  }
+}
+
+.wrap:fullscreen .playerBox {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+
+.wrap:fullscreen .playerBox iframe {
+  min-height: 0;
+}
+
+.playerBox iframe {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  border: 0;
+  background: #000;
+}
+
+.frameStatus,
+.frameError {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: #080808;
+  color: #fff;
+}
+
+.frameStatus {
+  flex-direction: column;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 850ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.frameError {
+  flex-direction: column;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.frameError strong {
+  font-size: 1rem;
+}
+
+.frameError span {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.retryButton {
+  min-height: 42px;
+  margin-top: 0.45rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 5px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 750;
+}
+
+.retryButton:hover {
+  background: var(--accent-hover);
+}
+
+.frameFailed {
+  visibility: hidden;
+}
+
+.loadedNotice {
+  margin-top: 0.55rem;
+  color: var(--text-dim);
+  font-size: 0.68rem;
+}
+
+@media (max-width: 600px) {
+  .playerBox {
+    min-height: 220px;
+    max-height: 60svh;
+    aspect-ratio: 16 / 10;
+    border-radius: 6px;
+  }
+
+  .playerBox iframe {
+    min-height: 220px;
+  }
+
+  .watchPagePlayer .playerBox {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .watchPagePlayer .playerBox iframe {
+    min-height: 0;
+  }
+
+  .episodeNavigation {
+    gap: 0.4rem;
+  }
+
+  .episodeButton {
+    min-height: 48px;
+    padding: 0 0.62rem;
+    font-size: 0.68rem;
+  }
+
+  .controlButton,
+  .closeBtn {
+    min-height: 44px;
+  }
+
+  .closeBtn {
+    width: 44px;
+  }
+
+  .episodePosition {
+    max-width: 5.5rem;
+    font-size: 0.64rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap {
+    animation: none;
+  }
+
+  .spinner {
+    animation-duration: 1.8s;
+  }
+}

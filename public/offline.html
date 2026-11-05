@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#E50914" />
+    <title>You're offline — AFLIX</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        padding: 1.5rem;
+        place-items: center;
+        background: #090909;
+        color: #fff;
+        font: 16px/1.6 "Segoe UI", Arial, sans-serif;
+        text-align: center;
+      }
+      main { width: min(100%, 30rem); }
+      .brand { color: #e50914; font-size: 2rem; font-weight: 900; letter-spacing: .12em; }
+      h1 { margin: 1.5rem 0 .5rem; font-size: clamp(1.7rem, 6vw, 2.4rem); }
+      p { color: #a3a3a3; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        margin-top: 1rem;
+        padding: 0 1.2rem;
+        border: 0;
+        border-radius: 5px;
+        background: #e50914;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand" aria-label="AFLIX">AFLIX</div>
+      <h1>You're offline</h1>
+      <p>Reconnect to browse AFLIX. An internet connection is required to stream movies and TV episodes.</p>
+      <a href="/">Try again</a>
+    </main>
+  </body>
+</html>

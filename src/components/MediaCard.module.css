@@ -1,0 +1,216 @@
+.card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--bg-card);
+  color: inherit;
+  transition: border-color var(--transition-standard), transform var(--transition-standard), box-shadow var(--transition-standard);
+  animation: fadeIn 0.35s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card:hover {
+  z-index: 1;
+  border-color: rgba(229, 9, 20, 0.65);
+  transform: translateY(-4px) scale(1.025);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(229, 9, 20, 0.12);
+}
+
+.card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(229, 9, 20, 0.3);
+}
+
+.cardMain {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font);
+  text-align: left;
+}
+
+.listButton {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(9, 9, 9, 0.82);
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 750;
+  opacity: 0;
+  transition: opacity var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.card:hover .listButton,
+.listButton:focus-visible,
+.listButton.saved {
+  opacity: 1;
+}
+
+.listButton:hover,
+.listButton.saved {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.listButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: #161616;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poster::after {
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.5), transparent);
+  content: "";
+  pointer-events: none;
+  opacity: 0.35;
+  transition: opacity var(--transition-standard);
+}
+
+.card:hover .poster::after {
+  opacity: 0.8;
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.card:hover .poster img {
+  transform: scale(1.05);
+}
+
+.noPoster {
+  font-size: 2rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.info {
+  min-height: 59px;
+  padding: 9px 10px 10px;
+  position: relative;
+}
+
+.rating {
+  float: right;
+  margin-left: 0.3rem;
+  font-size: 0.68rem;
+  color: #ffd166;
+  margin-top: 1px;
+}
+
+.mediaTypeBadge {
+  display: inline-block;
+  margin: 0 0 0.3rem;
+  padding: 0.16rem 0.38rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+  color: #c9c9c9;
+  font-size: 0.58rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: 0.79rem;
+  font-weight: 650;
+  color: #eee;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.year {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  margin-top: 3px;
+}
+
+.rowCard {
+  flex: 0 0 clamp(150px, 16vw, 205px);
+  scroll-snap-align: start;
+}
+
+.rowCard .listButton {
+  top: 7px;
+  right: 7px;
+}
+
+.rowCard .info {
+  min-height: 66px;
+  padding: 10px 11px 12px;
+}
+
+.rowCard .title {
+  font-size: 0.82rem;
+}
+
+.rowCard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cardMain:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (hover: none) {
+  .listButton {
+    opacity: 1;
+  }
+
+  .listButton {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .rowCard {
+    flex-basis: clamp(138px, 39vw, 172px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

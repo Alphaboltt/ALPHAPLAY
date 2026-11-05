@@ -1,0 +1,186 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { api, formatRating, getYear, posterUrl } from '../lib/api.js'
+import { featuredCast, movieCertification, movieDirector, productionNames } from '../lib/detailMetadata.js'
+import { preferredYouTubeTrailer } from '../lib/trailers.js'
+import TrailerPlayer from './TrailerPlayer.jsx'
+import styles from './MovieDetails.module.css'
+
+const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w1280'
+
+export default function MovieDetails({
+  details,
+  fallback,
+  loading,
+  error,
+  onClose,
+  onWatch,
+  onRelatedSelect,
+  isSaved,
+  onToggleList,
+  listBusy,
+}) {
+  const [recommendations, setRecommendations] = useState([])
+  const [recommendationsError, setRecommendationsError] = useState(false)
+  const [trailer, setTrailer] = useState(null)
+  const [trailerOpen, setTrailerOpen] = useState(false)
+  const heroRef = useRef(null)
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
+  const movie = details || fallback
+
+  useEffect(() => {
+    if (!movie?.id) return undefined
+    const controller = new AbortController()
+    setRecommendations([])
+    setRecommendationsError(false)
+    setTrailer(null)
+    setTrailerOpen(false)
+
+    Promise.allSettled([
+      api.movieRecommendations(movie.id, { signal: controller.signal }),
+      api.movieVideos(movie.id, { signal: controller.signal }),
+    ]).then(([recommendationResult, videosResult]) => {
+      if (controller.signal.aborted) return
+      if (recommendationResult.status === 'fulfilled') {
+        setRecommendations((recommendationResult.value.results || []).filter(item => item.id !== movie.id))
+      } else {
+        setRecommendationsError(true)
+      }
+      if (videosResult.status === 'fulfilled') {
+        setTrailer(preferredYouTubeTrailer(videosResult.value.results))
+      }
+    })
+
+    return () => controller.abort()
+  }, [movie?.id])
+
+  if (!movie) return null
+  const year = getYear(movie.release_date)
+  const genres = movie.genres?.map(genre => genre.name) || []
+  const rating = formatRating(movie.vote_average)
+  const poster = posterUrl(movie.poster_path, true)
+  const director = movieDirector(movie.credits)
+  const cast = featuredCast(movie.credits)
+  const production = productionNames(movie.production_companies)
+  const certification = movieCertification(movie.release_dates)
+  const title = movie.title || movie.name || fallback?.title || 'Movie details'
+
+  return (
+    <div className={styles.backdrop} onMouseDown={event => {
+      if (event.target === event.currentTarget) onClose()
+    }}>
+      <section
+        className={styles.dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="movie-details-title"
+      >
+        <button className={styles.close} onClick={onClose} aria-label="Close movie details">×</button>
+        <div
+          ref={heroRef}
+          className={styles.art}
+          style={{
+            backgroundImage: movie.backdrop_path
+              ? `url("${BACKDROP_BASE}${movie.backdrop_path}")`
+              : undefined,
+          }}
+        >
+          <div className={styles.heroShade} />
+          {trailerOpen && trailer && (
+            <TrailerPlayer
+              videoId={trailer.key}
+              title={`${title} trailer`}
+              controlsTarget={heroRef.current}
+            />
+          )}
+          <div className={styles.heroContent}>
+            {poster && <img className={styles.poster} src={poster} alt={`${title} poster`} />}
+            <div className={styles.heroText}>
+              <p className={styles.eyebrow}>AFLIX movie</p>
+              <h2 id="movie-details-title">{title}</h2>
+              <div className={styles.metadata}>
+                {year && <span>{year}</span>}
+                {certification && <span className={styles.certification}>{certification}</span>}
+                {rating && <span className={styles.rating}>★ {rating}</span>}
+                {movie.runtime > 0 && <span>{movie.runtime} min</span>}
+              </div>
+              {genres.length > 0 && <p className={styles.genres}>{genres.join(' · ')}</p>}
+              <div className={styles.actions}>
+                <button className={styles.watchButton} onClick={() => onWatch(fallback || movie)}>
+                  <span aria-hidden="true">▶</span> Watch now
+                </button>
+                {onToggleList && (
+                  <button
+                    type="button"
+                    className={styles.listButton}
+                    onClick={onToggleList}
+                    disabled={listBusy}
+                    aria-pressed={isSaved}
+                  >
+                    {isSaved ? '✓ In My List' : '+ My List'}
+                  </button>
+                )}
+                {trailer && (
+                  <button
+                    type="button"
+                    className={styles.trailerButton}
+                    onClick={() => setTrailerOpen(open => !open)}
+                    aria-pressed={trailerOpen}
+                  >
+                    {trailerOpen ? 'Close trailer' : '▶ Play trailer'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.body}>
+          {loading && <p className={styles.loading} role="status">Loading movie details…</p>}
+          {error && !loading && <p className={styles.detailError} role="status">Some movie details could not be loaded.</p>}
+          <section aria-label="Movie overview">
+            <h3 className={styles.sectionTitle}>Overview</h3>
+            <p className={styles.overview}>{movie.overview || 'No overview is available for this title.'}</p>
+          </section>
+          {(director || cast.length > 0 || production.length > 0) && (
+            <section className={styles.credits} aria-label="Movie credits and production">
+              {director && <p><span>Director</span>{director}</p>}
+              {cast.length > 0 && <p><span>Cast</span>{cast.map(person => person.name).filter(Boolean).join(', ')}</p>}
+              {production.length > 0 && <p><span>Production</span>{production.join(', ')}</p>}
+            </section>
+          )}
+          <section className={styles.recommendations} aria-label="Recommended movies">
+            <h3 className={styles.sectionTitle}>More like this</h3>
+            {recommendationsError ? (
+              <p className={styles.detailError} role="status">Movie recommendations are unavailable right now.</p>
+            ) : recommendations.length > 0 ? (
+              <div className={styles.recommendationRow}>
+                {recommendations.slice(0, 10).map(item => (
+                  <button
+                    className={styles.recommendation}
+                    key={item.id}
+                    type="button"
+                    onClick={() => onRelatedSelect?.(item)}
+                  >
+                    {item.poster_path
+                      ? <img src={posterUrl(item.poster_path)} alt="" loading="lazy" />
+                      : <span className={styles.posterFallback}>AFLIX</span>}
+                    <span>{item.title || item.name}</span>
+                  </button>
+                ))}
+              </div>
+            ) : !loading && <p className={styles.muted}>No recommendations are available.</p>}
+          </section>
+        </div>
+      </section>
+    </div>
+  )
+}

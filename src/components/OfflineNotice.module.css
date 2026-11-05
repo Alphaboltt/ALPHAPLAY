@@ -1,0 +1,20 @@
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 38px;
+  padding: 0.45rem 1rem;
+  background: #261b0c;
+  color: #f5d69c;
+  font-size: 0.76rem;
+  text-align: center;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #e2a947;
+}

@@ -1,0 +1,2 @@
+ALTER TABLE "Session"
+ADD COLUMN "isAdminSession" BOOLEAN NOT NULL DEFAULT false;

@@ -1,0 +1,167 @@
+.page {
+  width: min(100%, 1280px);
+  min-width: 0;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+}
+
+.backButton {
+  min-height: 44px;
+  margin: 0 0 1rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: #141414;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.backButton:hover {
+  border-color: var(--accent);
+}
+
+.status {
+  padding: 2rem 0;
+  color: var(--text-muted);
+}
+
+.message {
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: #111;
+}
+
+.message h1 {
+  color: #fff;
+  font-size: clamp(1.5rem, 4vw, 2.3rem);
+}
+
+.message p {
+  margin-top: 0.65rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.recommendations,
+.episodes {
+  margin-top: clamp(2rem, 5vw, 3rem);
+}
+
+.sectionHeading {
+  margin-bottom: 1rem;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.sectionHeading h2 {
+  margin-top: 0.25rem;
+  color: #fff;
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+}
+
+.episodeList {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.episode {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 92px;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  background: #111;
+  color: #fff;
+  text-align: left;
+}
+
+.episode:hover,
+.episodeActive {
+  border-color: rgba(229, 9, 20, 0.65);
+  background: #171112;
+}
+
+.episode img,
+.episodeFallback {
+  display: grid;
+  width: clamp(100px, 18vw, 160px);
+  aspect-ratio: 16 / 9;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 4px;
+  background: #1a1a1a;
+  color: var(--text-muted);
+  object-fit: cover;
+}
+
+.episodeCopy {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+.episodeCopy strong {
+  overflow: hidden;
+  font-size: 0.86rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.episodeCopy span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.nowPlaying {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #ff9a9f;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .backButton {
+    margin-bottom: 0.7rem;
+  }
+
+  .episode {
+    min-height: 76px;
+    gap: 0.6rem;
+    padding: 0.45rem;
+  }
+
+  .episode img,
+  .episodeFallback {
+    width: 88px;
+  }
+
+  .episodeCopy strong {
+    font-size: 0.76rem;
+  }
+
+  .episodeCopy span {
+    font-size: 0.68rem;
+  }
+
+  .nowPlaying {
+    display: none;
+  }
+}

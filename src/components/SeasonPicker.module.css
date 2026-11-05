@@ -1,0 +1,503 @@
+.wrap {
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: #101010;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.22);
+  animation: fadeSlideIn 0.3s ease;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.showHero {
+  position: relative;
+  min-height: 350px;
+  overflow: hidden;
+  background-color: #1a1112;
+  background-position: center 35%;
+  background-size: cover;
+}
+
+.heroShade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(7, 7, 7, 0.95), rgba(7, 7, 7, 0.62) 55%, rgba(7, 7, 7, 0.18)),
+    linear-gradient(0deg, #101010, transparent 55%);
+}
+
+.heroContent {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1rem, 3vw, 1.8rem);
+  max-width: 1050px;
+  min-height: 350px;
+  padding: clamp(1.25rem, 4vw, 2.2rem);
+}
+
+.posterFrame {
+  flex: 0 0 auto;
+  width: clamp(105px, 16vw, 168px);
+  aspect-ratio: 2 / 3;
+}
+
+.showPoster,
+.posterFallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  background: #222;
+  color: #aaa;
+  object-fit: cover;
+  place-items: center;
+}
+
+.showMeta {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.showName {
+  color: #fff;
+  font-size: clamp(1.7rem, 4.5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.seriesMetadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+  color: #d1d1d1;
+  font-size: 0.8rem;
+}
+
+.showRating {
+  color: #ffd166;
+}
+
+.certification {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.genres {
+  color: #c1c1c1;
+  font-size: 0.78rem;
+}
+
+.showOverview {
+  max-width: 720px;
+  color: #dedede;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+.seriesExtras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+
+.showListButton,
+.trailerButton,
+.firstEpisodeButton {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid #555;
+  border-radius: 5px;
+  background: rgba(13, 13, 13, 0.85);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 750;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.firstEpisodeButton {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.showListButton:hover:not(:disabled),
+.showListButton[aria-pressed="true"],
+.trailerButton:hover,
+.trailerButton[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgba(229, 9, 20, 0.2);
+}
+
+.firstEpisodeButton:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.showListButton:disabled,
+.firstEpisodeButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.detailError {
+  color: #ff9a9f;
+  font-size: 0.75rem;
+}
+
+.seasonHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.3rem 1.4rem 0.65rem;
+}
+
+.seasonHeading h3 {
+  margin-top: 0.3rem;
+  color: #fff;
+  font-size: 1.35rem;
+}
+
+.statusLabel {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.seasonTabs {
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.5rem 1.4rem 0.9rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.seasonTabs::-webkit-scrollbar { display: none; }
+
+.seasonTab {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 0.9rem;
+  border: 1px solid #303030;
+  border-radius: 5px;
+  background: #171717;
+  color: #aaa;
+  font-family: var(--font);
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.seasonTab:hover {
+  border-color: rgba(229, 9, 20, 0.65);
+  color: #fff;
+}
+
+.seasonTab.seasonActive {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.episodesWrap {
+  padding: 0.5rem 1.4rem 1.4rem;
+}
+
+.epGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 0.85rem;
+}
+
+.epCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  background: #171717;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.epCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(229, 9, 20, 0.62);
+}
+
+.epCard.epSelected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(229, 9, 20, 0.24);
+}
+
+.epThumbnailButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #181818;
+  text-align: left;
+}
+
+.epThumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #202020;
+}
+
+.epThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.epThumbnailButton:hover img {
+  transform: scale(1.035);
+}
+
+.epThumbFallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  color: #aaa;
+  place-items: center;
+}
+
+.epPlayOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
+  font-size: 1.4rem;
+  opacity: 0;
+  place-items: center;
+  transition: opacity 0.18s;
+}
+
+.epThumbnailButton:hover .epPlayOverlay,
+.epSelected .epPlayOverlay {
+  opacity: 1;
+}
+
+.epInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.8rem;
+}
+
+.epTitleLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.epNum {
+  color: #ff6972;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.epRuntime,
+.epRating {
+  color: var(--text-muted);
+  font-size: 0.67rem;
+}
+
+.epName {
+  overflow: hidden;
+  color: #f1f1f1;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.epOverview {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #a7a7a7;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.watchEpisodeButton {
+  align-self: flex-start;
+  min-height: 40px;
+  margin-top: 0.15rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.watchEpisodeButton:hover {
+  background: var(--accent-hover);
+}
+
+.epSkeleton {
+  height: 250px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #161616 25%, #222 50%, #161616 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.noEps {
+  padding: 1rem 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.seasonTab:focus-visible,
+.epThumbnailButton:focus-visible,
+.watchEpisodeButton:focus-visible,
+.showListButton:focus-visible,
+.trailerButton:focus-visible,
+.firstEpisodeButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .showHero,
+  .heroContent {
+    min-height: 390px;
+  }
+
+  .heroShade {
+    background: linear-gradient(0deg, #101010, rgba(7, 7, 7, 0.55) 60%, rgba(7, 7, 7, 0.35));
+  }
+
+  .heroContent {
+    gap: 0.85rem;
+    padding: 1rem;
+  }
+
+  .posterFrame {
+    width: clamp(82px, 24vw, 120px);
+  }
+
+  .showName {
+    font-size: clamp(1.55rem, 7vw, 2.2rem);
+  }
+
+  .showOverview {
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .seriesMetadata {
+    gap: 0.45rem 0.65rem;
+    font-size: 0.72rem;
+  }
+
+  .seriesExtras span:last-child {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .seasonHeading {
+    padding: 1.1rem 1rem 0.55rem;
+  }
+
+  .seasonTabs {
+    padding: 0.45rem 1rem 0.8rem;
+  }
+
+  .episodesWrap {
+    padding: 0.4rem 1rem 1rem;
+  }
+
+  .epGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .epCard {
+    display: grid;
+    grid-template-columns: minmax(118px, 38%) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .epInfo {
+    gap: 0.35rem;
+    padding: 0.65rem;
+  }
+
+  .epOverview {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 380px) {
+  .heroContent {
+    display: block;
+  }
+
+  .posterFrame {
+    display: none;
+  }
+
+  .epCard {
+    grid-template-columns: minmax(105px, 36%) minmax(0, 1fr);
+  }
+
+  .epInfo {
+    padding: 0.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap { animation: none; }
+  .epCard,
+  .epThumb img,
+  .epPlayOverlay {
+    transition: none;
+  }
+  .epSkeleton {
+    animation: none;
+  }
+}
