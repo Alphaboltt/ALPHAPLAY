@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { api, formatRating, getYear } from '../lib/api.js'
-import { canAutoplayHeroTrailer, preferredYouTubeTrailer } from '../lib/trailers.js'
+import { preferredYouTubeTrailer } from '../lib/trailers.js'
+import { scheduleTrailerPreview } from '../lib/trailerPreview.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
 import styles from './CinematicHero.module.css'
 
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w1280'
-const TRAILER_FALLBACK_DURATION_MS = 9500
 const TRAILER_LOOKUP_TIMEOUT_MS = 12000
 
 export default function CinematicHero({
@@ -21,38 +21,43 @@ export default function CinematicHero({
   loading = false,
   error = '',
   onRetry,
+  previewEnabled = true,
 }) {
   const [trailer, setTrailer] = useState(null)
+  const [previewReady, setPreviewReady] = useState(false)
+  const [sectionVisible, setSectionVisible] = useState(true)
+  const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const trailerCache = useRef(new Map())
-  const fallbackTimerRef = useRef(null)
+  const heroRef = useRef(null)
   const onNextRef = useRef(onNext)
   onNextRef.current = onNext
-  const [motionAllowed, setMotionAllowed] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return canAutoplayHeroTrailer({
-      prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      saveData: navigator.connection?.saveData === true,
-    })
-  })
 
   useEffect(() => {
-    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const connection = navigator.connection
-    const updatePreference = () => setMotionAllowed(canAutoplayHeroTrailer({
-      prefersReducedMotion: motionPreference.matches,
-      saveData: connection?.saveData === true,
-    }))
-    motionPreference.addEventListener?.('change', updatePreference)
-    connection?.addEventListener?.('change', updatePreference)
+    const section = heroRef.current
+    if (!section || !('IntersectionObserver' in window)) return undefined
+    const observer = new IntersectionObserver(([entry]) => {
+      setSectionVisible(entry.isIntersecting)
+    })
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const updateVisibility = () => setPageVisible(document.visibilityState !== 'hidden')
+    const handlePageHide = () => setPageVisible(false)
+    document.addEventListener('visibilitychange', updateVisibility)
+    window.addEventListener('pagehide', handlePageHide)
+    window.addEventListener('pageshow', updateVisibility)
     return () => {
-      motionPreference.removeEventListener?.('change', updatePreference)
-      connection?.removeEventListener?.('change', updatePreference)
+      document.removeEventListener('visibilitychange', updateVisibility)
+      window.removeEventListener('pagehide', handlePageHide)
+      window.removeEventListener('pageshow', updateVisibility)
     }
   }, [])
 
   useEffect(() => {
     setTrailer(null)
-    if (!item?.id || !motionAllowed) return undefined
+    if (!item?.id) return undefined
 
     if (trailerCache.current.has(item.id)) {
       setTrailer({ movieId: item.id, video: trailerCache.current.get(item.id) })
@@ -89,20 +94,16 @@ export default function CinematicHero({
       window.clearTimeout(lookupTimeout)
       controller.abort()
     }
-  }, [item?.id, motionAllowed])
+  }, [item?.id])
 
   useEffect(() => {
-    window.clearTimeout(fallbackTimerRef.current)
-    if (!item?.id) return undefined
-    if (motionAllowed && trailer?.movieId !== item.id) return undefined
-    if (motionAllowed && trailer?.video) return undefined
-
-    fallbackTimerRef.current = window.setTimeout(
-      () => onNextRef.current?.(),
-      TRAILER_FALLBACK_DURATION_MS,
+    setPreviewReady(false)
+    if (!item?.id || !previewEnabled || !sectionVisible || !pageVisible) return undefined
+    return scheduleTrailerPreview(
+      () => setPreviewReady(true),
+      { onActivity: () => setPreviewReady(false) },
     )
-    return () => window.clearTimeout(fallbackTimerRef.current)
-  }, [item?.id, motionAllowed, trailer?.movieId, trailer?.video])
+  }, [item?.id, pageVisible, previewEnabled, sectionVisible])
 
   if (!item) {
     return (
@@ -126,7 +127,7 @@ export default function CinematicHero({
   const trailerVideo = trailer?.movieId === item.id ? trailer.video : null
 
   return (
-    <section className={styles.hero} aria-label="Trending now">
+    <section ref={heroRef} className={styles.hero} aria-label="Trending now">
       <div
         key={item.id}
         className={styles.backdrop}
@@ -138,11 +139,12 @@ export default function CinematicHero({
         role="img"
         aria-label={item.backdrop_path ? `${title} backdrop` : ''}
       />
-      {motionAllowed && trailerVideo && (
+      {previewReady && previewEnabled && sectionVisible && pageVisible && trailerVideo && (
         <TrailerPlayer
           key={`${item.id}-${trailerVideo.key}`}
           videoId={trailerVideo.key}
           title={title}
+          pauseForNotice
           onEnded={() => onNextRef.current?.()}
           onUnavailable={() => {
             trailerCache.current.set(item.id, null)

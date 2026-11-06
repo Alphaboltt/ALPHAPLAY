@@ -27,61 +27,33 @@
   border: 0;
 }
 
-.controls {
+.soundPrompt {
   position: absolute;
   z-index: 5;
-  left: max(var(--page-gutter), env(safe-area-inset-left));
-  bottom: max(1.2rem, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  pointer-events: auto;
-}
-
-.controls button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  padding: 0.65rem;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  border-radius: 50%;
-  background: rgba(8, 8, 8, 0.72);
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 999px;
+  background: rgba(8, 8, 8, 0.82);
   color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
   backdrop-filter: blur(8px);
-  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
-.controls button svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-.controls button:hover {
+.soundPrompt:hover {
   border-color: #fff;
-  background: rgba(8, 8, 8, 0.9);
-  transform: scale(1.05);
+  background: rgba(8, 8, 8, 0.96);
 }
 
-.controls button:focus-visible {
+.soundPrompt:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
-}
-
-.controls span {
-  padding: 0.45rem 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  background: rgba(8, 8, 8, 0.76);
-  color: #fff;
-  font-size: 0.73rem;
-  font-weight: 650;
-  backdrop-filter: blur(8px);
 }
 
 @media (max-width: 700px) {
@@ -90,8 +62,8 @@
     height: max(100%, 56.25vw);
   }
 
-  .controls {
-    left: max(1rem, env(safe-area-inset-left));
+  .soundPrompt {
+    right: max(1rem, env(safe-area-inset-right));
     bottom: max(0.9rem, env(safe-area-inset-bottom));
   }
 }

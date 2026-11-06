@@ -1,5 +1,3 @@
-export const TRAILER_SOUND_PREFERENCE_KEY = 'aflix-trailer-muted'
-
 const YOUTUBE_QUALITY_PREFERENCE = [
   'hd1080',
   'highres',
@@ -27,27 +25,4 @@ export function preferredYouTubeTrailer(videos) {
 export function preferredYouTubePlaybackQuality(availableLevels) {
   if (!Array.isArray(availableLevels)) return null
   return YOUTUBE_QUALITY_PREFERENCE.find(level => availableLevels.includes(level)) || null
-}
-
-export function readTrailerMuted(storage) {
-  try {
-    const target = storage ?? globalThis.localStorage
-    return target.getItem(TRAILER_SOUND_PREFERENCE_KEY) === 'muted'
-  } catch (error) {
-    console.warn('AFLIX trailer sound preference could not be read.', error)
-    return false
-  }
-}
-
-export function writeTrailerMuted(muted, storage) {
-  try {
-    const target = storage ?? globalThis.localStorage
-    target.setItem(TRAILER_SOUND_PREFERENCE_KEY, muted ? 'muted' : 'enabled')
-  } catch (error) {
-    console.warn('AFLIX trailer sound preference could not be saved.', error)
-  }
-}
-
-export function canAutoplayHeroTrailer({ prefersReducedMotion = false, saveData = false } = {}) {
-  return !prefersReducedMotion && !saveData
 }

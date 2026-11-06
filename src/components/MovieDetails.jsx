@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { api, formatRating, getYear, posterUrl } from '../lib/api.js'
 import { featuredCast, movieCertification, movieDirector, productionNames } from '../lib/detailMetadata.js'
 import { preferredYouTubeTrailer } from '../lib/trailers.js'
+import { scheduleTrailerPreview } from '../lib/trailerPreview.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
 import styles from './MovieDetails.module.css'
 
@@ -21,8 +22,10 @@ export default function MovieDetails({
 }) {
   const [recommendations, setRecommendations] = useState([])
   const [recommendationsError, setRecommendationsError] = useState(false)
-  const [trailer, setTrailer] = useState(null)
-  const [trailerOpen, setTrailerOpen] = useState(false)
+  const [trailerState, setTrailerState] = useState(null)
+  const [previewReady, setPreviewReady] = useState(false)
+  const [detailVisible, setDetailVisible] = useState(true)
+  const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const heroRef = useRef(null)
 
   useEffect(() => {
@@ -39,10 +42,11 @@ export default function MovieDetails({
   useEffect(() => {
     if (!movie?.id) return undefined
     const controller = new AbortController()
+    setDetailVisible(true)
     setRecommendations([])
     setRecommendationsError(false)
-    setTrailer(null)
-    setTrailerOpen(false)
+    setTrailerState(null)
+    setPreviewReady(false)
 
     Promise.allSettled([
       api.movieRecommendations(movie.id, { signal: controller.signal }),
@@ -55,12 +59,45 @@ export default function MovieDetails({
         setRecommendationsError(true)
       }
       if (videosResult.status === 'fulfilled') {
-        setTrailer(preferredYouTubeTrailer(videosResult.value.results))
+        setTrailerState({
+          movieId: movie.id,
+          video: preferredYouTubeTrailer(videosResult.value.results),
+        })
       }
     })
 
     return () => controller.abort()
   }, [movie?.id])
+
+  useEffect(() => {
+    const dialog = heroRef.current?.closest('[role="dialog"]')
+    if (!dialog || !('IntersectionObserver' in window)) return undefined
+    const observer = new IntersectionObserver(([entry]) => setDetailVisible(entry.isIntersecting))
+    observer.observe(dialog)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const updateVisibility = () => setPageVisible(document.visibilityState !== 'hidden')
+    const handlePageHide = () => setPageVisible(false)
+    document.addEventListener('visibilitychange', updateVisibility)
+    window.addEventListener('pagehide', handlePageHide)
+    window.addEventListener('pageshow', updateVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', updateVisibility)
+      window.removeEventListener('pagehide', handlePageHide)
+      window.removeEventListener('pageshow', updateVisibility)
+    }
+  }, [])
+
+  useEffect(() => {
+    setPreviewReady(false)
+    if (!movie?.id || !detailVisible || !pageVisible) return undefined
+    return scheduleTrailerPreview(
+      () => setPreviewReady(true),
+      { onActivity: () => setPreviewReady(false) },
+    )
+  }, [detailVisible, movie?.id, pageVisible])
 
   if (!movie) return null
   const year = getYear(movie.release_date)
@@ -72,6 +109,7 @@ export default function MovieDetails({
   const production = productionNames(movie.production_companies)
   const certification = movieCertification(movie.release_dates)
   const title = movie.title || movie.name || fallback?.title || 'Movie details'
+  const trailer = trailerState?.movieId === movie.id ? trailerState.video : null
 
   return (
     <div className={styles.backdrop} onMouseDown={event => {
@@ -94,11 +132,11 @@ export default function MovieDetails({
           }}
         >
           <div className={styles.heroShade} />
-          {trailerOpen && trailer && (
+          {previewReady && trailer && (
             <TrailerPlayer
               videoId={trailer.key}
               title={`${title} trailer`}
-              controlsTarget={heroRef.current}
+              onEnded={() => setPreviewReady(false)}
             />
           )}
           <div className={styles.heroContent}>
@@ -126,16 +164,6 @@ export default function MovieDetails({
                     aria-pressed={isSaved}
                   >
                     {isSaved ? '✓ In My List' : '+ My List'}
-                  </button>
-                )}
-                {trailer && (
-                  <button
-                    type="button"
-                    className={styles.trailerButton}
-                    onClick={() => setTrailerOpen(open => !open)}
-                    aria-pressed={trailerOpen}
-                  >
-                    {trailerOpen ? 'Close trailer' : '▶ Play trailer'}
                   </button>
                 )}
               </div>

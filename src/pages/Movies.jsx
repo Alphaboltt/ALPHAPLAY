@@ -285,6 +285,7 @@ export default function Movies({
       <CinematicHero
         item={heroMovie}
         details={heroDetails}
+        previewEnabled={!infoMovie && !hasSearched}
         index={heroIndex}
         total={heroMovies.length}
         onWatch={openMoreInfo}
