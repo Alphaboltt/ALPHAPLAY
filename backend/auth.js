@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import argon2 from 'argon2'
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { createClientIpRateLimiter } from './rate-limit.js'
 import {
   createCsrfToken,
   createSessionToken,
@@ -140,7 +140,7 @@ async function issueSession(prisma, request, response, user, isProduction) {
 }
 
 function createLimiter(windowMs, limit, message) {
-  return rateLimit({
+  return createClientIpRateLimiter({
     windowMs,
     limit,
     standardHeaders: 'draft-8',

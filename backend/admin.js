@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { createClientIpRateLimiter } from './rate-limit.js'
 import {
   requireAdminAuthentication,
   validateLogin,
@@ -47,7 +47,7 @@ function dateKey(value) {
 }
 
 function createLoginLimiter() {
-  return rateLimit({
+  return createClientIpRateLimiter({
     windowMs: 15 * 60 * 1000,
     limit: 5,
     standardHeaders: 'draft-8',

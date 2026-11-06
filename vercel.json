@@ -16,13 +16,13 @@
   ],
   "rewrites": [
     {
-      "source": "/api/:path*",
+      "source": "/api/(.*)",
       "destination": "/api/index",
       "transforms": [
         {
           "type": "request.path",
           "op": "set",
-          "args": "/api/:path*"
+          "args": "/api/$1"
         }
       ]
     },

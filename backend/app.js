@@ -15,9 +15,13 @@ export function createApp({
   adminOrigin = process.env.ADMIN_ORIGIN,
   tmdbApiKey = process.env.TMDB_API_KEY,
   fetchImpl = globalThis.fetch,
+  trustProxyHops = 0,
   isProduction = process.env.NODE_ENV === 'production',
 }) {
   if (!prisma) throw new Error('A Prisma client must be provided to create the API app.')
+  if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0) {
+    throw new Error('trustProxyHops must be a non-negative integer.')
+  }
   if (typeof csrfSecret !== 'string' || Buffer.byteLength(csrfSecret) < 32) {
     throw new Error('CSRF_SECRET must contain at least 32 bytes.')
   }
@@ -32,6 +36,7 @@ export function createApp({
   const app = express()
 
   app.disable('x-powered-by')
+  app.set('trust proxy', trustProxyHops)
   app.use(helmet())
   app.use((request, response, next) => {
     const origin = request.get('origin')

@@ -4,6 +4,7 @@ import { createDatabaseClient } from '../backend/database.js'
 const prisma = createDatabaseClient()
 const app = createApp({
   prisma,
+  trustProxyHops: 1,
   isProduction: process.env.NODE_ENV === 'production',
 })
 

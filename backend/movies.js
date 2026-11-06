@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { createClientIpRateLimiter } from './rate-limit.js'
 import { requireAdminAuthentication } from './auth.js'
 import {
   ADMIN_CSRF_COOKIE_NAME,
@@ -288,7 +288,7 @@ function auditAction(before, after) {
 }
 
 function importLimiter() {
-  return rateLimit({
+  return createClientIpRateLimiter({
     windowMs: 15 * 60 * 1000,
     limit: 20,
     standardHeaders: 'draft-8',

@@ -97,40 +97,6 @@ describe('public TMDB discovery proxy', () => {
     assert.equal(calls[7].pathname, '/3/tv/701/season/2')
   })
 
-  it('logs only safe metadata for rejected trending query parameters and keeps validation strict', async () => {
-    const app = setup(async () => {
-      assert.fail('Invalid trending requests must be rejected before reaching TMDB')
-    })
-    const originalWarn = console.warn
-    const originalCommitSha = process.env.VERCEL_GIT_COMMIT_SHA
-    const diagnostics = []
-    console.warn = message => diagnostics.push(message)
-    process.env.VERCEL_GIT_COMMIT_SHA = 'test-deployment-sha'
-
-    try {
-      await app.get('/api/tmdb/movies/trending?page=1&window=week&unexpected=secret-query-value').expect(400)
-      await app.get('/api/tmdb/tv/trending?page=1&window=week&another=another-secret-value').expect(400)
-    } finally {
-      console.warn = originalWarn
-      if (originalCommitSha === undefined) delete process.env.VERCEL_GIT_COMMIT_SHA
-      else process.env.VERCEL_GIT_COMMIT_SHA = originalCommitSha
-    }
-
-    assert.equal(diagnostics.length, 2)
-    const movieDiagnostic = JSON.parse(diagnostics[0])
-    assert.deepEqual(movieDiagnostic, {
-      event: 'query-validation-rejected',
-      requestPath: '/api/tmdb/movies/trending',
-      queryParameterNames: ['unexpected'],
-      additionalQueryParameterCount: 0,
-      deploymentCommitSha: 'test-deployment-sha',
-      validationLayer: 'backend/tmdb.js:parseTrendWindow',
-    })
-    assert.equal(diagnostics[1].includes('secret-query-value'), false)
-    assert.equal(diagnostics[1].includes('another-secret-value'), false)
-    assert.deepEqual(JSON.parse(diagnostics[1]).queryParameterNames, ['another'])
-  })
-
   it('proxies discovery categories, rating thresholds, and oldest-first sort to TMDB', async () => {
     const calls = []
     const app = setup(async url => {

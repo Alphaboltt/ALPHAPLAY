@@ -46,7 +46,7 @@ The Vercel project is configured for one origin:
 
 Use the repository root as the Vercel project root. The configured build command is `npm run vercel:build`; it generates Prisma Client without connecting to a database, builds both Vite applications, and stages the admin output under the customer `dist/admin/` directory. Only `dist/` is the static output directory. Generated build files remain ignored and should not be committed.
 
-`api/index.js` exports the existing Express application as a Vercel Function. The Vercel rewrite forwards API paths to that function and restores the `/api/...` request path before the existing Express routers handle it. Vercel serves the static frontend assets; the function does not use `express.static()`. The CA certificate is explicitly included in the function bundle.
+`api/index.js` exports the existing Express application as a Vercel Function. The API rewrite restores the `/api/...` path with an unnamed regex capture so Vercel does not append a routing capture as a public query parameter. The Express adapter receives the original path and client query string. Vercel serves the static frontend assets; the function does not use `express.static()`. The CA certificate is explicitly included in the function bundle.
 
 Configure these production server-side environment variable **names** in Vercel; do not use `VITE_` prefixes:
 
@@ -63,7 +63,7 @@ Use the Vercel Node.js 22.x runtime (Prisma CLI requires Node.js 22.12 or newer 
 
 ### Vercel rate-limit limitation
 
-The current authentication, TMDB, and admin rate limiters use the in-memory `express-rate-limit` store. Their counters are not shared across independent Vercel Function instances and reset when an instance is recycled. The Express app also does not currently configure proxy trust. Treat correct client-IP attribution and deployment-wide rate limiting as launch risks; do not assume requests are globally limited. A shared store or carefully scoped proxy configuration requires a separate approved change.
+Authentication, TMDB, and admin rate limiters use the in-memory `express-rate-limit` store. Their counters are not shared across independent Vercel Function instances and reset when an instance is recycled. The Vercel Function trusts one proxy hop for `X-Forwarded-For`; rate-limit keys use Express's resolved `request.ip` and ignore the unsupported `Forwarded` header. Local and standalone Express use zero trusted proxy hops by default. This is per-instance IP attribution, not deployment-wide rate limiting; a shared store requires a separate approved change.
 
 Before production, validate a Vercel preview for database connections, Argon2 native-binary loading, API routing/query preservation, direct customer/admin route refreshes, authentication/CSRF cookies, library operations, PWA assets, and movie/TV watch routes. Local builds do not prove Vercel function packaging or production database connectivity.
 
