@@ -214,6 +214,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  min-height: 44px;
   padding: 0.45rem 0.7rem;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
@@ -240,6 +241,17 @@
   border-color: rgba(255, 255, 255, 0.38);
 }
 
+.soundButton:focus-visible,
+.skipButton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.soundButton,
+.skipButton {
+  cursor: pointer;
+}
+
 .soundButton:hover,
 .skipButton:hover {
   color: #fff;
@@ -257,6 +269,11 @@
   font-size: 1.15rem;
   vertical-align: -1px;
   transition: transform 180ms ease;
+}
+
+.skipButton {
+  min-height: 44px;
+  padding: 0.45rem 0.2rem;
 }
 
 .skipButton:hover span {

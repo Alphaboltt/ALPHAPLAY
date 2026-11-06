@@ -19,6 +19,7 @@ const movieEntries = [
     posterPath: '/movie.jpg',
     backdropPath: '/movie-backdrop.jpg',
     releaseDate: new Date('2024-01-02T00:00:00.000Z'),
+    createdAt: new Date('2025-01-01T00:00:00.000Z'),
     genreIds: [28, 12],
     createdById: 'private-creator',
     updatedById: 'private-updater',
@@ -28,7 +29,16 @@ const movieEntries = [
   { id: 'internal-movie-2', tmdbId: 102, status: 'DRAFT', isFeatured: true, displayOrder: 2, title: 'Draft Movie', genreIds: [28] },
   { id: 'internal-movie-3', tmdbId: 103, status: 'HIDDEN', isFeatured: true, displayOrder: 3, title: 'Hidden Movie', genreIds: [28] },
   { id: 'internal-movie-4', tmdbId: 104, status: 'ARCHIVED', isFeatured: true, displayOrder: 4, title: 'Archived Movie', genreIds: [28] },
-  { id: 'internal-movie-5', tmdbId: 105, status: 'PUBLISHED', isFeatured: false, displayOrder: 5, title: 'Another Movie', genreIds: [18] },
+  {
+    id: 'internal-movie-5',
+    tmdbId: 105,
+    status: 'PUBLISHED',
+    isFeatured: false,
+    displayOrder: 5,
+    title: 'Another Movie',
+    createdAt: new Date('2025-05-01T00:00:00.000Z'),
+    genreIds: [18],
+  },
 ]
 
 const tvEntries = [
@@ -43,6 +53,7 @@ const tvEntries = [
     posterPath: '/series.jpg',
     backdropPath: '/series-backdrop.jpg',
     firstAirDate: new Date('2023-02-03T00:00:00.000Z'),
+    createdAt: new Date('2025-03-01T00:00:00.000Z'),
     genreIds: [18, 10759],
     createdById: 'private-creator',
     updatedById: 'private-updater',
@@ -52,7 +63,16 @@ const tvEntries = [
   { id: 'internal-tv-2', tmdbId: 202, status: 'DRAFT', isFeatured: true, displayOrder: 2, name: 'Draft Series', genreIds: [18] },
   { id: 'internal-tv-3', tmdbId: 203, status: 'HIDDEN', isFeatured: true, displayOrder: 3, name: 'Hidden Series', genreIds: [18] },
   { id: 'internal-tv-4', tmdbId: 204, status: 'ARCHIVED', isFeatured: true, displayOrder: 4, name: 'Archived Series', genreIds: [18] },
-  { id: 'internal-tv-5', tmdbId: 205, status: 'PUBLISHED', isFeatured: false, displayOrder: 5, name: 'Another Series', genreIds: [10759] },
+  {
+    id: 'internal-tv-5',
+    tmdbId: 205,
+    status: 'PUBLISHED',
+    isFeatured: false,
+    displayOrder: 5,
+    name: 'Another Series',
+    createdAt: new Date('2025-04-01T00:00:00.000Z'),
+    genreIds: [10759],
+  },
 ]
 
 function matches(entry, where) {
@@ -143,6 +163,27 @@ describe('public movie catalogue', () => {
     assert.equal(JSON.stringify(response.body).includes('private-creator'), false)
     assert.equal(JSON.stringify(response.body).includes('metadataLastSyncedAt'), false)
     assert.equal(JSON.stringify(response.body).includes('vote_average'), false)
+  })
+
+  it('returns published movie and TV catalogue titles newest-added first without exposing timestamps', async () => {
+    const response = await setup()
+      .get('/api/catalog/recently-added?limit=4')
+      .expect(200)
+
+    assert.deepEqual(response.body.items.map(item => `${item.media_type || 'movie'}:${item.id}`), [
+      'movie:105',
+      'tv:205',
+      'tv:201',
+      'movie:101',
+    ])
+    assert.equal(response.body.items.some(item => 'createdAt' in item), false)
+    assert.equal(JSON.stringify(response.body).includes('internal-'), false)
+    await setup().get('/api/catalog/recently-added?limit=51').expect(400)
+    await setup().get('/api/catalog/recently-added?status=DRAFT').expect(400)
+    assert.deepEqual(
+      (await setup({ movies: [], tv: [] }).get('/api/catalog/recently-added').expect(200)).body,
+      { items: [] },
+    )
   })
 
   it('searches by title and numeric TMDB ID and filters by genre', async () => {

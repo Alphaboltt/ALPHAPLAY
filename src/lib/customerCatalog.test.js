@@ -61,6 +61,31 @@ test('lists and featured helpers retain the public catalogue response shape and 
   assert.equal(customerCatalogSortOptions.movies.some(item => ['rating', 'popularity'].includes(item.value)), false)
 })
 
+test('lists recently added published titles from the dedicated AFLIX catalogue endpoint', async () => {
+  const calls = []
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: new URL(url, 'http://localhost'), options })
+    return jsonResponse({
+      items: [
+        { id: 201, tmdbId: 201, name: 'New Series', media_type: 'tv' },
+        { id: 101, tmdbId: 101, title: 'New Movie' },
+      ],
+    })
+  }
+
+  const items = await customerCatalogApi.listRecentlyAdded(20)
+  assert.equal(calls[0].url.pathname, '/api/catalog/recently-added')
+  assert.equal(calls[0].url.searchParams.get('limit'), '20')
+  assert.equal(calls[0].options.cache, 'no-store')
+  assert.deepEqual(items.map(item => item.id), [201, 101])
+  await assert.rejects(customerCatalogApi.listRecentlyAdded(51), CustomerCatalogError)
+})
+
+test('returns a valid empty recently added list', async () => {
+  globalThis.fetch = async () => jsonResponse({ items: [] })
+  assert.deepEqual(await customerCatalogApi.listRecentlyAdded(), [])
+})
+
 test('published detail enrichment checks catalogue publication before requesting TMDB', async () => {
   const calls = []
   globalThis.fetch = async url => {

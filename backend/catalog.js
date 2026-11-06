@@ -3,6 +3,8 @@ import { Router } from 'express'
 const MAX_PAGE = 100000
 const MAX_PAGE_SIZE = 100
 const MAX_FEATURED_LIMIT = 50
+const MAX_RECENT_LIMIT = 50
+const DEFAULT_RECENT_LIMIT = 20
 const MAX_TMDB_ID = 2_147_483_647
 const MAX_AVAILABILITY_IDS = 100
 const SORT_FIELDS = {
@@ -141,6 +143,17 @@ function parseFeaturedLimit(query) {
   return limit
 }
 
+function parseRecentLimit(query) {
+  validateQueryFields(query, new Set(['limit']))
+  const limit = query.limit === undefined
+    ? DEFAULT_RECENT_LIMIT
+    : parseInteger(query.limit, { max: MAX_RECENT_LIMIT })
+  if (limit === null) {
+    throw new RequestError(400, `Limit must be a positive integer no greater than ${MAX_RECENT_LIMIT}.`)
+  }
+  return limit
+}
+
 function parseTmdbId(value) {
   const tmdbId = parseInteger(value, { max: MAX_TMDB_ID })
   if (tmdbId === null) throw new RequestError(400, 'TMDB ID must be a positive integer.')
@@ -257,6 +270,50 @@ export function createCatalogRouter({ prisma }) {
   router.use((_request, response, next) => {
     response.set('Cache-Control', 'no-store')
     next()
+  })
+  router.get('/recently-added', async (request, response, next) => {
+    try {
+      const limit = parseRecentLimit(request.query)
+      const [movies, tvSeries] = await prisma.$transaction([
+        prisma.movieCatalogEntry.findMany({
+          where: { status: 'PUBLISHED' },
+          select: {
+            ...PUBLIC_SELECT,
+            title: true,
+            releaseDate: true,
+            createdAt: true,
+          },
+          orderBy: [{ createdAt: 'desc' }, { tmdbId: 'asc' }],
+          take: limit,
+        }),
+        prisma.tVCatalogEntry.findMany({
+          where: { status: 'PUBLISHED' },
+          select: {
+            ...PUBLIC_SELECT,
+            name: true,
+            firstAirDate: true,
+            createdAt: true,
+          },
+          orderBy: [{ createdAt: 'desc' }, { tmdbId: 'asc' }],
+          take: limit,
+        }),
+      ])
+      const items = [
+        ...movies.map(item => ({ item, mediaType: 'movie', addedAt: item.createdAt })),
+        ...tvSeries.map(item => ({ item, mediaType: 'tv', addedAt: item.createdAt })),
+      ]
+        .sort((first, second) => (
+          second.addedAt.getTime() - first.addedAt.getTime()
+          || first.mediaType.localeCompare(second.mediaType)
+          || first.item.tmdbId - second.item.tmdbId
+        ))
+        .slice(0, limit)
+        .map(({ item, mediaType }) => mediaType === 'tv' ? toTV(item) : toMovie(item))
+
+      response.json({ items })
+    } catch (error) {
+      next(error)
+    }
   })
   router.get('/availability', async (request, response, next) => {
     try {

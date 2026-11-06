@@ -5,6 +5,7 @@ import MediaGrid from '../components/MediaGrid.jsx'
 import CinematicHero from '../components/CinematicHero.jsx'
 import ContentRow from '../components/ContentRow.jsx'
 import ContinueWatchingRow from '../components/ContinueWatchingRow.jsx'
+import RecentlyAddedRow from '../components/RecentlyAddedRow.jsx'
 import MovieDetails from '../components/MovieDetails.jsx'
 import DiscoveryFilters from '../components/DiscoveryFilters.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
@@ -53,7 +54,8 @@ export default function Movies({
   const [topRatedMovies, setTopRatedMovies] = useState([])
   const [trendingTV, setTrendingTV] = useState([])
   const [discoveryLoading, setDiscoveryLoading] = useState(true)
-  const [discoveryErrors, setDiscoveryErrors] = useState({ movies: '', tvSeries: '' })
+  const [discoveryErrors, setDiscoveryErrors] = useState({ movies: '', tvSeries: '', recentlyAdded: '' })
+  const [recentlyAddedMovies, setRecentlyAddedMovies] = useState([])
   const [searchError, setSearchError] = useState('')
   const [heroMovies, setHeroMovies] = useState([])
   const [heroIndex, setHeroIndex] = useState(0)
@@ -117,18 +119,6 @@ export default function Movies({
     select(initialMovie)
     onInitialMovieHandled?.()
   }, [initialMovie])
-
-  useEffect(() => {
-    if (heroMovies.length < 2) {
-      setHeroIndex(0)
-      return undefined
-    }
-
-    const timer = window.setInterval(() => {
-      setHeroIndex(index => (index + 1) % heroMovies.length)
-    }, 9500)
-    return () => window.clearInterval(timer)
-  }, [heroMovies.length])
 
   useEffect(() => {
     if (!heroMovie) {
@@ -211,6 +201,7 @@ export default function Movies({
       setTrendingMovies(discovery.trendingMovies)
       setTopRatedMovies(discovery.topRatedMovies)
       setTrendingTV(discovery.trendingTV)
+      setRecentlyAddedMovies(discovery.recentlyAdded)
       setDiscoveryErrors(discovery.errors)
       setHeroIndex(0)
       setDiscoveryLoading(false)
@@ -393,6 +384,16 @@ export default function Movies({
             isAuthenticated={isAuthenticated}
             onResume={onContinueWatching}
             onSignIn={onSignIn}
+          />
+          <RecentlyAddedRow
+            items={recentlyAddedMovies}
+            loading={discoveryLoading}
+            error={discoveryErrors.recentlyAdded}
+            onRetry={() => loadHomepage()}
+            onSelect={select}
+            savedItems={savedItems}
+            onToggleList={toggleList}
+            libraryBusy={libraryBusy}
           />
           <ContentRow
             title="Movies Trending This Week"

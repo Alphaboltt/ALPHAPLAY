@@ -5,6 +5,8 @@ import TrailerPlayer from './TrailerPlayer.jsx'
 import styles from './CinematicHero.module.css'
 
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w1280'
+const TRAILER_FALLBACK_DURATION_MS = 9500
+const TRAILER_LOOKUP_TIMEOUT_MS = 12000
 
 export default function CinematicHero({
   item,
@@ -22,7 +24,9 @@ export default function CinematicHero({
 }) {
   const [trailer, setTrailer] = useState(null)
   const trailerCache = useRef(new Map())
-  const heroRef = useRef(null)
+  const fallbackTimerRef = useRef(null)
+  const onNextRef = useRef(onNext)
+  onNextRef.current = onNext
   const [motionAllowed, setMotionAllowed] = useState(() => {
     if (typeof window === 'undefined') return false
     return canAutoplayHeroTrailer({
@@ -56,22 +60,49 @@ export default function CinematicHero({
     }
 
     const controller = new AbortController()
+    let active = true
+    const lookupTimeout = window.setTimeout(() => {
+      if (!active) return
+      controller.abort()
+      trailerCache.current.set(item.id, null)
+      setTrailer({ movieId: item.id, video: null })
+    }, TRAILER_LOOKUP_TIMEOUT_MS)
+
     api.movieVideos(item.id, { signal: controller.signal })
       .then(data => {
-        if (!controller.signal.aborted) {
+        if (active && !controller.signal.aborted) {
+          window.clearTimeout(lookupTimeout)
           const video = preferredYouTubeTrailer(data.results)
           trailerCache.current.set(item.id, video)
           setTrailer({ movieId: item.id, video })
         }
       })
       .catch(() => {
-        if (!controller.signal.aborted) {
+        if (active && !controller.signal.aborted) {
+          window.clearTimeout(lookupTimeout)
           trailerCache.current.set(item.id, null)
           setTrailer({ movieId: item.id, video: null })
         }
       })
-    return () => controller.abort()
+    return () => {
+      active = false
+      window.clearTimeout(lookupTimeout)
+      controller.abort()
+    }
   }, [item?.id, motionAllowed])
+
+  useEffect(() => {
+    window.clearTimeout(fallbackTimerRef.current)
+    if (!item?.id) return undefined
+    if (motionAllowed && trailer?.movieId !== item.id) return undefined
+    if (motionAllowed && trailer?.video) return undefined
+
+    fallbackTimerRef.current = window.setTimeout(
+      () => onNextRef.current?.(),
+      TRAILER_FALLBACK_DURATION_MS,
+    )
+    return () => window.clearTimeout(fallbackTimerRef.current)
+  }, [item?.id, motionAllowed, trailer?.movieId, trailer?.video])
 
   if (!item) {
     return (
@@ -95,7 +126,7 @@ export default function CinematicHero({
   const trailerVideo = trailer?.movieId === item.id ? trailer.video : null
 
   return (
-    <section ref={heroRef} className={styles.hero} aria-label="Trending now">
+    <section className={styles.hero} aria-label="Trending now">
       <div
         key={item.id}
         className={styles.backdrop}
@@ -112,7 +143,11 @@ export default function CinematicHero({
           key={`${item.id}-${trailerVideo.key}`}
           videoId={trailerVideo.key}
           title={title}
-          controlsTarget={heroRef.current}
+          onEnded={() => onNextRef.current?.()}
+          onUnavailable={() => {
+            trailerCache.current.set(item.id, null)
+            setTrailer({ movieId: item.id, video: null })
+          }}
         />
       )}
       <div className={styles.shade} />

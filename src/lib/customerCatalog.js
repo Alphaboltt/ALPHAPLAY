@@ -140,6 +140,25 @@ export const customerCatalogSortOptions = {
 }
 
 export const customerCatalogApi = {
+  async listRecentlyAdded(limit = 20) {
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) {
+      throw new CustomerCatalogError('Recently added limit must be between 1 and 50.')
+    }
+    const payload = await request(`/recently-added?limit=${limit}`)
+    if (
+      !Array.isArray(payload?.items)
+      || payload.items.some(item => (
+        !Number.isSafeInteger(item?.id)
+        || item.id < 1
+        || item.tmdbId !== item.id
+        || (item.media_type === 'tv' ? typeof item.name !== 'string' : typeof item.title !== 'string')
+      ))
+    ) {
+      throw new CustomerCatalogError('The recently added response was invalid.')
+    }
+    return payload.items
+  },
+
   async listPublishedMovies(params = {}) {
     return validateListResponse(await request(`/movies${listQuery(params, MOVIE_SORT_FIELDS)}`))
   },

@@ -21,6 +21,12 @@ The unified development command serves the customer app at `http://localhost:300
 
 For isolated development, `npm run customer:dev` starts the customer Vite server and `npm run admin:dev` starts the admin Vite server. The API can be started separately with `npm run server` (or `npm run server:dev` for Node watch mode). The unified app is the supported path for verifying same-origin cookies and CSRF.
 
+## Intro sound
+
+The cinematic intro uses an original 7.6-second stereo WAV at `public/audio/aflix-intro.wav`; the PWA shell caches it with the other local assets. AFLIX attempts autoplay when the intro begins, but browsers can require a visitor gesture. If blocked, the first pointer or keyboard interaction unlocks playback and the intro offers a “Tap to enable sound” control. Muting is remembered in `localStorage` under `aflix-intro-muted`. Reduced-motion preference suppresses automatic sound and shortens the intro; explicit sound controls remain available.
+
+The homepage’s **Recently Added** row comes from published movie and TV catalogue entries, ordered by their existing Prisma `createdAt` timestamp. TMDB trending discovery is not persisted as AFLIX catalogue entries and is not included in this row. No schema migration is required.
+
 ## Database configuration
 
 Configure `DATABASE_URL` for the AFLIX Supabase PostgreSQL project. Supabase remains the central database in development and production. Keep `.env` untracked and never expose server credentials through `VITE_*` variables. Prisma 7 uses `prisma.config.ts` for migration connection configuration and the PostgreSQL driver adapter in `backend/database.js` for runtime access.

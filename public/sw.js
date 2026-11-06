@@ -6,6 +6,7 @@ const CORE_URLS = [
   OFFLINE_URL,
   '/manifest.webmanifest',
   '/favicon.svg',
+  '/audio/aflix-intro.wav',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-192.png',
@@ -68,7 +69,7 @@ self.addEventListener('fetch', event => {
     return
   }
 
-  if (url.pathname.startsWith('/assets/') || /\.(?:css|js|svg|png|ico|webmanifest)$/.test(url.pathname)) {
+  if (url.pathname.startsWith('/assets/') || /\.(?:css|js|svg|png|ico|wav|webmanifest)$/.test(url.pathname)) {
     event.respondWith((async () => {
       const cached = await caches.match(request)
       if (cached) return cached
