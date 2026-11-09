@@ -112,6 +112,19 @@ export const customerAuthApi = {
     await post('/change-password', { currentPassword, newPassword, confirmPassword })
   },
 
+  async requestPasswordReset({ email }) {
+    const data = await post('/forgot-password', { email })
+    if (typeof data?.message !== 'string') {
+      throw new CustomerAuthError('The authentication service returned an invalid response.')
+    }
+    return data.message
+  },
+
+  async resetPassword({ token, password, confirmPassword }) {
+    await post('/reset-password', { token, password, confirmPassword })
+    currentUserRequest = null
+  },
+
   async logout() {
     await post('/logout')
     currentUserRequest = null

@@ -6,7 +6,7 @@ function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254
 }
 
-export default function AuthPage({ initialMode = 'login', onBrowse }) {
+export default function AuthPage({ initialMode = 'login', onBrowse, onForgotPassword }) {
   const { login, register } = useCustomerAuth()
   const [mode, setMode] = useState(initialMode)
   const [name, setName] = useState('')
@@ -137,6 +137,16 @@ export default function AuthPage({ initialMode = 'login', onBrowse }) {
               </button>
             </span>
           </label>
+          {!registering && (
+            <button
+              type="button"
+              className={styles.forgotPassword}
+              onClick={onForgotPassword}
+              disabled={pending}
+            >
+              Forgot password?
+            </button>
+          )}
           {registering && (
             <label className={styles.field}>
               <span>Confirm password</span>

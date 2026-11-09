@@ -59,6 +59,7 @@ model User {
   updatedAt                  DateTime            @updatedAt
   profile                    Profile?
   sessions                   Session[]
+  passwordResetToken         PasswordResetToken?
   watchlist                  WatchlistEntry[]
   activity                   RecentActivity[]
   createdMovieCatalogEntries MovieCatalogEntry[] @relation("MovieCatalogCreatedBy")
@@ -67,6 +68,17 @@ model User {
   createdTVCatalogEntries    TVCatalogEntry[]    @relation("TVCatalogCreatedBy")
   updatedTVCatalogEntries    TVCatalogEntry[]    @relation("TVCatalogUpdatedBy")
   tvAdminAuditLogs           TVAdminAuditLog[]   @relation("TVAdminAuditActor")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
 }
 
 model Profile {

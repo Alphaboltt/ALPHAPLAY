@@ -4,6 +4,7 @@ import helmet from 'helmet'
 import { createAdminRouter } from './admin.js'
 import { createAuthRouter } from './auth.js'
 import { createCatalogRouter } from './catalog.js'
+import { createPasswordResetEmailSender } from './email.js'
 import { createLibraryRouter } from './library.js'
 import { createTmdbRouter } from './tmdb.js'
 import { getConfiguredOrigin } from './security.js'
@@ -15,6 +16,7 @@ export function createApp({
   adminOrigin = process.env.ADMIN_ORIGIN,
   tmdbApiKey = process.env.TMDB_API_KEY,
   fetchImpl = globalThis.fetch,
+  passwordResetEmailSender,
   trustProxyHops = 0,
   isProduction = process.env.NODE_ENV === 'production',
 }) {
@@ -32,6 +34,11 @@ export function createApp({
   const allowedAdminOrigin = getConfiguredOrigin(
     adminOrigin || 'http://localhost:5174',
   )
+  const emailSender = passwordResetEmailSender || createPasswordResetEmailSender({
+    apiKey: process.env.RESEND_API_KEY,
+    from: process.env.EMAIL_FROM,
+    fetchImpl,
+  })
   const allowedOrigins = new Set([allowedClientOrigin, allowedAdminOrigin])
   const app = express()
 
@@ -67,6 +74,7 @@ export function createApp({
     prisma,
     csrfSecret,
     clientOrigin: allowedClientOrigin,
+    emailSender,
     isProduction,
   }))
   app.use('/api/library', createLibraryRouter({

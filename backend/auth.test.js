@@ -15,8 +15,12 @@ function createMemoryPrisma() {
   const users = new Map()
   const usersByEmail = new Map()
   const sessions = new Map()
+  const passwordResetTokens = new Map()
 
   const prisma = {
+    async $transaction(operation) {
+      return operation(prisma)
+    },
     user: {
       async findUnique({ where }) {
         const user = where.email
@@ -92,19 +96,47 @@ function createMemoryPrisma() {
         return { count }
       },
     },
+    passwordResetToken: {
+      async create({ data }) {
+        const record = { id: randomUUID(), createdAt: new Date(), ...data }
+        passwordResetTokens.set(record.tokenHash, record)
+        return record
+      },
+      async findUnique({ where }) {
+        return passwordResetTokens.get(where.tokenHash) || null
+      },
+      async deleteMany({ where }) {
+        let count = 0
+        for (const [tokenHash, resetToken] of passwordResetTokens) {
+          if (where.tokenHash && tokenHash !== where.tokenHash) continue
+          if (where.userId && resetToken.userId !== where.userId) continue
+          if (where.expiresAt?.gt && resetToken.expiresAt <= where.expiresAt.gt) continue
+          passwordResetTokens.delete(tokenHash)
+          count += 1
+        }
+        return { count }
+      },
+    },
   }
-  return { prisma, users, sessions }
+  return { prisma, users, sessions, passwordResetTokens }
 }
 
-function setup() {
+function setup({ emailConfigured = true } = {}) {
   const memory = createMemoryPrisma()
+  const emailMessages = []
   const app = createApp({
     prisma: memory.prisma,
     csrfSecret: CSRF_SECRET,
     clientOrigin: CLIENT_ORIGIN,
     adminOrigin: ADMIN_ORIGIN,
+    passwordResetEmailSender: {
+      configured: emailConfigured,
+      async send(message) {
+        emailMessages.push(message)
+      },
+    },
   })
-  return { ...memory, app }
+  return { ...memory, app, emailMessages }
 }
 
 async function getCsrfToken(agent) {
@@ -147,9 +179,11 @@ describe('Stage 3/4B authentication API', () => {
   let app
   let users
   let sessions
+  let passwordResetTokens
+  let emailMessages
 
   beforeEach(() => {
-    ({ app, users, sessions } = setup())
+    ({ app, users, sessions, passwordResetTokens, emailMessages } = setup())
   })
 
   it('registers a normalized account and stores an Argon2id password hash', async () => {
@@ -325,6 +359,154 @@ describe('Stage 3/4B authentication API', () => {
     assert.match(user.passwordHash, /^\$argon2id\$/)
     assert.equal(await argon2.verify(user.passwordHash, 'a-new-strong-password-456'), true)
     assert.equal(await argon2.verify(user.passwordHash, 'a-strong-password-123'), false)
+  })
+
+  it('sends generic reset responses and stores only a 30-minute token hash', async () => {
+    await register(request.agent(app), 'Aflix User', 'user@example.com')
+    const agent = request.agent(app)
+
+    const existing = await postWithCsrf(agent, '/api/auth/forgot-password', {
+      email: ' USER@example.com ',
+    }, 202)
+    const unknown = await postWithCsrf(agent, '/api/auth/forgot-password', {
+      email: 'missing@example.com',
+    }, 202)
+
+    assert.deepEqual(existing.body, unknown.body)
+    assert.equal(
+      existing.body.message,
+      'If an account exists and email delivery is available, a password reset link will be sent.',
+    )
+    assert.equal(emailMessages.length, 1)
+    assert.equal(emailMessages[0].to, 'user@example.com')
+    const resetUrl = new URL(emailMessages[0].resetUrl)
+    const sentToken = new URLSearchParams(resetUrl.hash.slice(1)).get('token')
+    assert.match(sentToken, /^[A-Za-z0-9_-]{43}$/)
+    assert.equal(passwordResetTokens.size, 1)
+    const [storedToken] = passwordResetTokens.values()
+    assert.notEqual(storedToken.tokenHash, sentToken)
+    assert.match(storedToken.tokenHash, /^[a-f0-9]{64}$/)
+    assert.ok(storedToken.expiresAt > new Date(Date.now() + 29 * 60 * 1000))
+    assert.ok(storedToken.expiresAt <= new Date(Date.now() + 30 * 60 * 1000))
+  })
+
+  it('does not disclose account existence when email delivery is unconfigured', async () => {
+    const { app: unconfiguredApp } = setup({ emailConfigured: false })
+    await register(request.agent(unconfiguredApp), 'Aflix User', 'user@example.com')
+    const agent = request.agent(unconfiguredApp)
+
+    const existing = await postWithCsrf(agent, '/api/auth/forgot-password', {
+      email: 'user@example.com',
+    }, 503)
+    const unknown = await postWithCsrf(agent, '/api/auth/forgot-password', {
+      email: 'missing@example.com',
+    }, 503)
+
+    assert.deepEqual(existing.body, unknown.body)
+    assert.match(existing.body.error, /email delivery is configured/i)
+  })
+
+  it('does not claim delivery when Resend rejects a customer recipient', async () => {
+    const memory = createMemoryPrisma()
+    const failedDeliveryApp = createApp({
+      prisma: memory.prisma,
+      csrfSecret: CSRF_SECRET,
+      clientOrigin: CLIENT_ORIGIN,
+      adminOrigin: ADMIN_ORIGIN,
+      passwordResetEmailSender: {
+        configured: true,
+        async send() {
+          throw new Error('Resend testing recipient restriction.')
+        },
+      },
+    })
+    await register(request.agent(failedDeliveryApp), 'Aflix User', 'customer@example.com')
+
+    const response = await postWithCsrf(request.agent(failedDeliveryApp), '/api/auth/forgot-password', {
+      email: 'customer@example.com',
+    }, 202)
+
+    assert.equal(
+      response.body.message,
+      'If an account exists and email delivery is available, a password reset link will be sent.',
+    )
+    assert.equal(memory.passwordResetTokens.size, 0)
+  })
+
+  it('resets the password once, requires a strong matching password, and revokes sessions', async () => {
+    const agent = request.agent(app)
+    await register(agent, 'Aflix User', 'user@example.com')
+    await postWithCsrf(agent, '/api/auth/login', {
+      email: 'user@example.com',
+      password: 'a-strong-password-123',
+    })
+    await postWithCsrf(agent, '/api/auth/forgot-password', {
+      email: 'user@example.com',
+    }, 202)
+    const token = new URLSearchParams(new URL(emailMessages[0].resetUrl).hash.slice(1)).get('token')
+    assert.equal(sessions.size, 1)
+
+    await postWithCsrf(agent, '/api/auth/reset-password', {
+      token,
+      password: 'short',
+      confirmPassword: 'short',
+    }, 400)
+    await postWithCsrf(agent, '/api/auth/reset-password', {
+      token,
+      password: 'a-new-strong-password-456',
+      confirmPassword: 'a-different-password-789',
+    }, 400)
+    await postWithCsrf(agent, '/api/auth/reset-password', {
+      token,
+      password: 'a-new-strong-password-456',
+      confirmPassword: 'a-new-strong-password-456',
+    }, 204)
+
+    const user = [...users.values()][0]
+    assert.match(user.passwordHash, /^\$argon2id\$/)
+    assert.equal(await argon2.verify(user.passwordHash, 'a-new-strong-password-456'), true)
+    assert.equal(passwordResetTokens.size, 0)
+    assert.equal(sessions.size, 0)
+    await agent.get('/api/auth/me').expect(401)
+    await postWithCsrf(agent, '/api/auth/reset-password', {
+      token,
+      password: 'a-new-strong-password-789',
+      confirmPassword: 'a-new-strong-password-789',
+    }, 400)
+    await postWithCsrf(agent, '/api/auth/login', {
+      email: 'user@example.com',
+      password: 'a-new-strong-password-456',
+    }, 200)
+  })
+
+  it('rejects expired password reset tokens', async () => {
+    await register(request.agent(app), 'Aflix User', 'user@example.com')
+    const agent = request.agent(app)
+    await postWithCsrf(agent, '/api/auth/forgot-password', {
+      email: 'user@example.com',
+    }, 202)
+    const token = new URLSearchParams(new URL(emailMessages[0].resetUrl).hash.slice(1)).get('token')
+    const [storedToken] = passwordResetTokens.values()
+    storedToken.expiresAt = new Date(Date.now() - 1)
+
+    const response = await postWithCsrf(agent, '/api/auth/reset-password', {
+      token,
+      password: 'a-new-strong-password-456',
+      confirmPassword: 'a-new-strong-password-456',
+    }, 400)
+    assert.equal(response.body.error, 'This password reset link is invalid or has expired.')
+    assert.equal(passwordResetTokens.size, 1)
+  })
+
+  it('rate limits password reset requests', async () => {
+    const agent = request.agent(app)
+    let response
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      response = await postWithCsrf(agent, '/api/auth/forgot-password', {
+        email: 'missing@example.com',
+      }, attempt < 5 ? 202 : 429)
+    }
+    assert.equal(response.body.error, 'Too many password reset requests. Try again later.')
   })
 
   it('revokes the server session and clears cookies on logout', async () => {

@@ -134,3 +134,44 @@ test('password changes use a CSRF-protected request without returning authentica
     confirmPassword: 'new-password-123',
   })
 })
+
+test('password recovery requests use the same-origin CSRF-protected auth API', async () => {
+  const calls = []
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options })
+    if (url.endsWith('/csrf')) {
+      return new Response(JSON.stringify({ csrfToken: 'csrf-fixture' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    }
+    if (url.endsWith('/forgot-password')) {
+      return new Response(JSON.stringify({
+        message: 'If an account exists for that email, a password reset link will be sent.',
+      }), {
+        status: 202,
+        headers: { 'content-type': 'application/json' },
+      })
+    }
+    return new Response(null, { status: 204 })
+  }
+
+  const message = await customerAuthApi.requestPasswordReset({ email: 'member@example.com' })
+  assert.match(message, /If an account exists/)
+  assert.equal(calls[1].url, '/api/auth/forgot-password')
+  assert.equal(calls[1].options.headers['X-CSRF-Token'], 'csrf-fixture')
+  assert.deepEqual(JSON.parse(calls[1].options.body), { email: 'member@example.com' })
+
+  await customerAuthApi.resetPassword({
+    token: 'reset-token-fixture',
+    password: 'a-new-strong-password',
+    confirmPassword: 'a-new-strong-password',
+  })
+  assert.equal(calls[3].url, '/api/auth/reset-password')
+  assert.equal(calls[3].options.headers['X-CSRF-Token'], 'csrf-fixture')
+  assert.deepEqual(JSON.parse(calls[3].options.body), {
+    token: 'reset-token-fixture',
+    password: 'a-new-strong-password',
+    confirmPassword: 'a-new-strong-password',
+  })
+})

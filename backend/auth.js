@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import argon2 from 'argon2'
 import { Router } from 'express'
 import { createClientIpRateLimiter } from './rate-limit.js'
@@ -19,6 +19,8 @@ import {
 } from './security.js'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PASSWORD_RESET_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
+const PASSWORD_RESET_TOKEN_TTL_MS = 30 * 60 * 1000
 const DUMMY_PASSWORD_HASH = await argon2.hash(randomBytes(32).toString('hex'), {
   type: argon2.argon2id,
 })
@@ -94,6 +96,32 @@ function validateRegistration(body) {
   return { name, email, password }
 }
 
+function validatePasswordResetRequest(body) {
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) return null
+  return email
+}
+
+function validatePasswordReset(body) {
+  const token = typeof body?.token === 'string' ? body.token : ''
+  const password = typeof body?.password === 'string' ? body.password : ''
+  const confirmPassword = typeof body?.confirmPassword === 'string' ? body.confirmPassword : ''
+  if (!PASSWORD_RESET_TOKEN_PATTERN.test(token)) {
+    return { error: 'This password reset link is invalid or has expired.' }
+  }
+  if (password.length < 12 || password.length > 128) {
+    return { error: 'Use a password between 12 and 128 characters.' }
+  }
+  if (confirmPassword !== password) {
+    return { error: 'The passwords do not match.' }
+  }
+  return { token, password }
+}
+
+function hashPasswordResetToken(token) {
+  return createHash('sha256').update(token).digest('hex')
+}
+
 export function validateLogin(body) {
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
   const password = typeof body?.password === 'string' ? body.password : ''
@@ -149,7 +177,13 @@ function createLimiter(windowMs, limit, message) {
   })
 }
 
-export function createAuthRouter({ prisma, csrfSecret, clientOrigin, isProduction = false }) {
+export function createAuthRouter({
+  prisma,
+  csrfSecret,
+  clientOrigin,
+  emailSender,
+  isProduction = false,
+}) {
   const router = Router()
   const csrfForMutation = [requireSameOrigin(clientOrigin), requireCsrf(csrfSecret)]
   const registrationLimiter = createLimiter(
@@ -166,6 +200,16 @@ export function createAuthRouter({ prisma, csrfSecret, clientOrigin, isProductio
     15 * 60 * 1000,
     5,
     'Too many password change attempts. Try again later.',
+  )
+  const passwordResetRequestLimiter = createLimiter(
+    60 * 60 * 1000,
+    5,
+    'Too many password reset requests. Try again later.',
+  )
+  const passwordResetLimiter = createLimiter(
+    15 * 60 * 1000,
+    10,
+    'Too many password reset attempts. Try again later.',
   )
 
   router.get('/csrf', (request, response) => {
@@ -210,6 +254,92 @@ export function createAuthRouter({ prisma, csrfSecret, clientOrigin, isProductio
 
       await issueSession(prisma, request, response, user, isProduction)
       response.json({ user: publicUser(user) })
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  router.post('/forgot-password', ...csrfForMutation, passwordResetRequestLimiter, async (request, response, next) => {
+    response.set('Cache-Control', 'no-store')
+    const email = validatePasswordResetRequest(request.body)
+    if (!email) return response.status(400).json({ error: 'Enter a valid email address.' })
+    if (!emailSender?.configured) {
+      return response.status(503).json({
+        error: 'Password recovery is unavailable until email delivery is configured.',
+      })
+    }
+
+    try {
+      const user = await prisma.user.findUnique({
+        where: { email },
+        select: { id: true, email: true },
+      })
+      if (user) {
+        const token = randomBytes(32).toString('base64url')
+        const tokenHash = hashPasswordResetToken(token)
+        const expiresAt = new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS)
+        await prisma.$transaction(async transaction => {
+          await transaction.passwordResetToken.deleteMany({ where: { userId: user.id } })
+          await transaction.passwordResetToken.create({
+            data: { tokenHash, userId: user.id, expiresAt },
+          })
+        })
+
+        const resetUrl = new URL('/reset-password', clientOrigin)
+        resetUrl.hash = new URLSearchParams({ token }).toString()
+        try {
+          await emailSender.send({ to: user.email, resetUrl: resetUrl.toString() })
+        } catch {
+          await prisma.passwordResetToken.deleteMany({ where: { tokenHash } })
+          console.error('Password reset email delivery failed.')
+        }
+      }
+
+      response.status(202).json({
+        message: 'If an account exists and email delivery is available, a password reset link will be sent.',
+      })
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  router.post('/reset-password', ...csrfForMutation, passwordResetLimiter, async (request, response, next) => {
+    response.set('Cache-Control', 'no-store')
+    const input = validatePasswordReset(request.body)
+    if (input.error) return response.status(400).json({ error: input.error })
+
+    try {
+      const tokenHash = hashPasswordResetToken(input.token)
+      const resetToken = await prisma.passwordResetToken.findUnique({
+        where: { tokenHash },
+      })
+      if (!resetToken || resetToken.expiresAt <= new Date()) {
+        return response.status(400).json({
+          error: 'This password reset link is invalid or has expired.',
+        })
+      }
+
+      const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id })
+      const consumed = await prisma.$transaction(async transaction => {
+        const result = await transaction.passwordResetToken.deleteMany({
+          where: { tokenHash, expiresAt: { gt: new Date() } },
+        })
+        if (result.count !== 1) return false
+
+        await transaction.user.update({
+          where: { id: resetToken.userId },
+          data: { passwordHash },
+        })
+        await transaction.session.deleteMany({ where: { userId: resetToken.userId } })
+        return true
+      })
+      if (!consumed) {
+        return response.status(400).json({
+          error: 'This password reset link is invalid or has expired.',
+        })
+      }
+
+      response.status(204).end()
     } catch (error) {
       next(error)
     }

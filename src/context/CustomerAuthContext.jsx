@@ -56,6 +56,19 @@ export function CustomerAuthProvider({ children }) {
 
   const changePassword = useCallback(input => customerAuthApi.changePassword(input), [])
 
+  const requestPasswordReset = useCallback(
+    input => customerAuthApi.requestPasswordReset(input),
+    [],
+  )
+
+  const resetPassword = useCallback(async input => {
+    await customerAuthApi.resetPassword(input)
+    sessionCheckVersion.current += 1
+    setUser(null)
+    setStatus('unauthenticated')
+    setSessionError('')
+  }, [])
+
   const logout = useCallback(async () => {
     sessionCheckVersion.current += 1
     await customerAuthApi.logout()
@@ -95,6 +108,8 @@ export function CustomerAuthProvider({ children }) {
     register,
     updateProfile,
     changePassword,
+    requestPasswordReset,
+    resetPassword,
     logout,
     retrySessionCheck,
   }

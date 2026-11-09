@@ -4,6 +4,7 @@ import TV from './pages/TV.jsx'
 import Discover from './pages/Discover.jsx'
 import Intro from './components/Intro.jsx'
 import AuthPage from './pages/AuthPage.jsx'
+import PasswordRecoveryPage from './pages/PasswordRecoveryPage.jsx'
 import AccountPage from './pages/AccountPage.jsx'
 import LibraryPage from './pages/LibraryPage.jsx'
 import WatchPage from './pages/WatchPage.jsx'
@@ -54,7 +55,11 @@ function AppShell() {
   const [tvLaunchShow, setTvLaunchShow] = useState(null)
   const [tvEpisodeLaunch, setTvEpisodeLaunch] = useState(null)
   const [movieLaunch, setMovieLaunch] = useState(null)
-  const [page, setPage] = useState('browse')
+  const [page, setPage] = useState(() => {
+    if (window.location.pathname === '/reset-password') return 'reset-password'
+    if (window.location.pathname === '/forgot-password') return 'forgot-password'
+    return 'browse'
+  })
   const [authMode, setAuthMode] = useState('login')
   const [logoutError, setLogoutError] = useState('')
   const [logoutPending, setLogoutPending] = useState(false)
@@ -109,7 +114,17 @@ function AppShell() {
 
   useEffect(() => {
     function syncLocation(event) {
-      setLocationPath(window.location.pathname)
+      const pathname = window.location.pathname
+      setLocationPath(pathname)
+      if (pathname === '/reset-password') setPage('reset-password')
+      else if (pathname === '/forgot-password') setPage('forgot-password')
+      else {
+        setPage(currentPage => (
+          currentPage === 'reset-password' || currentPage === 'forgot-password'
+            ? 'browse'
+            : currentPage
+        ))
+      }
       setMobileMenuOpen(false)
       const returnDetails = event.state?.returnDetails
       if (returnDetails?.type === 'movie') {
@@ -259,16 +274,38 @@ function AppShell() {
     setTab('movies')
     sessionStorage.setItem('cs_tab', 'movies')
     setHomeKey(k => k + 1)
-    if (locationPath.startsWith('/watch/')) navigate('/', { replace: true })
+    if (
+      locationPath.startsWith('/watch/')
+      || locationPath === '/reset-password'
+      || locationPath === '/forgot-password'
+    ) {
+      navigate('/', { replace: true })
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function openAuth(mode) {
     setMobileMenuOpen(false)
     setProfileMenuOpen(false)
+    if (locationPath === '/reset-password' || locationPath === '/forgot-password') {
+      navigate('/', { replace: true })
+    }
     setAuthMode(mode)
     setPage('auth')
     setLogoutError('')
+  }
+
+  function openPasswordRecovery() {
+    navigate('/forgot-password')
+    setPage('forgot-password')
+  }
+
+  function returnToLogin() {
+    if (locationPath === '/reset-password' || locationPath === '/forgot-password') {
+      navigate('/', { replace: true })
+    }
+    setAuthMode('login')
+    setPage('auth')
   }
 
   async function handleLogout() {
@@ -439,14 +476,28 @@ function AppShell() {
           )}
           {watchRoute
             ? <WatchPage route={watchRoute} onNavigate={path => navigate(path)} onBack={backFromWatch} />
+            : page === 'forgot-password'
+              ? <PasswordRecoveryPage mode="forgot" onBackToLogin={returnToLogin} />
+              : page === 'reset-password'
+                ? <PasswordRecoveryPage mode="reset" onBackToLogin={returnToLogin} />
             : page === 'auth'
-            ? <AuthPage key={authMode} initialMode={authMode} onBrowse={() => setPage('browse')} />
+            ? <AuthPage
+              key={authMode}
+              initialMode={authMode}
+              onBrowse={() => setPage('browse')}
+              onForgotPassword={openPasswordRecovery}
+            />
             : page === 'account'
               ? user
                 ? <AccountPage onBrowse={() => setPage('browse')} />
                 : status === 'loading'
                   ? <p className={styles.authStatus} role="status">Checking your account…</p>
-                  : <AuthPage key="account-sign-in" initialMode="login" onBrowse={() => setPage('browse')} />
+                : <AuthPage
+                  key="account-sign-in"
+                  initialMode="login"
+                  onBrowse={() => setPage('browse')}
+                  onForgotPassword={openPasswordRecovery}
+                />
               : (page === 'my-list' || page === 'recent') && user
                 ? (
                   <LibraryPage

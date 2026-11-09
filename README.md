@@ -60,6 +60,8 @@ Configure these production server-side environment variable **names** in Vercel;
 - `CSRF_SECRET`
 - `CLIENT_ORIGIN`
 - `ADMIN_ORIGIN`
+- `RESEND_API_KEY`
+- `EMAIL_FROM`
 - `TMDB_API_KEY`
 - `NODE_ENV`
 
@@ -104,6 +106,8 @@ vercel.json               # Vercel build, function packaging, and route configur
 ## Authentication and administrator access
 
 Passwords use Argon2id. The API stores only SHA-256 hashes of cryptographically random session tokens in PostgreSQL; the raw session is held in an HttpOnly cookie. Production cookies are Secure. Authentication mutations require a same-origin request and a signed double-submit CSRF token. Customer and admin sessions use separate cookies and CSRF tokens.
+
+Customer password recovery uses a one-time, 256-bit random token. Only its SHA-256 hash is stored; the token expires after 30 minutes and is invalidated when the password changes. Reset links carry the token in the URL fragment so it is not sent in the page request. Resetting a password revokes the user's existing sessions. Recovery email is sent through Resend's HTTPS API. For development/testing, `.env.example` uses `EMAIL_FROM="AFLIX <onboarding@resend.dev>"`; configure your own server-side `RESEND_API_KEY` in the ignored local `.env` file. Resend restricts this testing sender to the Resend account owner's email address. This integration does not bypass that restriction: other recipient addresses may be rejected, and the recovery response only says a link will be sent if an account exists and delivery is available. To send recovery email to arbitrary customer addresses, verify a custom domain with Resend and configure a sender on that domain. Do not use the onboarding sender for production customer recovery. `CLIENT_ORIGIN` is used to construct the reset link. If the required email settings are missing, the recovery endpoint explicitly reports that delivery is unavailable.
 
 New accounts receive the `USER` role. Public registration cannot choose a role. Administrator API access is checked against the current database role on every request. To promote an existing account, run `npm run admin:promote -- account@example.com` in an interactive terminal and type the exact account email when prompted.
 
