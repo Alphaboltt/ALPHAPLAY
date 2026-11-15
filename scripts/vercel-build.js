@@ -24,8 +24,13 @@ runNode(prismaCli, ['generate'], {
   ...process.env,
   DATABASE_URL: 'postgresql://build:build@127.0.0.1:5432/aflix?schema=public',
 })
-runNode(viteCli, ['build', '--config', 'vite.config.js'])
-runNode(viteCli, ['build', '--config', 'apps/admin/vite.config.js'])
+// Force a production build: if the deployment environment leaks
+// NODE_ENV=development into this process, Vite would otherwise ship a
+// React development bundle (jsxDEV, unminified) instead of the
+// production build that local verification produces.
+const productionEnv = { ...process.env, NODE_ENV: 'production' }
+runNode(viteCli, ['build', '--config', 'vite.config.js'], productionEnv)
+runNode(viteCli, ['build', '--config', 'apps/admin/vite.config.js'], productionEnv)
 
 const customerOutput = resolve(projectRoot, 'dist')
 const adminOutput = resolve(projectRoot, 'apps', 'admin', 'dist')

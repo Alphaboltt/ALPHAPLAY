@@ -109,7 +109,7 @@ export default function MovieDetails({
   const production = productionNames(movie.production_companies)
   const certification = movieCertification(movie.release_dates)
   const title = movie.title || movie.name || fallback?.title || 'Movie details'
-  const trailer = trailerState?.movieId === movie.id ? trailerState.video : null
+  const trailer = trailerState && trailerState.movieId === movie.id ? trailerState.video : null
 
   return (
     <div className={styles.backdrop} onMouseDown={event => {

@@ -94,7 +94,10 @@ export default function CinematicHero({
     }
   }, [item?.id])
 
-  const trailerVideo = trailer?.movieId === item?.id ? trailer.video : null
+  // Guard the state object itself, not just its movieId: while the
+  // homepage is loading both `trailer` and `item` are null, and
+  // `undefined === undefined` would otherwise dereference trailer.video.
+  const trailerVideo = trailer && trailer.movieId === item?.id ? trailer.video : null
 
   // Netflix billboard cycle: show the backdrop first, then after a short
   // delay crossfade into the muted trailer. The cycle resets for every

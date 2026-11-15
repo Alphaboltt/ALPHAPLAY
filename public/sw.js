@@ -15,6 +15,11 @@ const CORE_URLS = [
 ]
 
 self.addEventListener('install', event => {
+  // Activate the new shell as soon as it is precached instead of waiting
+  // for every PWA window to close, so a fixed build reaches installed
+  // PWAs on their next launch rather than stranding them on a stale
+  // (possibly broken) shell.
+  self.skipWaiting()
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME)
     const shellResponse = await fetch('/', { cache: 'reload' })
