@@ -162,9 +162,9 @@
   width: 100%;
   min-height: 46px;
   padding: 0.72rem 0.8rem;
-  border: 1px solid #373737;
+  border: 1px solid var(--border);
   border-radius: 7px;
-  background: #090909;
+  background: var(--bg-deep);
   color: #fff;
   font: inherit;
   font-weight: 400;

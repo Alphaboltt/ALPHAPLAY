@@ -9,7 +9,7 @@
   border-radius: 10px;
   background:
     radial-gradient(ellipse at 0% 100%, rgba(229, 9, 20, 0.12), transparent 45%),
-    linear-gradient(115deg, #151313, #0d0d0d 72%);
+    linear-gradient(115deg, #101a30, #05080f 72%);
 }
 
 .discoveryIntro {
@@ -72,7 +72,7 @@
 
 .input:focus {
   border-color: var(--accent);
-  background: #151515;
+  background: var(--bg-raised);
 }
 
 .input::placeholder {
@@ -158,7 +158,7 @@
   padding: 0 0.9rem;
   border: 1px solid var(--border);
   border-radius: 5px;
-  background: #141414;
+  background: var(--bg-card);
   color: #fff;
   cursor: pointer;
 }

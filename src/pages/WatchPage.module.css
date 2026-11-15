@@ -10,8 +10,8 @@
   margin: 0 0 1rem;
   padding: 0 0.9rem;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 6px;
-  background: #141414;
+  border-radius: 999px;
+  background: var(--bg-card);
   color: #fff;
   font-size: 0.82rem;
   font-weight: 700;
@@ -30,7 +30,7 @@
   padding: clamp(1.5rem, 5vw, 3rem);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 10px;
-  background: #111;
+  background: var(--bg-card);
 }
 
 .message h1 {
@@ -82,7 +82,7 @@
   padding: 0.6rem;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 7px;
-  background: #111;
+  background: var(--bg-card);
   color: #fff;
   text-align: left;
 }
@@ -90,7 +90,7 @@
 .episode:hover,
 .episodeActive {
   border-color: rgba(229, 9, 20, 0.65);
-  background: #171112;
+  background: rgba(229, 9, 20, 0.08);
 }
 
 .episode img,
@@ -101,7 +101,7 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 4px;
-  background: #1a1a1a;
+  background: var(--bg-raised);
   color: var(--text-muted);
   object-fit: cover;
 }

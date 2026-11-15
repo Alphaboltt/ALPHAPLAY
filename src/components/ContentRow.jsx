@@ -11,6 +11,7 @@ export default function ContentRow({
   savedItems,
   onToggleList,
   libraryBusy,
+  badge = null,
 }) {
   const rowRef = useRef(null)
   if (!items?.length) return null
@@ -28,7 +29,11 @@ export default function ContentRow({
         <h2>{title}</h2>
         <div className={styles.arrows}>
           <button onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`}>‹</button>
-          <button onClick={() => scroll(1)} aria-label={`Scroll ${title} right`}>›</button>
+          <button
+            className={styles.chevronNext}
+            onClick={() => scroll(1)}
+            aria-label={`Scroll ${title} right`}
+          >›</button>
         </div>
       </div>
       <div className={styles.row} ref={rowRef} tabIndex={0} aria-label={`${title} titles`}>
@@ -43,6 +48,7 @@ export default function ContentRow({
             isSaved={savedItems?.has(`${item.media_type === 'tv' ? 'TV' : 'MOVIE'}:${item.id}`)}
             onToggleList={onToggleList}
             libraryBusy={libraryBusy}
+            badge={badge}
           />
         ))}
       </div>

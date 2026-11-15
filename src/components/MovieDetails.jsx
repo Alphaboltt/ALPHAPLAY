@@ -145,12 +145,15 @@ export default function MovieDetails({
               <p className={styles.eyebrow}>AFLIX movie</p>
               <h2 id="movie-details-title">{title}</h2>
               <div className={styles.metadata}>
-                {year && <span>{year}</span>}
+                <span className={styles.metaItem}>Movie</span>
+                {genres.slice(0, 2).map(genre => (
+                  <span className={styles.metaItem} key={genre}>{genre}</span>
+                ))}
+                {year && <span className={styles.metaItem}>{year}</span>}
+                {movie.runtime > 0 && <span className={styles.metaItem}>{movie.runtime} min</span>}
                 {certification && <span className={styles.certification}>{certification}</span>}
                 {rating && <span className={styles.rating}>★ {rating}</span>}
-                {movie.runtime > 0 && <span>{movie.runtime} min</span>}
               </div>
-              {genres.length > 0 && <p className={styles.genres}>{genres.join(' · ')}</p>}
               <div className={styles.actions}>
                 <button className={styles.watchButton} onClick={() => onWatch(fallback || movie)}>
                   <span aria-hidden="true">▶</span> Watch now
@@ -198,9 +201,11 @@ export default function MovieDetails({
                     type="button"
                     onClick={() => onRelatedSelect?.(item)}
                   >
-                    {item.poster_path
-                      ? <img src={posterUrl(item.poster_path)} alt="" loading="lazy" />
-                      : <span className={styles.posterFallback}>AFLIX</span>}
+                    {item.backdrop_path
+                      ? <img src={`https://image.tmdb.org/t/p/w780${item.backdrop_path}`} alt="" loading="lazy" />
+                      : item.poster_path
+                        ? <img src={posterUrl(item.poster_path)} alt="" loading="lazy" />
+                        : <span className={styles.posterFallback}>AFLIX</span>}
                     <span>{item.title || item.name}</span>
                   </button>
                 ))}

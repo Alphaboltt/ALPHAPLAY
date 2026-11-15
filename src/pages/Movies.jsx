@@ -4,6 +4,7 @@ import { loadHomepageDiscovery } from '../lib/homepageDiscovery.js'
 import MediaGrid from '../components/MediaGrid.jsx'
 import CinematicHero from '../components/CinematicHero.jsx'
 import ContentRow from '../components/ContentRow.jsx'
+import Top10Row from '../components/Top10Row.jsx'
 import ContinueWatchingRow from '../components/ContinueWatchingRow.jsx'
 import RecentlyAddedRow from '../components/RecentlyAddedRow.jsx'
 import MovieDetails from '../components/MovieDetails.jsx'
@@ -252,6 +253,19 @@ export default function Movies({
     setHeroIndex((index + heroMovies.length) % heroMovies.length)
   }
 
+  function scrollToRow(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const exploreTiles = [
+    { label: 'Movies', hint: 'Trending this week', target: 'row-trending-movies' },
+    { label: 'TV Shows', hint: 'Series everyone is watching', target: 'row-trending-tv' },
+    { label: 'Top 10 Movies', hint: "Today's biggest titles", target: 'row-top10-movies' },
+    { label: 'Top 10 TV', hint: 'The series chart', target: 'row-top10-tv' },
+    { label: 'Top Rated', hint: 'Highest rated on AFLIX', target: 'row-top-rated' },
+    { label: 'Recently Added', hint: 'Fresh in the catalogue', target: 'row-recently-added' },
+  ]
+
   function openMoreInfo(item, knownDetails) {
     const requestId = ++infoRequestId.current
     setInfoMovie({ item, details: knownDetails || null, loading: !knownDetails })
@@ -381,46 +395,93 @@ export default function Movies({
           {!discoveryLoading && !trendingMovies.length && !trendingTV.length && (
               <p className={styles.discoveryStatus}>No discovery titles are available right now.</p>
             )}
-          <ContinueWatchingRow
-            isAuthenticated={isAuthenticated}
-            onResume={onContinueWatching}
-            onSignIn={onSignIn}
-          />
-          <RecentlyAddedRow
-            items={recentlyAddedMovies}
-            loading={discoveryLoading}
-            error={discoveryErrors.recentlyAdded}
-            onRetry={() => loadHomepage()}
-            onSelect={select}
-            savedItems={savedItems}
-            onToggleList={toggleList}
-            libraryBusy={libraryBusy}
-          />
-          <ContentRow
-            title="Movies Trending This Week"
-            items={trendingMovies}
-            onSelect={select}
-            savedItems={savedItems}
-            onToggleList={toggleList}
-            libraryBusy={libraryBusy}
-          />
-          <ContentRow
-            title="TV Trending This Week"
-            items={trendingTV}
-            type="tv"
-            onSelect={item => onSelectTV?.(item)}
-            savedItems={savedItems}
-            onToggleList={toggleList}
-            libraryBusy={libraryBusy}
-          />
-          <ContentRow
-            title="Top Rated"
-            items={topRatedMovies}
-            onSelect={select}
-            savedItems={savedItems}
-            onToggleList={toggleList}
-            libraryBusy={libraryBusy}
-          />
+          <div id="row-continue-watching">
+            <ContinueWatchingRow
+              isAuthenticated={isAuthenticated}
+              onResume={onContinueWatching}
+              onSignIn={onSignIn}
+            />
+          </div>
+          <div id="row-recently-added">
+            <RecentlyAddedRow
+              items={recentlyAddedMovies}
+              loading={discoveryLoading}
+              error={discoveryErrors.recentlyAdded}
+              onRetry={() => loadHomepage()}
+              onSelect={select}
+              savedItems={savedItems}
+              onToggleList={toggleList}
+              libraryBusy={libraryBusy}
+            />
+          </div>
+          <div id="row-trending-movies">
+            <ContentRow
+              title="Movies Trending This Week"
+              items={trendingMovies}
+              onSelect={select}
+              savedItems={savedItems}
+              onToggleList={toggleList}
+              libraryBusy={libraryBusy}
+            />
+          </div>
+          <div id="row-top10-movies">
+            <Top10Row
+              title="Top 10 Movies Today"
+              items={topRatedMovies}
+              onSelect={select}
+              savedItems={savedItems}
+              onToggleList={toggleList}
+              libraryBusy={libraryBusy}
+            />
+          </div>
+          <div id="row-trending-tv">
+            <ContentRow
+              title="TV Trending This Week"
+              items={trendingTV}
+              type="tv"
+              onSelect={item => onSelectTV?.(item)}
+              savedItems={savedItems}
+              onToggleList={toggleList}
+              libraryBusy={libraryBusy}
+            />
+          </div>
+          <div id="row-top10-tv">
+            <Top10Row
+              title="Top 10 TV Shows Today"
+              items={[...trendingTV].sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0))}
+              type="tv"
+              onSelect={item => onSelectTV?.(item)}
+              savedItems={savedItems}
+              onToggleList={toggleList}
+              libraryBusy={libraryBusy}
+            />
+          </div>
+          <div id="row-top-rated">
+            <ContentRow
+              title="Top Rated"
+              items={topRatedMovies}
+              onSelect={select}
+              savedItems={savedItems}
+              onToggleList={toggleList}
+              libraryBusy={libraryBusy}
+            />
+          </div>
+          <section className={styles.explore} aria-label="Explore more">
+            <h2 className={styles.exploreTitle}>Explore More</h2>
+            <div className={styles.exploreGrid}>
+              {exploreTiles.map(tile => (
+                <button
+                  key={tile.label}
+                  type="button"
+                  className={styles.exploreTile}
+                  onClick={() => scrollToRow(tile.target)}
+                >
+                  <span className={styles.exploreTileLabel}>{tile.label}</span>
+                  <span className={styles.exploreTileHint}>{tile.hint}</span>
+                </button>
+              ))}
+            </div>
+          </section>
         </div>
       )}
 

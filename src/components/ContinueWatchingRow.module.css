@@ -39,7 +39,7 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
-  scrollbar-color: #363636 transparent;
+  scrollbar-color: #26355c transparent;
 }
 
 .card,
@@ -51,7 +51,7 @@
   scroll-snap-align: start;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 9px;
-  background: #141414;
+  background: var(--bg-card);
 }
 
 .card {
@@ -68,7 +68,7 @@
   width: 100%;
   padding: 0;
   border: 0;
-  background: #181818;
+  background: var(--bg-raised);
   cursor: pointer;
 }
 
@@ -78,7 +78,7 @@
   aspect-ratio: 2 / 3;
   place-items: center;
   overflow: hidden;
-  background: #1a1a1a;
+  background: var(--bg-raised);
 }
 
 .poster img {
@@ -199,7 +199,7 @@
   height: 3px;
   overflow: hidden;
   border-radius: 3px;
-  background: #383838;
+  background: #26355c;
 }
 
 .progressTrack span {
@@ -220,7 +220,7 @@
   place-items: center;
   border: 1px solid #333;
   border-radius: 50%;
-  background: #141414;
+  background: var(--bg-card);
   color: #fff;
   font-size: 1.2rem;
 }
@@ -239,7 +239,7 @@
   padding: clamp(1rem, 3vw, 1.45rem);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 10px;
-  background: #111;
+  background: var(--bg-card);
 }
 
 .guestPrompt > div > p:last-child {
@@ -273,7 +273,7 @@
 .skeletonCard {
   padding-bottom: 0.75rem;
   border-color: #202020;
-  background: #111;
+  background: var(--bg-card);
 }
 
 .skeletonPoster {

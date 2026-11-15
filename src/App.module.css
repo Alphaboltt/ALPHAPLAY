@@ -16,10 +16,10 @@
   padding-right: max(var(--page-gutter), env(safe-area-inset-right));
   padding-top: env(safe-area-inset-top);
   height: calc(76px + env(safe-area-inset-top));
-  background: rgba(9, 9, 9, 0.94);
+  background: rgba(5, 8, 15, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .navigationPanel {
@@ -35,11 +35,11 @@
   background: none;
   border: none;
   padding: 0;
-  font-size: clamp(1.55rem, 2.7vw, 1.8rem);
-  font-weight: 900;
-  letter-spacing: 0.105em;
-  color: var(--text);
-  font-family: var(--font);
+  font-size: clamp(1.9rem, 3.4vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  font-family: var(--font-condensed);
   cursor: pointer;
   transition: opacity var(--transition-standard);
 }
@@ -48,14 +48,10 @@
   opacity: 0.88;
 }
 
-.logoAccent {
-  color: var(--accent);
-}
-
 .tabs {
   display: flex;
-  align-self: stretch;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .accountNav {
@@ -196,7 +192,7 @@
   padding: 0.55rem;
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 11px;
-  background: #141414;
+  background: #0d1424;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
   animation: profile-dropdown-in 150ms ease-out;
 }
@@ -340,42 +336,26 @@
 }
 
 .tab {
-  position: relative;
-  padding: 0 1.1rem;
+  padding: 0.52rem 1.05rem;
   background: transparent;
   color: var(--text-muted);
   border: none;
+  border-radius: 999px;
   font-size: 0.88rem;
   font-weight: 650;
   letter-spacing: 0.015em;
   font-family: var(--font);
-  transition: color var(--transition-standard);
+  transition: color var(--transition-standard), background var(--transition-standard);
 }
 
 .tab:hover:not(.active) {
   color: var(--text);
-}
-
-.tab::after {
-  position: absolute;
-  right: 1.1rem;
-  bottom: 0;
-  left: 1.1rem;
-  height: 2px;
-  background: var(--accent);
-  border-radius: 2px 2px 0 0;
-  content: "";
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform var(--transition-standard);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .tab.active {
-  color: var(--text);
-}
-
-.tab.active::after {
-  transform: scaleX(1);
+  color: #fff;
+  background: #232c42;
 }
 
 .main {
@@ -383,14 +363,32 @@
   max-width: var(--content-width);
   width: 100%;
   margin: 0 auto;
-  padding: clamp(2rem, 5vw, 4rem) var(--page-gutter) var(--space-12);
+  padding: clamp(1.25rem, 3vw, 2rem) var(--page-gutter) var(--space-12);
 }
 
 .footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: var(--space-6) var(--page-gutter);
+  border-top: 2px solid var(--accent);
+  padding: var(--space-8) var(--page-gutter) var(--space-6);
   text-align: center;
-  background: #070707;
+  background: var(--bg-deep);
+}
+
+.footerBrand {
+  margin-bottom: 0.6rem;
+  color: var(--accent);
+  font-family: var(--font-condensed);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.footerTmdb {
+  margin-top: 0.6rem;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .footerText {
@@ -402,12 +400,6 @@
   font-size: 0.75rem;
   color: var(--text-dim);
   letter-spacing: 0.025em;
-}
-
-.footerBrand {
-  color: var(--text);
-  font-weight: 800;
-  letter-spacing: 0.1em;
 }
 
 .footerTagline {
@@ -443,7 +435,7 @@
     padding: 0 0.55rem;
     border: 1px solid var(--border);
     border-radius: 50%;
-    background: #111;
+    background: var(--bg-card);
     color: #d8d8d8;
     font-size: 0;
     font-weight: 700;
@@ -463,7 +455,7 @@
     display: none;
     padding: 0.65rem max(1rem, env(safe-area-inset-right)) calc(0.85rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(9, 9, 9, 0.98);
+    background: rgba(5, 8, 15, 0.98);
     box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45);
   }
 

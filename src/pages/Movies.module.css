@@ -43,7 +43,7 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   outline: none;
-  background: #111;
+  background: var(--bg-input);
   color: var(--text);
   font-size: 0.88rem;
   transition: border-color var(--transition-standard), background var(--transition-standard);
@@ -51,7 +51,7 @@
 
 .input:focus {
   border-color: var(--accent);
-  background: #151515;
+  background: var(--bg-raised);
 }
 
 .input::placeholder {
@@ -109,6 +109,61 @@
   padding-bottom: 1rem;
 }
 
+.rows > div {
+  scroll-margin-top: 96px;
+}
+
+.explore {
+  margin: 3rem 0 1rem;
+  scroll-margin-top: 96px;
+}
+
+.exploreTitle {
+  margin-bottom: 0.9rem;
+  color: #fff;
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.exploreGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.exploreTile {
+  display: grid;
+  gap: 0.3rem;
+  min-height: 104px;
+  align-content: end;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background:
+    linear-gradient(160deg, rgba(229, 9, 20, 0.14), transparent 55%),
+    var(--bg-card);
+  color: #fff;
+  text-align: left;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.exploreTile:hover {
+  border-color: rgba(229, 9, 20, 0.55);
+  transform: translateY(-2px);
+}
+
+.exploreTileLabel {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.exploreTileHint {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
 .discoveryStatus,
 .discoveryError {
   margin: 0 0 1rem;
@@ -149,8 +204,8 @@
   min-height: 38px;
   padding: 0 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 5px;
-  background: #141414;
+  border-radius: 999px;
+  background: var(--bg-card);
   color: #fff;
   cursor: pointer;
 }

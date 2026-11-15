@@ -1,0 +1,231 @@
+.section {
+  margin: 2.6rem 0 3rem;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.heading h2 {
+  color: #fff;
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.arrows {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.arrows button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: #fff;
+  font-size: 1.2rem;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+
+.arrows button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.arrows .chevronNext {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #1a2438;
+}
+
+.arrows .chevronNext:hover {
+  border-color: var(--accent);
+  background: rgba(229, 9, 20, 0.16);
+  color: #fff;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0.15rem 1rem;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #26355c transparent;
+}
+
+.entry {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.numeral {
+  position: relative;
+  z-index: 0;
+  margin-right: -0.32em;
+  margin-bottom: -0.06em;
+  font-family: var(--font-condensed);
+  font-size: clamp(6.5rem, 13vw, 9.5rem);
+  font-weight: 700;
+  line-height: 0.78;
+  color: transparent;
+  -webkit-text-stroke: 3px #8f9bb3;
+  user-select: none;
+}
+
+.cardWrap {
+  position: relative;
+  z-index: 1;
+  width: clamp(230px, 24vw, 292px);
+}
+
+.cardMain {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardMain:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.landscape {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg-raised);
+  transition: transform var(--transition-standard), box-shadow var(--transition-standard);
+}
+
+.landscape img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.entry:hover .landscape {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+
+.noPoster {
+  font-size: 2rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.topBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 0.22rem 0.45rem;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.listButton {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(5, 8, 15, 0.82);
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 750;
+  opacity: 0;
+  transition: opacity var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.entry:hover .listButton,
+.listButton:focus-visible,
+.listButton.saved {
+  opacity: 1;
+}
+
+.listButton:hover,
+.listButton.saved {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.listButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@media (hover: none) {
+  .listButton {
+    opacity: 1;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 700px) {
+  .section {
+    margin: 2rem 0 2.4rem;
+  }
+
+  .arrows {
+    display: none;
+  }
+
+  .row {
+    margin-right: calc(var(--page-gutter) * -1);
+    padding-right: var(--page-gutter);
+  }
+
+  .numeral {
+    font-size: clamp(5rem, 26vw, 7rem);
+    -webkit-text-stroke-width: 2px;
+  }
+
+  .cardWrap {
+    width: clamp(210px, 62vw, 260px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landscape {
+    transition: none;
+  }
+}

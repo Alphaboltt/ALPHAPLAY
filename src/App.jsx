@@ -327,7 +327,7 @@ function AppShell() {
       <div className={styles.app}>
         <header className={styles.header}>
           <button className={styles.logo} onClick={goHome} aria-label="Go to home">
-            <span className={styles.logoAccent}>A</span>FLIX
+            AFLIX
           </button>
           <div
             id="customer-navigation"
@@ -566,12 +566,13 @@ function AppShell() {
         </main>
 
         <footer className={styles.footer}>
+          <p className={styles.footerBrand}>AFLIX</p>
           <p className={styles.footerText}>
-            <span className={styles.footerBrand}>AFLIX</span>
             <span className={styles.footerTagline}>Every Story. One Destination.</span>
             &copy; {new Date().getFullYear()} All rights reserved{' '}
             {' '}| Digital Entertainment Democratized
           </p>
+          <p className={styles.footerTmdb}>Powered by TMDB</p>
         </footer>
       </div>
       {showIntro && (

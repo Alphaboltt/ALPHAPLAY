@@ -21,6 +21,7 @@ export default function RecentlyAddedRow({
         savedItems={savedItems}
         onToggleList={onToggleList}
         libraryBusy={libraryBusy}
+        badge="recently-added"
       />
     )
   }

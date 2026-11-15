@@ -159,22 +159,28 @@ export default function CinematicHero({
         </p>
         <h1 className={styles.title}>{title}</h1>
         <div className={styles.metadata}>
-          {year && <span>{year}</span>}
-          {rating && <span className={styles.rating}>★ {rating}</span>}
-          {details?.runtime > 0 && <span>{details.runtime} min</span>}
-          {genres.slice(0, 3).map(genre => (
-            <span className={styles.genre} key={genre}>{genre}</span>
+          <span className={styles.metaItem}>Movie</span>
+          {genres.slice(0, 2).map(genre => (
+            <span className={styles.metaItem} key={genre}>{genre}</span>
           ))}
+          {year && <span className={styles.metaItem}>{year}</span>}
+          {details?.runtime > 0 && <span className={styles.metaItem}>{details.runtime} min</span>}
+          {rating && <span className={styles.ratingPill}>★ {rating}</span>}
         </div>
         <p className={styles.overview}>{overview}</p>
         <div className={styles.actions}>
           <button className={styles.watchButton} onClick={() => onWatch(item)}>
-            <span aria-hidden="true">▶</span> Watch now
+            <span aria-hidden="true">▶</span> Play
           </button>
           <button className={styles.infoButton} onClick={() => onMoreInfo(item, details)}>
             More info
           </button>
         </div>
+      </div>
+
+      <div className={styles.heroBadges} aria-hidden="true">
+        <span>Trending Now</span>
+        <span>TOP 10 #{index + 1} in Movies</span>
       </div>
 
       {total > 1 && (
