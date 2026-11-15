@@ -693,6 +693,32 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .user-picker-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.045); }
 .user-picker-row:last-child { border-bottom: 0; }
 .user-picker-empty { margin: 0; padding: 10px 0 2px; color: #777; font-size: 9px; }
+.user-reengage { margin-top: 22px; padding: 15px; border: 1px solid var(--admin-border); border-radius: 8px; background: #101010; }
+.user-reengage-heading h2 { margin: 0 0 4px; font: 600 14px Manrope, sans-serif; }
+.user-reengage-heading p { margin: 0 0 12px; color: #858585; font-size: 9px; line-height: 1.6; }
+.user-reengage-controls { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.user-reengage-count { padding-bottom: 9px; color: #a7a7a7; font-size: 9px; }
+.user-reengage-list { display: grid; max-height: 196px; overflow-y: auto; margin-top: 10px; border-top: 1px solid rgba(255,255,255,.045); }
+.user-reengage-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.045); }
+.user-reengage-row:last-child { border-bottom: 0; }
+.user-reengage-who { display: grid; min-width: 0; gap: 2px; }
+.user-reengage-who strong { overflow: hidden; color: #d8d8d8; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.user-reengage-who span { overflow: hidden; color: #707070; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.user-reengage-when { flex: 0 0 auto; color: #8a8a8a; font-size: 8px; line-height: 1.5; text-align: right; }
+.user-reengage-empty { margin: 0; padding: 10px 0 2px; color: #777; font-size: 9px; }
+.user-reengage-form { display: grid; gap: 9px; margin-top: 14px; }
+.user-reengage-form > label { display: grid; gap: 5px; color: #a0a0a0; font-size: 9px; font-weight: 600; }
+.user-reengage-form input, .user-reengage-form textarea { border: 1px solid #333; border-radius: 5px; outline: 0; background: #090909; color: #fff; font-size: 11px; }
+.user-reengage-form input { height: 40px; padding: 0 11px; }
+.user-reengage-form textarea { min-height: 110px; padding: 10px 11px; line-height: 1.55; resize: vertical; }
+.user-reengage-form input:focus, .user-reengage-form textarea:focus { border-color: rgba(229,9,20,.7); }
+.user-reengage-form input::placeholder, .user-reengage-form textarea::placeholder { color: #555; }
+.user-reengage-meta { display: flex; justify-content: space-between; gap: 10px; }
+.user-reengage-meta span:last-child { color: #626262; font-weight: 400; }
+.user-reengage-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.user-reengage-result { margin-top: 12px; padding: 10px; border: 1px solid #292929; border-radius: 6px; background: #0c0c0c; color: #a5a5a5; font-size: 9px; line-height: 1.6; }
+.user-reengage-result strong { color: #e6e6e6; }
+.user-reengage-result ul { margin: 4px 0 0; padding-left: 16px; }
 
 @media (max-width: 1180px) {
   .user-table-wrap { overflow-x: auto; }
@@ -704,4 +730,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .user-activity-list li { flex-wrap: wrap; }
   .user-activity-list time { margin-left: 15px; }
   .user-picker-row { align-items: flex-start; }
+  .user-reengage-row { align-items: flex-start; }
+  .user-reengage-actions .admin-primary-button { width: 100%; }
 }

@@ -1,6 +1,14 @@
 import { Router } from 'express'
 import { issuePasswordReset, requireAdminAuthentication } from './auth.js'
 import {
+  MAX_REENGAGEMENT_RECIPIENTS,
+  REENGAGEMENT_DAYS,
+  findInactiveUsers,
+  latestDate,
+  loadLastActiveAtByUserId,
+  sendReengagementBatch,
+} from './reengagement.js'
+import {
   ADMIN_CSRF_COOKIE_NAME,
   requireCsrf,
   requireSameOrigin,
@@ -10,6 +18,8 @@ const ROLES = new Set(['USER', 'ADMIN'])
 const SORT_FIELDS = new Set(['createdAt', 'email', 'updatedAt'])
 const MAX_PAGE_SIZE = 100
 const MAX_PAGE = 100000
+const MAX_SUBJECT_LENGTH = 120
+const MAX_MESSAGE_LENGTH = 2000
 
 const USER_SELECT = {
   id: true,
@@ -118,6 +128,55 @@ function rejectRequestBody(body) {
   throw new RequestError(400, 'This request does not accept a request body.')
 }
 
+function parseDaysValue(value) {
+  const parsed = typeof value === 'number'
+    ? value
+    : (typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : null)
+  return parsed !== null && Number.isSafeInteger(parsed) && REENGAGEMENT_DAYS.includes(parsed)
+    ? parsed
+    : null
+}
+
+function parseInactiveQuery(query) {
+  if (Object.keys(query).some(key => key !== 'days')) {
+    throw new RequestError(400, 'A query parameter is not supported.')
+  }
+  const days = parseDaysValue(query.days)
+  if (days === null) {
+    throw new RequestError(400, `Days must be one of ${REENGAGEMENT_DAYS.join(', ')}.`)
+  }
+  return days
+}
+
+function parseReengagementBody(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new RequestError(400, 'Request body must be an object.')
+  }
+  const allowedFields = new Set(['days', 'subject', 'message'])
+  if (Object.keys(body).some(key => !allowedFields.has(key))) {
+    throw new RequestError(400, 'Only days, subject, and message can be provided.')
+  }
+  const days = parseDaysValue(body.days)
+  if (days === null) {
+    throw new RequestError(400, `Days must be one of ${REENGAGEMENT_DAYS.join(', ')}.`)
+  }
+  if (typeof body.subject !== 'string' || !body.subject.trim()) {
+    throw new RequestError(400, 'A subject is required.')
+  }
+  const subject = body.subject.trim()
+  if (subject.length > MAX_SUBJECT_LENGTH) {
+    throw new RequestError(400, `Subject must not exceed ${MAX_SUBJECT_LENGTH} characters.`)
+  }
+  if (typeof body.message !== 'string' || !body.message.trim()) {
+    throw new RequestError(400, 'A message is required.')
+  }
+  const message = body.message.trim()
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    throw new RequestError(400, `Message must not exceed ${MAX_MESSAGE_LENGTH} characters.`)
+  }
+  return { days, subject, message }
+}
+
 function summarizeUser(user, { lastActiveAt = null, catalogActionCount = 0 } = {}) {
   return {
     id: user.id,
@@ -139,33 +198,12 @@ function summarizeUser(user, { lastActiveAt = null, catalogActionCount = 0 } = {
   }
 }
 
-function latestDate(...values) {
-  let latest = null
-  for (const value of values) {
-    if (!value) continue
-    const date = new Date(value)
-    if (Number.isNaN(date.getTime())) continue
-    if (!latest || date > latest) latest = date
-  }
-  return latest
-}
-
 async function loadUserExtras(prisma, userIds) {
-  const lastActiveAt = new Map()
   const catalogActions = new Map()
+  const lastActiveAt = await loadLastActiveAtByUserId(prisma, userIds)
   if (userIds.length === 0) return { lastActiveAt, catalogActions }
 
-  const [activityGroups, sessionGroups, movieAuditGroups, tvAuditGroups] = await Promise.all([
-    prisma.recentActivity.groupBy({
-      by: ['userId'],
-      where: { userId: { in: userIds } },
-      _max: { openedAt: true },
-    }),
-    prisma.session.groupBy({
-      by: ['userId'],
-      where: { userId: { in: userIds } },
-      _max: { lastSeenAt: true },
-    }),
+  const [movieAuditGroups, tvAuditGroups] = await Promise.all([
     prisma.adminAuditLog.groupBy({
       by: ['administratorId'],
       where: { administratorId: { in: userIds } },
@@ -178,16 +216,6 @@ async function loadUserExtras(prisma, userIds) {
     }),
   ])
 
-  for (const group of activityGroups) {
-    const latest = latestDate(group._max?.openedAt)
-    if (latest) lastActiveAt.set(group.userId, latest)
-  }
-  for (const group of sessionGroups) {
-    const latest = latestDate(group._max?.lastSeenAt)
-    if (!latest) continue
-    const current = lastActiveAt.get(group.userId)
-    if (!current || latest > current) lastActiveAt.set(group.userId, latest)
-  }
   for (const group of [...movieAuditGroups, ...tvAuditGroups]) {
     const count = group._count?._all || 0
     catalogActions.set(
@@ -243,6 +271,44 @@ export function createUsersRouter({
           totalPages: Math.ceil(total / pageSize),
         },
       })
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  router.get('/inactive', requireAdmin, async (request, response, next) => {
+    try {
+      const days = parseInactiveQuery(request.query)
+      const recipients = await findInactiveUsers(prisma, { days })
+      response.json({ days, count: recipients.length, recipients })
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  router.post('/re-engagement', requireAdmin, ...requireMutationProtection, async (request, response, next) => {
+    try {
+      const { days, subject, message } = parseReengagementBody(request.body)
+      if (!emailSender?.configured || typeof emailSender.sendReengagement !== 'function') {
+        throw new RequestError(503, 'Re-engagement email is unavailable until email delivery is configured.')
+      }
+      // Recipients are always recomputed here from the inactivity window;
+      // a client-supplied recipient list is never accepted.
+      const recipients = await findInactiveUsers(prisma, { days })
+      if (recipients.length > MAX_REENGAGEMENT_RECIPIENTS) {
+        throw new RequestError(409, `Too many members qualify (${recipients.length}). Narrow the inactivity window before sending.`)
+      }
+      if (recipients.length === 0) {
+        return response.json({ sent: 0, failed: 0, failures: [], recipients: 0 })
+      }
+      const result = await sendReengagementBatch({
+        emailSender,
+        recipients,
+        subject,
+        message,
+        siteUrl: customerOrigin,
+      })
+      response.json({ ...result, recipients: recipients.length })
     } catch (error) {
       next(error)
     }

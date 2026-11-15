@@ -168,4 +168,15 @@ export const adminApi = {
       csrf: true,
     })
   },
+  getInactiveUsers(days) {
+    const query = new URLSearchParams({ days: String(days) })
+    return request(`/users/inactive?${query}`)
+  },
+  sendReengagement({ days, subject, message }) {
+    return request('/users/re-engagement', {
+      method: 'POST',
+      body: { days, subject, message },
+      csrf: true,
+    })
+  },
 }

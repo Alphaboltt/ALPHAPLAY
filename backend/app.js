@@ -6,6 +6,7 @@ import { createAuthRouter } from './auth.js'
 import { createCatalogRouter } from './catalog.js'
 import { createPasswordResetEmailSender } from './email.js'
 import { createLibraryRouter } from './library.js'
+import { createReengagementRouter } from './reengagement.js'
 import { createTmdbRouter } from './tmdb.js'
 import { getConfiguredOrigin } from './security.js'
 
@@ -17,6 +18,7 @@ export function createApp({
   tmdbApiKey = process.env.TMDB_API_KEY,
   fetchImpl = globalThis.fetch,
   passwordResetEmailSender,
+  cronSecret = process.env.CRON_SECRET,
   trustProxyHops = 0,
   isProduction = process.env.NODE_ENV === 'production',
 }) {
@@ -92,6 +94,13 @@ export function createApp({
     tmdbApiKey,
     fetchImpl,
     isProduction,
+  }))
+
+  app.use('/api/internal/reengagement', createReengagementRouter({
+    prisma,
+    emailSender,
+    clientOrigin: allowedClientOrigin,
+    cronSecret,
   }))
 
   app.use('/api', (_request, response) => {

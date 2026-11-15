@@ -4,6 +4,12 @@ import { useAdminAuth } from '../components/AdminAuthContext.jsx'
 
 const PAGE_SIZE = 10
 
+const REENGAGEMENT_DAY_OPTIONS = [3, 14, 30, 60]
+const SUBJECT_LIMIT = 120
+const MESSAGE_LIMIT = 2000
+const DEFAULT_REENGAGEMENT_SUBJECT = 'We miss you on AFLIX'
+const DEFAULT_REENGAGEMENT_MESSAGE = "It's been a while since you last visited AFLIX. We've been adding new movies and series for you to explore, and your watchlist is right where you left it. Come back whenever you're ready — there's always something new to watch."
+
 function formatDate(value, options = { year: 'numeric', month: 'short', day: 'numeric' }) {
   if (!value) return '—'
   const date = new Date(value)
@@ -93,6 +99,181 @@ function UserAvatar({ user, large = false }) {
         ? <img src={user.profile.avatarUrl} alt="" />
         : initial}
     </span>
+  )
+}
+
+function ReengagementPanel() {
+  const [days, setDays] = useState(30)
+  const [preview, setPreview] = useState(null)
+  const [previewLoading, setPreviewLoading] = useState(true)
+  const [previewError, setPreviewError] = useState('')
+  const [subject, setSubject] = useState(DEFAULT_REENGAGEMENT_SUBJECT)
+  const [message, setMessage] = useState(DEFAULT_REENGAGEMENT_MESSAGE)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [result, setResult] = useState(null)
+  const [sendError, setSendError] = useState('')
+  const previewRequest = useRef(0)
+
+  const loadPreview = useCallback(async (nextDays) => {
+    const currentRequest = ++previewRequest.current
+    setPreviewLoading(true)
+    setPreviewError('')
+    try {
+      const response = await adminApi.getInactiveUsers(nextDays)
+      if (currentRequest !== previewRequest.current) return
+      setPreview(response)
+    } catch (requestError) {
+      if (currentRequest === previewRequest.current) {
+        setPreview(null)
+        setPreviewError(getErrorMessage(requestError))
+      }
+    } finally {
+      if (currentRequest === previewRequest.current) setPreviewLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadPreview(days)
+  }, [days, loadPreview])
+
+  useEffect(() => () => { previewRequest.current += 1 }, [])
+
+  const subjectLength = subject.trim().length
+  const messageLength = message.trim().length
+  const subjectValid = subjectLength >= 1 && subjectLength <= SUBJECT_LIMIT
+  const messageValid = messageLength >= 1 && messageLength <= MESSAGE_LIMIT
+  const recipientCount = preview?.count ?? 0
+  const canSend = !previewLoading && recipientCount > 0 && subjectValid && messageValid && !sending
+
+  async function sendReengagement() {
+    setSending(true)
+    setSendError('')
+    setResult(null)
+    try {
+      const response = await adminApi.sendReengagement({
+        days,
+        subject: subject.trim(),
+        message: message.trim(),
+      })
+      setResult(response)
+      setConfirmOpen(false)
+    } catch (requestError) {
+      setConfirmOpen(false)
+      setSendError(getErrorMessage(requestError))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <section className="user-reengage" aria-labelledby="reengage-heading">
+      <div className="user-reengage-heading">
+        <h2 id="reengage-heading">Re-engage inactive members</h2>
+        <p>Send a friendly email to members who have gone quiet. Every member receives their own individual email — nobody sees anyone else&rsquo;s address.</p>
+      </div>
+
+      <div className="user-reengage-controls">
+        <label className="movies-select-wrap">
+          <span>Inactive for at least</span>
+          <select value={days} onChange={event => setDays(Number(event.target.value))}>
+            {REENGAGEMENT_DAY_OPTIONS.map(option => (
+              <option key={option} value={option}>{option} days</option>
+            ))}
+          </select>
+        </label>
+        <span className="user-reengage-count" role="status">
+          {previewLoading
+            ? 'Finding inactive members…'
+            : previewError
+              ? 'Recipient preview unavailable'
+              : `${recipientCount} ${recipientCount === 1 ? 'member qualifies' : 'members qualify'}`}
+        </span>
+        <button className="movies-refresh-button" type="button" onClick={() => loadPreview(days)} disabled={previewLoading}>↻ Refresh preview</button>
+      </div>
+
+      {previewError && <div className="admin-feedback admin-feedback-error" role="alert">{previewError}</div>}
+      {sendError && <div className="admin-feedback admin-feedback-error" role="alert">{sendError}</div>}
+
+      {!previewLoading && !previewError && (
+        recipientCount === 0 ? (
+          <p className="user-reengage-empty">No members have been inactive for {days} days or more. Everyone is either active or too new to count.</p>
+        ) : (
+          <div className="user-reengage-list">
+            {preview.recipients.map(recipient => (
+              <div className="user-reengage-row" key={recipient.id}>
+                <span className="user-reengage-who">
+                  <strong>{recipient.profileName || 'No profile name'}</strong>
+                  <span>{recipient.email}</span>
+                </span>
+                <span className="user-reengage-when">
+                  {recipient.lastActiveAt ? `Last active ${formatDateTime(recipient.lastActiveAt)}` : 'Never active'}
+                  <br />{recipient.daysInactive} {recipient.daysInactive === 1 ? 'day' : 'days'} inactive
+                </span>
+              </div>
+            ))}
+          </div>
+        )
+      )}
+
+      <div className="user-reengage-form">
+        <label>
+          <span className="user-reengage-meta"><span>Subject</span><span>{subjectLength} / {SUBJECT_LIMIT}</span></span>
+          <input
+            type="text"
+            value={subject}
+            onChange={event => setSubject(event.target.value)}
+            placeholder="Email subject"
+            aria-label="Re-engagement email subject"
+          />
+        </label>
+        <label>
+          <span className="user-reengage-meta"><span>Message</span><span>{messageLength} / {MESSAGE_LIMIT}</span></span>
+          <textarea
+            value={message}
+            onChange={event => setMessage(event.target.value)}
+            placeholder="Write a short, friendly message…"
+            aria-label="Re-engagement email message"
+          />
+        </label>
+      </div>
+
+      {result && (
+        <div className="user-reengage-result" role="status">
+          <strong>{result.sent} of {result.recipients} {result.recipients === 1 ? 'email' : 'emails'} sent.</strong>
+          {result.failed > 0 && (
+            <>
+              <br />{result.failed} could not be delivered:
+              <ul>
+                {result.failures.map(failure => <li key={failure.email}>{failure.email}</li>)}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+
+      <div className="user-reengage-actions">
+        <button className="admin-primary-button" type="button" disabled={!canSend} onClick={() => setConfirmOpen(true)}>
+          Send re-engagement email
+        </button>
+      </div>
+
+      {confirmOpen && (
+        <Dialog title="Send re-engagement email?" onClose={() => !sending && setConfirmOpen(false)}>
+          <div className="movie-archive-copy">
+            <p>This will email <strong>{recipientCount} {recipientCount === 1 ? 'member' : 'members'}</strong> who {recipientCount === 1 ? 'has' : 'have'} been inactive for at least <strong>{days} days</strong>.</p>
+            <p>Subject: <strong>{subject.trim()}</strong></p>
+            <p>Each member receives their own individual email with a link back to AFLIX.</p>
+          </div>
+          <div className="movie-dialog-actions">
+            <button className="admin-secondary-button" type="button" disabled={sending} onClick={() => setConfirmOpen(false)}>Cancel</button>
+            <button className="admin-primary-button" type="button" disabled={sending} onClick={sendReengagement}>
+              {sending ? 'Sending…' : `Send to ${recipientCount} ${recipientCount === 1 ? 'member' : 'members'}`}
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </section>
   )
 }
 
@@ -228,6 +409,8 @@ export default function UsersPage() {
 
       {error && <div className="admin-feedback admin-feedback-error" role="alert">{error}</div>}
       {notice && <div className="admin-feedback admin-feedback-success" role="status">{notice}</div>}
+
+      <ReengagementPanel />
 
       <div className="movies-toolbar">
         <label className="movies-search">

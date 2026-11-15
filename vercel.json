@@ -7,6 +7,12 @@
       "includeFiles": "{certs/supabase-ca.crt/supabase-ca.crt,node_modules/argon2/prebuilds/**}"
     }
   },
+  "crons": [
+    {
+      "path": "/api/internal/reengagement/run",
+      "schedule": "0 8 * * *"
+    }
+  ],
   "redirects": [
     {
       "source": "/admin",

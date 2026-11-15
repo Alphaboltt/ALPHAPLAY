@@ -318,9 +318,10 @@ async function seedUser(state, { email, role = 'USER', displayName, createdAt })
   return user
 }
 
-function setup({ emailConfigured = true, emailFails = false } = {}) {
+function setup({ emailConfigured = true, emailFails = false, reengagementFailsFor = new Set() } = {}) {
   const memory = createMemoryPrisma()
   const emailMessages = []
+  const reengagementMessages = []
   const app = createApp({
     prisma: memory.prisma,
     csrfSecret: CSRF_SECRET,
@@ -332,9 +333,45 @@ function setup({ emailConfigured = true, emailFails = false } = {}) {
         if (emailFails) throw new Error('Simulated delivery failure')
         emailMessages.push(message)
       },
+      async sendReengagement(message) {
+        if (emailFails || reengagementFailsFor.has(message.to)) {
+          throw new Error('Simulated delivery failure')
+        }
+        reengagementMessages.push(message)
+      },
     },
   })
-  return { app, state: memory.state, emailMessages }
+  return { app, state: memory.state, emailMessages, reengagementMessages }
+}
+
+function seedRawUser(state, { email, role = 'USER', createdAt, displayName = null }) {
+  const id = randomUUID()
+  const user = {
+    id,
+    email,
+    passwordHash: 'unused-hash',
+    role,
+    createdAt,
+    updatedAt: createdAt,
+    profile: displayName
+      ? { id: randomUUID(), userId: id, displayName, avatarUrl: null }
+      : null,
+  }
+  state.users.set(id, user)
+  state.usersByEmail.set(email, id)
+  return user
+}
+
+function seedActivity(state, userId, openedAt) {
+  state.activity.push({
+    id: randomUUID(),
+    userId,
+    mediaType: 'MOVIE',
+    tmdbId: 1,
+    title: 'One',
+    posterPath: null,
+    openedAt,
+  })
 }
 
 async function mutateWithCsrf(agent, method, path, body, expectedStatus = 200) {
@@ -642,5 +679,301 @@ describe('Admin user management API', () => {
     const removedAdmin = await mutateWithCsrf(agent, 'delete', `/api/admin/users/${secondAdmin.id}`)
     assert.equal(removedAdmin.body.item.role, 'ADMIN')
     assert.equal(state.users.has(secondAdmin.id), false)
+  })
+})
+
+describe('Admin re-engagement email API', () => {
+  const DAY = 24 * 60 * 60 * 1000
+  let app
+  let state
+  let reengagementMessages
+  let agent
+  let admin
+
+  beforeEach(async () => {
+    ({ app, state, reengagementMessages } = setup())
+    admin = await seedUser(state, {
+      email: 'admin@example.com',
+      role: 'ADMIN',
+      displayName: 'Site Admin',
+      createdAt: new Date('2024-01-01T00:00:00.000Z'),
+    })
+    agent = request.agent(app)
+    await loginAdmin(agent, admin.email)
+  })
+
+  it('previews inactive members with ages, ordering, and exclusions', async () => {
+    const now = Date.now()
+    const recent = seedRawUser(state, {
+      email: 'recent@example.com',
+      createdAt: new Date(now - 60 * DAY),
+      displayName: 'Recent',
+    })
+    seedActivity(state, recent.id, new Date(now - DAY))
+
+    const boundary = seedRawUser(state, {
+      email: 'boundary@example.com',
+      createdAt: new Date(now - 90 * DAY),
+      displayName: 'Boundary',
+    })
+    seedActivity(state, boundary.id, new Date(now - 3 * DAY))
+
+    const neverActive = seedRawUser(state, {
+      email: 'never@example.com',
+      createdAt: new Date(now - 40.5 * DAY),
+      displayName: 'Never Active',
+    })
+    const sessionOnly = seedRawUser(state, {
+      email: 'session@example.com',
+      createdAt: new Date(now - 90 * DAY),
+      displayName: 'Session Only',
+    })
+    state.sessions.set('session-token', {
+      id: randomUUID(),
+      tokenHash: 'session-token',
+      userId: sessionOnly.id,
+      isAdminSession: false,
+      createdAt: new Date(now - 20 * DAY),
+      lastSeenAt: new Date(now - 20 * DAY),
+      expiresAt: new Date(now + DAY),
+    })
+    const oldest = seedRawUser(state, {
+      email: 'oldest@example.com',
+      createdAt: new Date(now - 90 * DAY),
+      displayName: 'Oldest',
+    })
+    seedActivity(state, oldest.id, new Date(now - 50.5 * DAY))
+
+    seedRawUser(state, {
+      email: 'newbie@example.com',
+      createdAt: new Date(now - DAY),
+      displayName: 'Newbie',
+    })
+    seedRawUser(state, {
+      email: 'other-admin@example.com',
+      role: 'ADMIN',
+      createdAt: new Date(now - 90 * DAY),
+      displayName: 'Other Admin',
+    })
+
+    const preview = await agent.get('/api/admin/users/inactive?days=3').expect(200)
+    assert.equal(preview.body.days, 3)
+    assert.equal(preview.body.count, 4)
+    assert.deepEqual(preview.body.recipients.map(recipient => recipient.email), [
+      'oldest@example.com',
+      'never@example.com',
+      'session@example.com',
+      'boundary@example.com',
+    ])
+    const byEmail = new Map(preview.body.recipients.map(recipient => [recipient.email, recipient]))
+    assert.equal(byEmail.get('oldest@example.com').daysInactive, 50)
+    assert.equal(byEmail.get('never@example.com').daysInactive, 40)
+    assert.equal(byEmail.get('never@example.com').lastActiveAt, null)
+    assert.equal(byEmail.get('never@example.com').profileName, 'Never Active')
+    assert.equal(byEmail.get('session@example.com').daysInactive, 20)
+    assert.equal(byEmail.get('boundary@example.com').daysInactive, 3)
+    assert.equal(JSON.stringify(preview.body).includes('passwordHash'), false)
+    assert.equal(JSON.stringify(preview.body).includes('unused-hash'), false)
+
+    const fourteen = await agent.get('/api/admin/users/inactive?days=14').expect(200)
+    assert.deepEqual(fourteen.body.recipients.map(recipient => recipient.email), [
+      'oldest@example.com',
+      'never@example.com',
+      'session@example.com',
+    ])
+
+    const sixty = await agent.get('/api/admin/users/inactive?days=60').expect(200)
+    assert.equal(sixty.body.count, 0)
+    assert.deepEqual(sixty.body.recipients, [])
+  })
+
+  it('validates the inactive preview parameters and requires an administrator', async () => {
+    await request(app).get('/api/admin/users/inactive?days=3').expect(401)
+    await agent.get('/api/admin/users/inactive?days=7').expect(400)
+    await agent.get('/api/admin/users/inactive?days=abc').expect(400)
+    await agent.get('/api/admin/users/inactive').expect(400)
+    await agent.get('/api/admin/users/inactive?days=3&role=USER').expect(400)
+    await agent.get('/api/admin/users/inactive?days=14').expect(200)
+    await agent.get('/api/admin/users/inactive?days=30').expect(200)
+    await agent.get('/api/admin/users/inactive?days=60').expect(200)
+  })
+
+  it('sends individually addressed emails to the server-computed audience', async () => {
+    const now = Date.now()
+    const first = seedRawUser(state, {
+      email: 'first@example.com',
+      createdAt: new Date(now - 90 * DAY),
+      displayName: 'First',
+    })
+    seedActivity(state, first.id, new Date(now - 20 * DAY))
+    const second = seedRawUser(state, {
+      email: 'second@example.com',
+      createdAt: new Date(now - 45 * DAY),
+      displayName: null,
+    })
+    const recent = seedRawUser(state, {
+      email: 'recent@example.com',
+      createdAt: new Date(now - 90 * DAY),
+      displayName: 'Recent',
+    })
+    seedActivity(state, recent.id, new Date(now - 2 * DAY))
+
+    const response = await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      days: 14,
+      subject: '  Hello again  ',
+      message: '  We have new movies waiting for you.  ',
+    })
+    assert.deepEqual(
+      {
+        sent: response.body.sent,
+        failed: response.body.failed,
+        recipients: response.body.recipients,
+        failures: response.body.failures,
+      },
+      { sent: 2, failed: 0, recipients: 2, failures: [] },
+    )
+    assert.equal(reengagementMessages.length, 2)
+    assert.deepEqual(
+      reengagementMessages.map(message => message.to).sort(),
+      ['first@example.com', 'second@example.com'],
+    )
+    for (const message of reengagementMessages) {
+      assert.equal(typeof message.to, 'string')
+      assert.equal(message.subject, 'Hello again')
+      assert.equal(message.message, 'We have new movies waiting for you.')
+      assert.equal(message.siteUrl, CLIENT_ORIGIN)
+    }
+    const firstMessage = reengagementMessages.find(message => message.to === 'first@example.com')
+    assert.equal(firstMessage.name, 'First')
+    const secondMessage = reengagementMessages.find(message => message.to === 'second@example.com')
+    assert.equal(secondMessage.name, null)
+  })
+
+  it('rejects client-supplied recipients and invalid content', async () => {
+    const member = seedRawUser(state, {
+      email: 'member@example.com',
+      createdAt: new Date(Date.now() - 40 * DAY),
+      displayName: 'Member',
+    })
+    assert.ok(member)
+
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      days: 14,
+      subject: 'Hello',
+      message: 'Come back.',
+      recipients: ['victim@example.com'],
+    }, 400)
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      days: 7, subject: 'Hello', message: 'Come back.',
+    }, 400)
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      days: 14, subject: '   ', message: 'Come back.',
+    }, 400)
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      days: 14, subject: 'x'.repeat(121), message: 'Come back.',
+    }, 400)
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      days: 14, subject: 'Hello', message: '   ',
+    }, 400)
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      days: 14, subject: 'Hello', message: 'x'.repeat(2001),
+    }, 400)
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      subject: 'Hello', message: 'Come back.',
+    }, 400)
+    assert.equal(reengagementMessages.length, 0)
+
+    await agent.post('/api/admin/users/re-engagement')
+      .set('Origin', ADMIN_ORIGIN)
+      .send({ days: 14, subject: 'Hello', message: 'Come back.' })
+      .expect(403)
+    assert.equal(reengagementMessages.length, 0)
+  })
+
+  it('accounts for partial delivery failures without aborting the batch', async () => {
+    const failing = setup({ reengagementFailsFor: new Set(['fails@example.com']) })
+    const failingAdmin = await seedUser(failing.state, { email: 'admin@example.com', role: 'ADMIN' })
+    const now = Date.now()
+    const bad = seedRawUser(failing.state, {
+      email: 'fails@example.com',
+      createdAt: new Date(now - 90 * DAY),
+      displayName: 'Fails',
+    })
+    seedActivity(failing.state, bad.id, new Date(now - 50 * DAY))
+    const good = seedRawUser(failing.state, {
+      email: 'good@example.com',
+      createdAt: new Date(now - 90 * DAY),
+      displayName: 'Good',
+    })
+    seedActivity(failing.state, good.id, new Date(now - 20 * DAY))
+    const failingAgent = request.agent(failing.app)
+    await loginAdmin(failingAgent, failingAdmin.email)
+
+    const response = await mutateWithCsrf(failingAgent, 'post', '/api/admin/users/re-engagement', {
+      days: 14,
+      subject: 'Hello again',
+      message: 'Come back.',
+    })
+    assert.equal(response.body.sent, 1)
+    assert.equal(response.body.failed, 1)
+    assert.equal(response.body.recipients, 2)
+    assert.equal(response.body.failures.length, 1)
+    assert.equal(response.body.failures[0].email, 'fails@example.com')
+    assert.equal(response.body.failures[0].error.includes('Simulated'), false)
+    assert.deepEqual(failing.reengagementMessages.map(message => message.to), ['good@example.com'])
+  })
+
+  it('is a no-op success when nobody qualifies', async () => {
+    const response = await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      days: 60,
+      subject: 'Hello again',
+      message: 'Come back.',
+    })
+    assert.deepEqual(
+      {
+        sent: response.body.sent,
+        failed: response.body.failed,
+        recipients: response.body.recipients,
+      },
+      { sent: 0, failed: 0, recipients: 0 },
+    )
+    assert.equal(reengagementMessages.length, 0)
+  })
+
+  it('returns 503 before sending when email delivery is not configured', async () => {
+    const unconfigured = setup({ emailConfigured: false })
+    const unconfiguredAdmin = await seedUser(unconfigured.state, { email: 'admin@example.com', role: 'ADMIN' })
+    seedRawUser(unconfigured.state, {
+      email: 'member@example.com',
+      createdAt: new Date(Date.now() - 40 * DAY),
+      displayName: 'Member',
+    })
+    const unconfiguredAgent = request.agent(unconfigured.app)
+    await loginAdmin(unconfiguredAgent, unconfiguredAdmin.email)
+    await mutateWithCsrf(unconfiguredAgent, 'post', '/api/admin/users/re-engagement', {
+      days: 14,
+      subject: 'Hello again',
+      message: 'Come back.',
+    }, 503)
+    assert.equal(unconfigured.reengagementMessages.length, 0)
+  })
+
+  it('refuses to send when more than 200 members qualify', async () => {
+    const now = Date.now()
+    for (let index = 0; index < 201; index += 1) {
+      seedRawUser(state, {
+        email: `bulk-${index}@example.com`,
+        createdAt: new Date(now - 90 * DAY),
+        displayName: null,
+      })
+    }
+    const preview = await agent.get('/api/admin/users/inactive?days=3').expect(200)
+    assert.equal(preview.body.count, 201)
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement', {
+      days: 3,
+      subject: 'Hello again',
+      message: 'Come back.',
+    }, 409)
+    assert.equal(reengagementMessages.length, 0)
   })
 })
