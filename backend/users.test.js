@@ -4,6 +4,10 @@ import { beforeEach, describe, it } from 'node:test'
 import argon2 from 'argon2'
 import request from 'supertest'
 import { createApp } from './app.js'
+import {
+  DEFAULT_REENGAGEMENT_MESSAGE,
+  DEFAULT_REENGAGEMENT_SUBJECT,
+} from './reengagement.js'
 
 const CLIENT_ORIGIN = 'http://localhost:5173'
 const ADMIN_ORIGIN = 'http://localhost:5174'
@@ -975,5 +979,96 @@ describe('Admin re-engagement email API', () => {
       message: 'Come back.',
     }, 409)
     assert.equal(reengagementMessages.length, 0)
+  })
+})
+
+describe('Admin re-engagement test email API', () => {
+  const DAY = 24 * 60 * 60 * 1000
+  let app
+  let state
+  let reengagementMessages
+  let agent
+  let admin
+
+  beforeEach(async () => {
+    ({ app, state, reengagementMessages } = setup())
+    admin = await seedUser(state, {
+      email: 'admin@example.com',
+      role: 'ADMIN',
+      displayName: 'Site Admin',
+      createdAt: new Date('2024-01-01T00:00:00.000Z'),
+    })
+    agent = request.agent(app)
+    await loginAdmin(agent, admin.email)
+  })
+
+  it('sends exactly one test email with the automated content to the signed-in administrator', async () => {
+    // An inactive member exists, but the test email must never reach members.
+    seedRawUser(state, {
+      email: 'member@example.com',
+      createdAt: new Date(Date.now() - 40 * DAY),
+      displayName: 'Member',
+    })
+
+    const response = await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement/test')
+    assert.deepEqual(response.body, { sent: true, to: 'admin@example.com' })
+    assert.equal(reengagementMessages.length, 1)
+    const [message] = reengagementMessages
+    assert.equal(message.to, 'admin@example.com')
+    assert.equal(message.subject, `[TEST] ${DEFAULT_REENGAGEMENT_SUBJECT}`)
+    assert.equal(message.message, DEFAULT_REENGAGEMENT_MESSAGE)
+    // The greeting is built from this name by the shared email construction.
+    assert.equal(message.name, 'Site Admin')
+    assert.equal(message.siteUrl, CLIENT_ORIGIN)
+  })
+
+  it('resolves the test content through the same environment overrides as the automated run', async () => {
+    process.env.REENGAGEMENT_SUBJECT = 'Custom automated subject'
+    process.env.REENGAGEMENT_MESSAGE = 'Custom automated message.'
+    try {
+      await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement/test')
+    } finally {
+      delete process.env.REENGAGEMENT_SUBJECT
+      delete process.env.REENGAGEMENT_MESSAGE
+    }
+    assert.equal(reengagementMessages.length, 1)
+    assert.equal(reengagementMessages[0].subject, '[TEST] Custom automated subject')
+    assert.equal(reengagementMessages[0].message, 'Custom automated message.')
+  })
+
+  it('rejects any request body so the recipient can never be supplied by the client', async () => {
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement/test', {
+      to: 'victim@example.com',
+    }, 400)
+    await mutateWithCsrf(agent, 'post', '/api/admin/users/re-engagement/test', {
+      email: 'victim@example.com',
+    }, 400)
+    assert.equal(reengagementMessages.length, 0)
+  })
+
+  it('requires an authenticated administrator and CSRF protection', async () => {
+    await request(app).post('/api/admin/users/re-engagement/test').expect(401)
+    await agent.post('/api/admin/users/re-engagement/test')
+      .set('Origin', ADMIN_ORIGIN)
+      .expect(403)
+    assert.equal(reengagementMessages.length, 0)
+  })
+
+  it('returns 503 when email delivery is not configured', async () => {
+    const unconfigured = setup({ emailConfigured: false })
+    const unconfiguredAdmin = await seedUser(unconfigured.state, { email: 'admin@example.com', role: 'ADMIN' })
+    const unconfiguredAgent = request.agent(unconfigured.app)
+    await loginAdmin(unconfiguredAgent, unconfiguredAdmin.email)
+    await mutateWithCsrf(unconfiguredAgent, 'post', '/api/admin/users/re-engagement/test', undefined, 503)
+    assert.equal(unconfigured.reengagementMessages.length, 0)
+  })
+
+  it('returns 502 when the test email cannot be delivered', async () => {
+    const failing = setup({ emailFails: true })
+    const failingAdmin = await seedUser(failing.state, { email: 'admin@example.com', role: 'ADMIN' })
+    const failingAgent = request.agent(failing.app)
+    await loginAdmin(failingAgent, failingAdmin.email)
+    await mutateWithCsrf(failingAgent, 'post', '/api/admin/users/re-engagement/test', undefined, 502)
+    assert.equal(failing.reengagementMessages.length, 0)
   })
 })

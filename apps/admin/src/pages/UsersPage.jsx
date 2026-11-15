@@ -113,6 +113,10 @@ function ReengagementPanel() {
   const [sending, setSending] = useState(false)
   const [result, setResult] = useState(null)
   const [sendError, setSendError] = useState('')
+  const [testConfirmOpen, setTestConfirmOpen] = useState(false)
+  const [testSending, setTestSending] = useState(false)
+  const [testResult, setTestResult] = useState('')
+  const [testError, setTestError] = useState('')
   const previewRequest = useRef(0)
 
   const loadPreview = useCallback(async (nextDays) => {
@@ -163,6 +167,22 @@ function ReengagementPanel() {
       setSendError(getErrorMessage(requestError))
     } finally {
       setSending(false)
+    }
+  }
+
+  async function sendTestEmail() {
+    setTestSending(true)
+    setTestError('')
+    setTestResult('')
+    try {
+      const response = await adminApi.sendReengagementTest()
+      setTestResult(`Test email sent to ${response.to}. Check your inbox to see exactly what members receive.`)
+      setTestConfirmOpen(false)
+    } catch (requestError) {
+      setTestConfirmOpen(false)
+      setTestError(getErrorMessage(requestError))
+    } finally {
+      setTestSending(false)
     }
   }
 
@@ -257,6 +277,33 @@ function ReengagementPanel() {
           Send re-engagement email
         </button>
       </div>
+
+      <div className="user-reengage-test">
+        <div className="user-reengage-test-copy">
+          <h3>Preview the automatic email</h3>
+          <p>Sends the automatic day-3 email to your admin address so you can see what members receive. The subject is marked [TEST]; no member is emailed.</p>
+        </div>
+        <button className="admin-secondary-button" type="button" disabled={testSending} onClick={() => setTestConfirmOpen(true)}>
+          Send test to my email
+        </button>
+      </div>
+      {testError && <div className="admin-feedback admin-feedback-error" role="alert">{testError}</div>}
+      {testResult && <div className="admin-feedback admin-feedback-success" role="status">{testResult}</div>}
+
+      {testConfirmOpen && (
+        <Dialog title="Send yourself a test email?" onClose={() => !testSending && setTestConfirmOpen(false)}>
+          <div className="movie-archive-copy">
+            <p>This sends <strong>one real email</strong> — the automatic day-3 re-engagement message, with <strong>[TEST]</strong> in the subject — to <strong>your own admin address</strong>.</p>
+            <p>No members will receive anything.</p>
+          </div>
+          <div className="movie-dialog-actions">
+            <button className="admin-secondary-button" type="button" disabled={testSending} onClick={() => setTestConfirmOpen(false)}>Cancel</button>
+            <button className="admin-primary-button" type="button" disabled={testSending} onClick={sendTestEmail}>
+              {testSending ? 'Sending…' : 'Send test email'}
+            </button>
+          </div>
+        </Dialog>
+      )}
 
       {confirmOpen && (
         <Dialog title="Send re-engagement email?" onClose={() => !sending && setConfirmOpen(false)}>

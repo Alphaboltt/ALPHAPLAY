@@ -6,6 +6,7 @@ import {
   findInactiveUsers,
   latestDate,
   loadLastActiveAtByUserId,
+  resolveReengagementContent,
   sendReengagementBatch,
 } from './reengagement.js'
 import {
@@ -309,6 +310,39 @@ export function createUsersRouter({
         siteUrl: customerOrigin,
       })
       response.json({ ...result, recipients: recipients.length })
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  router.post('/re-engagement/test', requireAdmin, ...requireMutationProtection, async (request, response, next) => {
+    try {
+      rejectRequestBody(request.body)
+      if (!emailSender?.configured || typeof emailSender.sendReengagement !== 'function') {
+        throw new RequestError(503, 'Re-engagement email is unavailable until email delivery is configured.')
+      }
+      // The recipient is always the signed-in administrator's own account,
+      // resolved from the session. Nothing in the request can redirect this
+      // email to anyone else.
+      const admin = await prisma.user.findUnique({
+        where: { id: request.auth.userId },
+        select: { id: true, email: true, profile: { select: { displayName: true } } },
+      })
+      if (!admin) throw new RequestError(404, 'User was not found.')
+      // Same content resolution as the automated day-3 email, so the test is
+      // exactly what a member receives — only the subject carries a marker.
+      const { subject, message } = resolveReengagementContent()
+      const result = await sendReengagementBatch({
+        emailSender,
+        recipients: [{ email: admin.email, profileName: admin.profile?.displayName ?? null }],
+        subject: `[TEST] ${subject}`,
+        message,
+        siteUrl: customerOrigin,
+      })
+      if (result.sent === 0) {
+        throw new RequestError(502, 'The test email could not be delivered.')
+      }
+      response.json({ sent: true, to: admin.email })
     } catch (error) {
       next(error)
     }

@@ -179,4 +179,10 @@ export const adminApi = {
       csrf: true,
     })
   },
+  sendReengagementTest() {
+    return request('/users/re-engagement/test', {
+      method: 'POST',
+      csrf: true,
+    })
+  },
 }

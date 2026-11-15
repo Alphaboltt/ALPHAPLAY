@@ -140,6 +140,24 @@ function envOverride(env, key, fallback) {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback
 }
 
+// The single resolution path for the automated emails' content: optional
+// environment overrides win, otherwise the built-in defaults apply. The cron
+// run and the admin test-send both resolve their content through here, so a
+// test email is always exactly what a member would receive.
+export function resolveReengagementContent(env = process.env) {
+  return {
+    subject: envOverride(env, 'REENGAGEMENT_SUBJECT', DEFAULT_REENGAGEMENT_SUBJECT),
+    message: envOverride(env, 'REENGAGEMENT_MESSAGE', DEFAULT_REENGAGEMENT_MESSAGE),
+  }
+}
+
+export function resolveReengagementFollowUpContent(env = process.env) {
+  return {
+    subject: envOverride(env, 'REENGAGEMENT_FOLLOWUP_SUBJECT', DEFAULT_REENGAGEMENT_FOLLOWUP_SUBJECT),
+    message: envOverride(env, 'REENGAGEMENT_FOLLOWUP_MESSAGE', DEFAULT_REENGAGEMENT_FOLLOWUP_MESSAGE),
+  }
+}
+
 function inWindow(candidate, { startDays, endDays }) {
   return candidate.ageMs >= startDays * DAY_MS && candidate.ageMs < endDays * DAY_MS
 }
@@ -165,8 +183,7 @@ export async function runAutomatedReengagement({
     const result = await sendReengagementBatch({
       emailSender,
       recipients: first,
-      subject: envOverride(env, 'REENGAGEMENT_SUBJECT', DEFAULT_REENGAGEMENT_SUBJECT),
-      message: envOverride(env, 'REENGAGEMENT_MESSAGE', DEFAULT_REENGAGEMENT_MESSAGE),
+      ...resolveReengagementContent(env),
       siteUrl: clientOrigin,
     })
     sent += result.sent
@@ -176,8 +193,7 @@ export async function runAutomatedReengagement({
     const result = await sendReengagementBatch({
       emailSender,
       recipients: followUp,
-      subject: envOverride(env, 'REENGAGEMENT_FOLLOWUP_SUBJECT', DEFAULT_REENGAGEMENT_FOLLOWUP_SUBJECT),
-      message: envOverride(env, 'REENGAGEMENT_FOLLOWUP_MESSAGE', DEFAULT_REENGAGEMENT_FOLLOWUP_MESSAGE),
+      ...resolveReengagementFollowUpContent(env),
       siteUrl: clientOrigin,
     })
     sent += result.sent

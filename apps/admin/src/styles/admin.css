@@ -719,6 +719,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .user-reengage-result { margin-top: 12px; padding: 10px; border: 1px solid #292929; border-radius: 6px; background: #0c0c0c; color: #a5a5a5; font-size: 9px; line-height: 1.6; }
 .user-reengage-result strong { color: #e6e6e6; }
 .user-reengage-result ul { margin: 4px 0 0; padding-left: 16px; }
+.user-reengage-test { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.07); }
+.user-reengage-test-copy h3 { margin: 0 0 3px; color: #d8d8d8; font: 600 11px Manrope, sans-serif; }
+.user-reengage-test-copy p { margin: 0; color: #858585; font-size: 9px; line-height: 1.6; }
+.user-reengage-test .admin-secondary-button { flex: 0 0 auto; }
+.user-reengage-test + .admin-feedback { margin-top: 12px; }
 
 @media (max-width: 1180px) {
   .user-table-wrap { overflow-x: auto; }
@@ -732,4 +737,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .user-picker-row { align-items: flex-start; }
   .user-reengage-row { align-items: flex-start; }
   .user-reengage-actions .admin-primary-button { width: 100%; }
+  .user-reengage-test { align-items: stretch; flex-direction: column; }
+  .user-reengage-test .admin-secondary-button { width: 100%; }
 }
