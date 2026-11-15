@@ -37,6 +37,10 @@
     {
       "source": "/watch/:path*",
       "destination": "/index.html"
+    },
+    {
+      "source": "/:path((?!api/)(?!admin/)(?!.*\\.).*)",
+      "destination": "/index.html"
     }
   ]
 }
