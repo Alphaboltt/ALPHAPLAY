@@ -637,3 +637,71 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .dashboard-error { align-items: flex-start; flex-direction: column; }
   .growth-panel, .engagement-panel { padding: 14px 12px 12px; }
 }
+
+/* Users + Administrators */
+.users-page { min-width: 0; }
+.user-table-wrap { width: 100%; overflow: visible; border: 1px solid var(--admin-border); border-radius: 8px; background: #101010; }
+.user-table { width: 100%; border-collapse: collapse; table-layout: auto; text-align: left; }
+.user-table th { height: 39px; padding: 0 12px; border-bottom: 1px solid var(--admin-border); color: #696969; font-size: 7px; font-weight: 700; letter-spacing: .09em; white-space: nowrap; }
+.user-table th button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.user-table th button:hover { color: #ddd; }
+.user-table th button span { margin-left: 3px; color: #a44a4f; }
+.user-table td { height: 65px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.045); color: #c3c3c3; font-size: 9px; }
+.user-table tbody tr:last-child td { border-bottom: 0; }
+.user-identity { display: flex; min-width: 170px; align-items: center; gap: 9px; }
+.user-avatar { display: grid; width: 34px; height: 34px; flex: 0 0 auto; overflow: hidden; place-items: center; border: 1px solid #2c2c2c; border-radius: 50%; background: #1b1b1b; color: #e8e8e8; font-size: 10px; font-weight: 700; }
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.user-avatar-large { width: 46px; height: 46px; font-size: 14px; }
+.user-email-copy { display: grid; min-width: 0; gap: 4px; }
+.user-email-copy strong { display: block; max-width: 210px; overflow: hidden; color: #e3e3e3; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.user-email-copy small { display: flex; align-items: center; gap: 6px; color: #696969; font-size: 8px; }
+.user-you { display: inline-flex; padding: 2px 5px; border: 1px solid rgba(229,9,20,.35); border-radius: 4px; background: rgba(229,9,20,.08); color: #ff858a; font-size: 7px; font-weight: 700; letter-spacing: .05em; }
+.user-role { display: inline-flex; align-items: center; padding: 4px 6px; border: 1px solid #333; border-radius: 4px; color: #aaa; font-size: 7px; font-weight: 700; letter-spacing: .035em; white-space: nowrap; }
+.user-role-admin { border-color: rgba(229,9,20,.3); background: rgba(229,9,20,.07); color: #f08387; }
+.user-role-user { border-color: rgba(146,146,146,.22); color: #a2a2a2; }
+.user-self-note { padding: 6px 8px; color: #777; font-size: 8px; line-height: 1.5; }
+.user-solo-note { margin-bottom: 13px; }
+.user-confirm-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; color: #a5a5a5; font-size: 9px; line-height: 1.55; cursor: pointer; }
+.user-confirm-check input { margin-top: 1px; accent-color: #e50914; }
+.user-detail-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.user-detail-title { display: grid; min-width: 0; gap: 6px; }
+.user-detail-title strong { color: #ececec; font: 600 14px Manrope, sans-serif; overflow-wrap: anywhere; }
+.user-detail-title > span { display: flex; align-items: center; gap: 8px; }
+.user-detail-joined { color: #777; font-size: 8px; }
+.user-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.user-stat { padding: 10px; border: 1px solid #292929; border-radius: 6px; background: #0c0c0c; }
+.user-stat span { display: block; color: #696969; font-size: 7px; font-weight: 700; letter-spacing: .09em; }
+.user-stat strong { display: block; margin-top: 5px; overflow: hidden; color: #e6e6e6; font: 600 12px Manrope, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.user-activity-section { padding: 13px; border: 1px solid #292929; border-radius: 7px; background: #0c0c0c; }
+.user-activity-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #252525; }
+.user-activity-heading h3 { margin: 0; color: #e4e4e4; font: 600 11px Manrope, sans-serif; }
+.user-activity-heading > span { color: #696969; font-size: 8px; }
+.user-activity-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.user-activity-list li { display: flex; min-width: 0; align-items: center; gap: 9px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.045); }
+.user-activity-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+.user-activity-mark { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: var(--admin-red); box-shadow: 0 0 8px rgba(229,9,20,.35); }
+.user-activity-copy { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.user-activity-copy strong { color: #c9c9c9; font-size: 9px; font-weight: 600; }
+.user-activity-copy span, .user-activity-list time { overflow: hidden; color: #707070; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.user-activity-list time { flex: 0 0 auto; }
+.user-activity-empty { margin: 12px 0 0; color: #777; font-size: 9px; }
+.user-picker { margin-top: 22px; padding: 15px; border: 1px solid var(--admin-border); border-radius: 8px; background: #101010; }
+.user-picker-heading h2 { margin: 0 0 4px; font: 600 14px Manrope, sans-serif; }
+.user-picker-heading p { margin: 0 0 12px; color: #858585; font-size: 9px; line-height: 1.6; }
+.user-picker .movies-search { width: 100%; }
+.user-picker-results { display: grid; margin-top: 6px; }
+.user-picker-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.045); }
+.user-picker-row:last-child { border-bottom: 0; }
+.user-picker-empty { margin: 0; padding: 10px 0 2px; color: #777; font-size: 9px; }
+
+@media (max-width: 1180px) {
+  .user-table-wrap { overflow-x: auto; }
+  .user-table { min-width: 880px; }
+}
+@media (max-width: 520px) {
+  .user-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .user-activity-section { padding: 10px; }
+  .user-activity-list li { flex-wrap: wrap; }
+  .user-activity-list time { margin-left: 15px; }
+  .user-picker-row { align-items: flex-start; }
+}

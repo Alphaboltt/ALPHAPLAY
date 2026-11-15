@@ -122,6 +122,29 @@ function hashPasswordResetToken(token) {
   return createHash('sha256').update(token).digest('hex')
 }
 
+export async function issuePasswordReset(prisma, { user, emailSender, clientOrigin }) {
+  const token = randomBytes(32).toString('base64url')
+  const tokenHash = hashPasswordResetToken(token)
+  const expiresAt = new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS)
+  await prisma.$transaction(async transaction => {
+    await transaction.passwordResetToken.deleteMany({ where: { userId: user.id } })
+    await transaction.passwordResetToken.create({
+      data: { tokenHash, userId: user.id, expiresAt },
+    })
+  })
+
+  const resetUrl = new URL('/reset-password', clientOrigin)
+  resetUrl.hash = new URLSearchParams({ token }).toString()
+  try {
+    await emailSender.send({ to: user.email, resetUrl: resetUrl.toString() })
+    return true
+  } catch {
+    await prisma.passwordResetToken.deleteMany({ where: { tokenHash } })
+    console.error('Password reset email delivery failed.')
+    return false
+  }
+}
+
 export function validateLogin(body) {
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
   const password = typeof body?.password === 'string' ? body.password : ''
@@ -275,24 +298,7 @@ export function createAuthRouter({
         select: { id: true, email: true },
       })
       if (user) {
-        const token = randomBytes(32).toString('base64url')
-        const tokenHash = hashPasswordResetToken(token)
-        const expiresAt = new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS)
-        await prisma.$transaction(async transaction => {
-          await transaction.passwordResetToken.deleteMany({ where: { userId: user.id } })
-          await transaction.passwordResetToken.create({
-            data: { tokenHash, userId: user.id, expiresAt },
-          })
-        })
-
-        const resetUrl = new URL('/reset-password', clientOrigin)
-        resetUrl.hash = new URLSearchParams({ token }).toString()
-        try {
-          await emailSender.send({ to: user.email, resetUrl: resetUrl.toString() })
-        } catch {
-          await prisma.passwordResetToken.deleteMany({ where: { tokenHash } })
-          console.error('Password reset email delivery failed.')
-        }
+        await issuePasswordReset(prisma, { user, emailSender, clientOrigin })
       }
 
       response.status(202).json({

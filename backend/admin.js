@@ -20,6 +20,7 @@ import {
 } from './security.js'
 import { createMoviesRouter } from './movies.js'
 import { createTVSeriesRouter } from './tv-series.js'
+import { createUsersRouter } from './users.js'
 
 const DASHBOARD_RANGES = new Map([
   ['7d', 7],
@@ -60,6 +61,8 @@ export function createAdminRouter({
   prisma,
   csrfSecret,
   clientOrigin,
+  customerOrigin,
+  emailSender,
   tmdbApiKey = process.env.TMDB_API_KEY,
   fetchImpl = globalThis.fetch,
   isProduction = false,
@@ -253,6 +256,14 @@ export function createAdminRouter({
     adminOrigin: clientOrigin,
     tmdbApiKey,
     fetchImpl,
+    isProduction,
+  }))
+  router.use('/users', createUsersRouter({
+    prisma,
+    csrfSecret,
+    adminOrigin: clientOrigin,
+    emailSender,
+    customerOrigin,
     isProduction,
   }))
 

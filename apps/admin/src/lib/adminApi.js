@@ -134,4 +134,38 @@ export const adminApi = {
       csrf: true,
     })
   },
+  listUsers(params) {
+    const query = new URLSearchParams(
+      Object.entries(params).filter(([, value]) => value !== '' && value !== undefined),
+    )
+    return request(`/users?${query}`)
+  },
+  getUser(id) {
+    return request(`/users/${encodeURIComponent(id)}`)
+  },
+  updateUserRole(id, role) {
+    return request(`/users/${encodeURIComponent(id)}/role`, {
+      method: 'PATCH',
+      body: { role },
+      csrf: true,
+    })
+  },
+  revokeUserSessions(id) {
+    return request(`/users/${encodeURIComponent(id)}/revoke-sessions`, {
+      method: 'POST',
+      csrf: true,
+    })
+  },
+  sendUserPasswordReset(id) {
+    return request(`/users/${encodeURIComponent(id)}/password-reset`, {
+      method: 'POST',
+      csrf: true,
+    })
+  },
+  deleteUser(id) {
+    return request(`/users/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      csrf: true,
+    })
+  },
 }

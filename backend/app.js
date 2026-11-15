@@ -87,6 +87,8 @@ export function createApp({
     prisma,
     csrfSecret,
     clientOrigin: allowedAdminOrigin,
+    customerOrigin: allowedClientOrigin,
+    emailSender,
     tmdbApiKey,
     fetchImpl,
     isProduction,
