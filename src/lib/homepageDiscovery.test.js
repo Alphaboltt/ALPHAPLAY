@@ -25,6 +25,10 @@ function fixture(overrides = {}) {
       calls.push(['listRecentlyAdded', limit])
       return [{ id: 33, title: 'Newest AFLIX catalogue title' }]
     },
+    async getFeaturedMovies(limit) {
+      calls.push(['getFeaturedMovies', limit])
+      return []
+    },
     ...overrides.catalogApi,
   }
   return { calls, discoveryApi, catalogApi }
@@ -39,11 +43,12 @@ test('loads the original TMDB trending homepage rows and ranks top-rated from fe
   assert.deepEqual(result.topRatedMovies.map(item => item.id), [12, 11])
   assert.deepEqual(result.trendingTV.map(item => item.id), [22])
   assert.deepEqual(result.recentlyAdded.map(item => item.id), [33])
-  assert.deepEqual(result.errors, { movies: '', tvSeries: '', recentlyAdded: '' })
+  assert.deepEqual(result.errors, { movies: '', tvSeries: '', recentlyAdded: '', featured: '' })
   assert.deepEqual(calls, [
     ['trendingMovies', 1],
     ['trendingTV', 1],
     ['listRecentlyAdded', 20],
+    ['getFeaturedMovies', 5],
   ])
 })
 
@@ -77,7 +82,7 @@ test('returns empty rows when TMDB has no trending titles', async () => {
   assert.deepEqual(result.topRatedMovies, [])
   assert.deepEqual(result.trendingTV, [])
   assert.deepEqual(result.recentlyAdded.map(item => item.id), [33])
-  assert.deepEqual(result.errors, { movies: '', tvSeries: '', recentlyAdded: '' })
+  assert.deepEqual(result.errors, { movies: '', tvSeries: '', recentlyAdded: '', featured: '' })
 })
 
 test('keeps trending content available when the recently added catalogue request fails', async () => {
@@ -93,4 +98,73 @@ test('keeps trending content available when the recently added catalogue request
   assert.deepEqual(result.trendingMovies.map(item => item.id), [11, 12])
   assert.deepEqual(result.recentlyAdded, [])
   assert.equal(result.errors.recentlyAdded, 'Catalogue unavailable')
+})
+
+test('uses featured catalogue movies for the hero in display order, capped at five', async () => {
+  const featuredItems = [
+    { id: 501, tmdbId: 501, title: 'Featured third', overview: 'Third pick', backdrop_path: '/third.jpg', poster_path: '/third-poster.jpg', release_date: '2024-03-01', displayOrder: 3 },
+    { id: 502, tmdbId: 502, title: 'Featured first', overview: 'First pick', backdrop_path: '/first.jpg', displayOrder: 1 },
+    { tmdbId: 503, title: 'Featured second', overview: 'Second pick', backdropPath: '/second.jpg', displayOrder: 2 },
+    { id: 504, tmdbId: 504, title: 'Featured fourth', overview: '', backdrop_path: '/fourth.jpg', displayOrder: 4 },
+    { id: 505, tmdbId: 505, title: 'Featured fifth', overview: '', backdrop_path: '/fifth.jpg', displayOrder: 5 },
+    { id: 506, tmdbId: 506, title: 'Featured sixth', overview: '', backdrop_path: '/sixth.jpg', displayOrder: 6 },
+    { id: 507, tmdbId: 507, title: 'Featured seventh', overview: '', backdrop_path: '/seventh.jpg', displayOrder: 7 },
+  ]
+  const { discoveryApi, catalogApi } = fixture({
+    catalogApi: {
+      async getFeaturedMovies() { return featuredItems },
+    },
+  })
+  const result = await loadHomepageDiscovery({ discoveryApi, catalogApi })
+
+  // Display order wins over response order, and the hero caps at five.
+  assert.deepEqual(result.heroMovies.map(item => item.id), [502, 503, 501, 504, 505])
+  // The TMDB id lands in `id` even when an entry only carried `tmdbId`,
+  // and raw snapshot field names are normalised into the hero shape.
+  const second = result.heroMovies[1]
+  assert.equal(second.tmdbId, 503)
+  assert.equal(second.backdrop_path, '/second.jpg')
+  assert.equal(second.title, 'Featured second')
+  assert.equal(second.overview, 'Second pick')
+  assert.ok(result.heroMovies.every(item => item.media_type === 'movie'))
+  // Trending rows are untouched by the featured hero.
+  assert.deepEqual(result.trendingMovies.map(item => item.id), [11, 12])
+  assert.deepEqual(result.topRatedMovies.map(item => item.id), [12, 11])
+  assert.equal(result.errors.featured, '')
+})
+
+test('falls back to the trending hero slice when no movies are featured', async () => {
+  const trending = Array.from({ length: 7 }, (_, index) => ({
+    id: 900 + index,
+    title: `Trending ${index + 1}`,
+    vote_average: 7,
+  }))
+  const { discoveryApi, catalogApi } = fixture({
+    async trendingMovies() { return { results: trending } },
+    catalogApi: {
+      async getFeaturedMovies() { return [] },
+    },
+  })
+  const result = await loadHomepageDiscovery({ discoveryApi, catalogApi })
+
+  assert.deepEqual(result.heroMovies.map(item => item.id), [900, 901, 902, 903, 904])
+  assert.deepEqual(result.heroMovies, trending.slice(0, 5))
+  assert.equal(result.errors.featured, '')
+})
+
+test('falls back to the trending hero when the featured request fails', async () => {
+  const { discoveryApi, catalogApi } = fixture({
+    catalogApi: {
+      async getFeaturedMovies() {
+        throw new Error('Featured unavailable')
+      },
+    },
+  })
+  const result = await loadHomepageDiscovery({ discoveryApi, catalogApi })
+
+  assert.deepEqual(result.heroMovies.map(item => item.id), [11, 12])
+  assert.equal(result.errors.featured, 'Featured unavailable')
+  assert.equal(result.errors.movies, '')
+  assert.deepEqual(result.trendingTV.map(item => item.id), [22])
+  assert.deepEqual(result.recentlyAdded.map(item => item.id), [33])
 })
