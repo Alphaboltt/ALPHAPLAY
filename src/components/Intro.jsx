@@ -10,6 +10,73 @@ const INTRO_DURATION = 8200
 const EXIT_DURATION = 850
 const AUDIO_DURATION = 8.2
 
+// Light ribbons that emerge when the A splits. Timings in Intro.module.css
+// follow the intro sound's envelope: quiet build, first hit at ~2.8s,
+// climax at ~4.0s, a powerful sustain, then a decaying tail to ~7.6s.
+// offset/width/height are in vmin so the fan scales with the viewport.
+const RIBBONS = [
+  { offset: -42, width: 1.8, height: 48, delay: 0.3, main: '#6e0309', hot: '#9c050e' },
+  { offset: -34.5, width: 2, height: 54, delay: 0.25, main: '#8f040c', hot: '#c00711' },
+  { offset: -27, width: 2.2, height: 60, delay: 0.2, main: '#b00610', hot: '#e50914' },
+  { offset: -20, width: 2.4, height: 66, delay: 0.15, main: '#d10812', hot: '#ff5a3c' },
+  { offset: -13.5, width: 2.7, height: 72, delay: 0.1, main: '#e50914', hot: '#ff8a5c' },
+  { offset: -7, width: 3, height: 78, delay: 0.05, main: '#f60d16', hot: '#ffd9a0' },
+  { offset: 0, width: 3.6, height: 84, delay: 0, main: '#ff1e14', hot: '#fff6e8' },
+  { offset: 7, width: 3, height: 78, delay: 0.05, main: '#f60d16', hot: '#ffd9a0' },
+  { offset: 13.5, width: 2.7, height: 72, delay: 0.1, main: '#e50914', hot: '#ff8a5c' },
+  { offset: 20, width: 2.4, height: 66, delay: 0.15, main: '#d10812', hot: '#ff5a3c' },
+  { offset: 27, width: 2.2, height: 60, delay: 0.2, main: '#b00610', hot: '#e50914' },
+  { offset: 34.5, width: 2, height: 54, delay: 0.25, main: '#8f040c', hot: '#c00711' },
+  { offset: 42, width: 1.8, height: 48, delay: 0.3, main: '#6e0309', hot: '#9c050e' },
+]
+
+function EmblemArt() {
+  return (
+    <svg className={styles.emblem} viewBox="0 0 280 310" focusable="false">
+      <defs>
+        <linearGradient id="aflix-metal-face" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.22" stopColor="#aaaeb5" />
+          <stop offset="0.38" stopColor="#f8f8f8" />
+          <stop offset="0.61" stopColor="#737780" />
+          <stop offset="0.78" stopColor="#e9e9eb" />
+          <stop offset="1" stopColor="#8e929a" />
+        </linearGradient>
+        <linearGradient id="aflix-metal-edge" x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0" stopColor="#f22" />
+          <stop offset="0.48" stopColor="#68050a" />
+          <stop offset="1" stopColor="#18090a" />
+        </linearGradient>
+        <linearGradient id="aflix-light-pass" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#e50914" stopOpacity="0" />
+          <stop offset="0.52" stopColor="#ff7c80" stopOpacity="0.94" />
+          <stop offset="1" stopColor="#e50914" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path
+        className={styles.emblemDepth}
+        d="M140 18 264 291h-54l-70-158-70 158H16L140 18Zm-22 174h44l-22-50-22 50Z"
+        fillRule="evenodd"
+        transform="translate(9 11)"
+      />
+      <path
+        className={styles.emblemFace}
+        d="M140 18 264 291h-54l-70-158-70 158H16L140 18Zm-22 174h44l-22-50-22 50Z"
+        fillRule="evenodd"
+      />
+      <path
+        className={styles.emblemCrossbar}
+        d="M94 205h92l10 23H84l10-23Z"
+      />
+      <path
+        className={styles.emblemLight}
+        d="m140 30 111 247M140 30 29 277"
+        pathLength="1"
+      />
+    </svg>
+  )
+}
+
 export default function Intro({ onComplete }) {
   const [exiting, setExiting] = useState(false)
   const [muted, setMuted] = useState(() => readIntroSoundMuted())
@@ -213,54 +280,38 @@ export default function Intro({ onComplete }) {
         </button>
       </div>
 
-      <div className={styles.brandReveal}>
-        <div className={styles.emblemWrap} aria-hidden="true">
-          <svg className={styles.emblem} viewBox="0 0 280 310" focusable="false">
-            <defs>
-              <linearGradient id="aflix-metal-face" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#ffffff" />
-                <stop offset="0.22" stopColor="#aaaeb5" />
-                <stop offset="0.38" stopColor="#f8f8f8" />
-                <stop offset="0.61" stopColor="#737780" />
-                <stop offset="0.78" stopColor="#e9e9eb" />
-                <stop offset="1" stopColor="#8e929a" />
-              </linearGradient>
-              <linearGradient id="aflix-metal-edge" x1="0" y1="0" x2="0.9" y2="1">
-                <stop offset="0" stopColor="#f22" />
-                <stop offset="0.48" stopColor="#68050a" />
-                <stop offset="1" stopColor="#18090a" />
-              </linearGradient>
-              <linearGradient id="aflix-light-pass" x1="0" y1="1" x2="1" y2="0">
-                <stop offset="0" stopColor="#e50914" stopOpacity="0" />
-                <stop offset="0.52" stopColor="#ff7c80" stopOpacity="0.94" />
-                <stop offset="1" stopColor="#e50914" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              className={styles.emblemDepth}
-              d="M140 18 264 291h-54l-70-158-70 158H16L140 18Zm-22 174h44l-22-50-22 50Z"
-              fillRule="evenodd"
-              transform="translate(9 11)"
+      <div className={styles.stage}>
+        <div className={styles.ribbons} aria-hidden="true">
+          {RIBBONS.map(ribbon => (
+            <span
+              key={ribbon.offset}
+              className={styles.ribbonBar}
+              style={{
+                '--ribbon-offset': `${ribbon.offset}vmin`,
+                '--ribbon-width': `${ribbon.width}vmin`,
+                '--ribbon-height': `${ribbon.height}vmin`,
+                '--ribbon-delay': `${ribbon.delay}s`,
+                '--ribbon-main': ribbon.main,
+                '--ribbon-hot': ribbon.hot,
+              }}
             />
-            <path
-              className={styles.emblemFace}
-              d="M140 18 264 291h-54l-70-158-70 158H16L140 18Zm-22 174h44l-22-50-22 50Z"
-              fillRule="evenodd"
-            />
-            <path
-              className={styles.emblemCrossbar}
-              d="M94 205h92l10 23H84l10-23Z"
-            />
-            <path
-              className={styles.emblemLight}
-              d="m140 30 111 247M140 30 29 277"
-              pathLength="1"
-            />
-          </svg>
-          <span className={styles.emblemFlare} />
+          ))}
         </div>
-        <div className={styles.wordmark}>AFLIX</div>
-        <p className={styles.tagline}>Every Story. One Destination.</p>
+
+        <div className={styles.brandReveal}>
+          <div className={styles.emblemWrap} aria-hidden="true">
+            <span className={styles.coreGlow} />
+            <div className={`${styles.emblemHalf} ${styles.emblemHalfLeft}`}>
+              <EmblemArt />
+            </div>
+            <div className={`${styles.emblemHalf} ${styles.emblemHalfRight}`}>
+              <EmblemArt />
+            </div>
+            <span className={styles.emblemFlare} />
+          </div>
+          <div className={styles.wordmark}>AFLIX</div>
+          <p className={styles.tagline}>Every Story. One Destination.</p>
+        </div>
       </div>
 
       <span className={styles.srOnly}>AFLIX. Every Story. One Destination.</span>
