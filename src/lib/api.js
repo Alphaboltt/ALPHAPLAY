@@ -92,6 +92,7 @@ export const api = {
   tvGenres: options => tmdbFetch('/tv/genres', {}, options),
   searchTV: (q, page = 1, options) => tmdbFetch('/tv/search', { query: q, page }, options),
   tvDetails: (id, options) => tmdbFetch(`/tv/${encodeURIComponent(id)}`, {}, options),
+  tvVideos: (id, options) => tmdbFetch(`/tv/${encodeURIComponent(id)}/videos`, {}, options),
   tvPresentationDetails: (id, options) => tmdbFetch(
     `/tv/${encodeURIComponent(id)}`,
     { append: 'credits,content_ratings,videos' },

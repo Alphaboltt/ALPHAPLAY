@@ -3,13 +3,22 @@
   z-index: 2;
   inset: 0;
   overflow: hidden;
-  opacity: 0;
   pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
   transition: opacity 900ms ease;
 }
 
-.trailer.playing {
+.framePlaying {
   opacity: 1;
+}
+
+.frameEnded {
+  opacity: 0;
 }
 
 .player {
@@ -25,6 +34,20 @@
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+/* Card hover previews: the container is already 16:9, so the player fills
+   it exactly and lets clicks fall through to the card button below. */
+.fill .player {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
+.fill .player iframe {
+  pointer-events: none;
 }
 
 .soundPrompt {
@@ -43,6 +66,7 @@
   font-weight: 700;
   backdrop-filter: blur(8px);
   cursor: pointer;
+  pointer-events: auto;
   transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
@@ -52,6 +76,37 @@
 }
 
 .soundPrompt:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Netflix-style circular chrome: mute toggle while playing, replay at end. */
+.controlButton {
+  position: absolute;
+  z-index: 6;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(8, 8, 8, 0.45);
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+}
+
+.controlButton:hover {
+  border-color: #fff;
+  background: rgba(8, 8, 8, 0.75);
+  transform: scale(1.06);
+}
+
+.controlButton:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
@@ -66,10 +121,15 @@
     right: max(1rem, env(safe-area-inset-right));
     bottom: max(0.9rem, env(safe-area-inset-bottom));
   }
+
+  .controlButton {
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(0.9rem, env(safe-area-inset-bottom));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trailer {
+  .frame {
     transition: none;
   }
 }

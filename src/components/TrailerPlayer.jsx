@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { preferredYouTubePlaybackQuality } from '../lib/trailers.js'
-import { requestAudibleTrailerPlayback } from '../lib/trailerAudio.js'
+import { requestAudibleTrailerPlayback, requestMutedTrailerPlayback } from '../lib/trailerAudio.js'
 import { loadYouTubeIframeApi } from '../lib/youtubeIframeApi.js'
 import styles from './TrailerPlayer.module.css'
 
@@ -15,22 +15,61 @@ function requestBestAvailableQuality(player) {
   }
 }
 
+function VolumeOnIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4Z" fill="currentColor" />
+      <path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function VolumeOffIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4Z" fill="currentColor" />
+      <path d="m16 9.5 5 5m0-5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function ReplayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M5.2 8.2A8 8 0 1 1 4 13.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M4.6 3.8v4.8h4.8" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export default function TrailerPlayer({
   videoId,
   title,
   onEnded,
   onUnavailable,
+  onPlayingChange,
   pauseForNotice = false,
   active = true,
+  // Netflix billboard mode: start muted (browsers allow muted autoplay),
+  // show the circular mute toggle while playing and a replay button once
+  // the trailer ends. Default mode keeps the original audible behaviour
+  // used by the details and TV pages.
+  mutedAutoplay = false,
+  chrome = false,
+  fill = false,
+  className = '',
 }) {
   const containerRef = useRef(null)
   const playerRef = useRef(null)
   const endedRef = useRef(false)
   const onEndedRef = useRef(onEnded)
   const onUnavailableRef = useRef(onUnavailable)
+  const onPlayingChangeRef = useRef(onPlayingChange)
   onEndedRef.current = onEnded
   onUnavailableRef.current = onUnavailable
+  onPlayingChangeRef.current = onPlayingChange
   const [status, setStatus] = useState('loading')
+  const [muted, setMuted] = useState(mutedAutoplay)
   const [soundBlocked, setSoundBlocked] = useState(false)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
 
@@ -39,9 +78,40 @@ export default function TrailerPlayer({
     if (!player) return
     try {
       setSoundBlocked(requestAudibleTrailerPlayback(player))
+      setMuted(false)
     } catch (error) {
       console.warn('AFLIX could not enable trailer audio.', error)
       setSoundBlocked(true)
+    }
+  }
+
+  function toggleMute() {
+    const player = playerRef.current
+    if (!player) return
+    try {
+      if (player.isMuted?.()) {
+        player.unMute()
+        setMuted(false)
+      } else {
+        player.mute()
+        setMuted(true)
+      }
+    } catch (error) {
+      console.warn('AFLIX could not change trailer audio.', error)
+    }
+  }
+
+  function replay() {
+    const player = playerRef.current
+    if (!player) return
+    try {
+      endedRef.current = false
+      setStatus('loading')
+      player.seekTo(0, true)
+      if (muted) player.mute()
+      player.playVideo()
+    } catch (error) {
+      console.warn('AFLIX could not replay the trailer.', error)
     }
   }
 
@@ -65,7 +135,9 @@ export default function TrailerPlayer({
     let failed = false
     endedRef.current = false
     setStatus('loading')
+    setMuted(mutedAutoplay)
     setSoundBlocked(false)
+    onPlayingChangeRef.current?.(false)
 
     function fail() {
       if (!mounted || failed) return
@@ -74,12 +146,13 @@ export default function TrailerPlayer({
       playerRef.current?.destroy()
       playerRef.current = null
       setStatus('unavailable')
+      onPlayingChangeRef.current?.(false)
       onUnavailableRef.current?.()
     }
 
     function handleAutoplayBlocked() {
       if (!mounted) return
-      setSoundBlocked(true)
+      if (!mutedAutoplay) setSoundBlocked(true)
     }
 
     function handlePauseForNotice() {
@@ -120,10 +193,15 @@ export default function TrailerPlayer({
               startupTimer = window.setTimeout(fail, PLAYER_TIMEOUT_MS)
               requestBestAvailableQuality(event.target)
               try {
-                setSoundBlocked(requestAudibleTrailerPlayback(event.target))
+                if (mutedAutoplay) {
+                  requestMutedTrailerPlayback(event.target)
+                  setMuted(true)
+                } else {
+                  setSoundBlocked(requestAudibleTrailerPlayback(event.target))
+                }
               } catch (error) {
                 console.warn('AFLIX trailer autoplay was blocked by the browser.', error)
-                setSoundBlocked(true)
+                if (!mutedAutoplay) setSoundBlocked(true)
               }
             },
             onStateChange(event) {
@@ -131,12 +209,16 @@ export default function TrailerPlayer({
               if (event.data === YT.PlayerState.PLAYING) {
                 window.clearTimeout(startupTimer)
                 setStatus('playing')
-                setSoundBlocked(event.target.isMuted?.() === true)
+                setMuted(event.target.isMuted?.() === true)
+                onPlayingChangeRef.current?.(true)
                 requestBestAvailableQuality(event.target)
               } else if (event.data === YT.PlayerState.PAUSED) {
                 setStatus('paused')
+                onPlayingChangeRef.current?.(false)
               } else if (event.data === YT.PlayerState.ENDED && !endedRef.current) {
                 endedRef.current = true
+                setStatus('ended')
+                onPlayingChangeRef.current?.(false)
                 onEndedRef.current?.()
               }
             },
@@ -163,20 +245,26 @@ export default function TrailerPlayer({
       }
       playerRef.current?.destroy()
       playerRef.current = null
+      onPlayingChangeRef.current?.(false)
     }
-  }, [active, pageVisible, pauseForNotice, videoId])
+  }, [active, mutedAutoplay, pageVisible, pauseForNotice, videoId])
 
   if (status === 'unavailable') return null
 
+  const playing = status === 'playing'
+  const ended = status === 'ended'
+
   return (
     <div
-      className={`${styles.trailer}${status === 'playing' || soundBlocked ? ` ${styles.playing}` : ''}`}
-      data-aflix-playback-active={status === 'playing' ? 'true' : undefined}
+      className={`${styles.trailer}${fill ? ` ${styles.fill}` : ''}${className ? ` ${className}` : ''}`}
+      data-aflix-playback-active={playing ? 'true' : undefined}
       data-aflix-home-trailer={pauseForNotice ? 'true' : undefined}
       aria-label={`${title} trailer`}
     >
-      <div className={styles.player} ref={containerRef} />
-      {soundBlocked && (
+      <div className={`${styles.frame}${playing ? ` ${styles.framePlaying}` : ''}${ended ? ` ${styles.frameEnded}` : ''}`}>
+        <div className={styles.player} ref={containerRef} />
+      </div>
+      {!mutedAutoplay && soundBlocked && !ended && (
         <button
           type="button"
           className={styles.soundPrompt}
@@ -184,6 +272,29 @@ export default function TrailerPlayer({
           aria-label={`Enable sound for ${title} trailer`}
         >
           Tap to enable trailer sound
+        </button>
+      )}
+      {chrome && ended && (
+        <button
+          type="button"
+          className={styles.controlButton}
+          onClick={replay}
+          aria-label={`Replay ${title} trailer`}
+          title="Replay trailer"
+        >
+          <ReplayIcon />
+        </button>
+      )}
+      {chrome && !ended && (playing || status === 'paused') && (
+        <button
+          type="button"
+          className={styles.controlButton}
+          onClick={toggleMute}
+          aria-label={muted ? `Unmute ${title} trailer` : `Mute ${title} trailer`}
+          aria-pressed={!muted}
+          title={muted ? 'Unmute trailer' : 'Mute trailer'}
+        >
+          {muted ? <VolumeOffIcon /> : <VolumeOnIcon />}
         </button>
       )}
     </div>

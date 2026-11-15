@@ -241,6 +241,20 @@
   outline-offset: 3px;
 }
 
+/* While a hover trailer preview plays, the card lifts and grows a little
+   more than a plain hover, Netflix-style. */
+.rowCard.previewing {
+  z-index: 6;
+  transform: translateY(-6px) scale(1.08);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.62);
+}
+
+.rowCard.previewing .topBadge,
+.rowCard.previewing .recentBadge {
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
 .cardMain:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;

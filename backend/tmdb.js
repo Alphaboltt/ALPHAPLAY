@@ -334,6 +334,23 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
         }, payload => Number.isSafeInteger(payload.id) && typeof payload.title === 'string')
       })
     } else {
+      router.get('/tv/:tmdbId/videos', (request, response, next) => {
+        send(request, response, next, async () => {
+          onlyFields(request.query, new Set())
+          return fetchPayload({
+            path: `/tv/${parseTmdbId(request.params.tmdbId)}/videos`,
+            params: new URLSearchParams(),
+            apiKey: tmdbApiKey,
+            fetchImpl,
+          })
+        }, payload => Array.isArray(payload.results)
+          && payload.results.every(video => (
+            typeof video.site === 'string'
+            && typeof video.type === 'string'
+            && typeof video.key === 'string'
+          )))
+      })
+
       router.get('/tv/:tmdbId/season/:seasonNumber', (request, response, next) => {
         send(request, response, next, async () => {
           onlyFields(request.query, new Set())

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { api, formatRating, getYear } from '../lib/api.js'
-import { preferredYouTubeTrailer } from '../lib/trailers.js'
-import { scheduleTrailerPreview } from '../lib/trailerPreview.js'
+import { HERO_TRAILER_DELAY_MS, pickBestTrailer, prefersReducedMotion } from '../lib/trailer.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
 import styles from './CinematicHero.module.css'
 
@@ -25,12 +24,11 @@ export default function CinematicHero({
 }) {
   const [trailer, setTrailer] = useState(null)
   const [previewReady, setPreviewReady] = useState(false)
+  const [trailerPlaying, setTrailerPlaying] = useState(false)
   const [sectionVisible, setSectionVisible] = useState(true)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const trailerCache = useRef(new Map())
   const heroRef = useRef(null)
-  const onNextRef = useRef(onNext)
-  onNextRef.current = onNext
 
   useEffect(() => {
     const section = heroRef.current
@@ -77,7 +75,7 @@ export default function CinematicHero({
       .then(data => {
         if (active && !controller.signal.aborted) {
           window.clearTimeout(lookupTimeout)
-          const video = preferredYouTubeTrailer(data.results)
+          const video = pickBestTrailer(data.results)
           trailerCache.current.set(item.id, video)
           setTrailer({ movieId: item.id, video })
         }
@@ -96,14 +94,21 @@ export default function CinematicHero({
     }
   }, [item?.id])
 
+  const trailerVideo = trailer?.movieId === item?.id ? trailer.video : null
+
+  // Netflix billboard cycle: show the backdrop first, then after a short
+  // delay crossfade into the muted trailer. The cycle resets for every
+  // featured title and only runs while the hero is on screen, the tab is
+  // visible, and the viewer has not asked for reduced motion.
   useEffect(() => {
     setPreviewReady(false)
-    if (!item?.id || !previewEnabled || !sectionVisible || !pageVisible) return undefined
-    return scheduleTrailerPreview(
-      () => setPreviewReady(true),
-      { onActivity: () => setPreviewReady(false) },
-    )
-  }, [item?.id, pageVisible, previewEnabled, sectionVisible])
+    setTrailerPlaying(false)
+    if (!item?.id || !trailerVideo || !previewEnabled) return undefined
+    if (!sectionVisible || !pageVisible) return undefined
+    if (prefersReducedMotion()) return undefined
+    const timer = window.setTimeout(() => setPreviewReady(true), HERO_TRAILER_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [item?.id, pageVisible, previewEnabled, sectionVisible, trailerVideo])
 
   if (!item) {
     return (
@@ -124,7 +129,6 @@ export default function CinematicHero({
   const year = getYear(item.release_date || item.first_air_date)
   const rating = formatRating(item.vote_average)
   const genres = details?.genres?.map(genre => genre.name) || []
-  const trailerVideo = trailer?.movieId === item.id ? trailer.video : null
 
   return (
     <section ref={heroRef} className={styles.hero} aria-label="Trending now">
@@ -144,8 +148,11 @@ export default function CinematicHero({
           key={`${item.id}-${trailerVideo.key}`}
           videoId={trailerVideo.key}
           title={title}
+          mutedAutoplay
+          chrome
+          className={styles.heroTrailer}
           pauseForNotice
-          onEnded={() => onNextRef.current?.()}
+          onPlayingChange={setTrailerPlaying}
           onUnavailable={() => {
             trailerCache.current.set(item.id, null)
             setTrailer({ movieId: item.id, video: null })
@@ -153,7 +160,7 @@ export default function CinematicHero({
         />
       )}
       <div className={styles.shade} />
-      <div className={styles.content} key={`content-${item.id}`}>
+      <div className={`${styles.content}${trailerPlaying ? ` ${styles.contentPlaying}` : ''}`} key={`content-${item.id}`}>
         <p className={styles.eyebrow}>
           <span /> Trending Now
         </p>

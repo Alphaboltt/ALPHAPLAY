@@ -1,5 +1,7 @@
 import React from 'react'
 import { posterUrl, formatRating, getYear } from '../lib/api.js'
+import TrailerPlayer from './TrailerPlayer.jsx'
+import { useHoverTrailerPreview } from './useHoverTrailerPreview.js'
 import styles from './MediaCard.module.css'
 
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780'
@@ -31,8 +33,21 @@ export default function MediaCard({
   const isRow = variant === 'row'
   const landscape = isRow ? (backdropUrl(item.backdrop_path) || poster) : poster
 
+  // Row (landscape) cards get the Netflix hover preview: dwell briefly and
+  // the backdrop crossfades into the muted trailer; leaving stops it.
+  const {
+    previewVideo,
+    onMouseEnter,
+    onMouseLeave,
+    onPreviewUnavailable,
+  } = useHoverTrailerPreview({ mediaType: isTV ? 'tv' : 'movie', id: item.id, enabled: isRow })
+
   return (
-    <article className={`${styles.card} ${isRow ? styles.rowCard : ''} ${selected ? styles.selected : ''}`}>
+    <article
+      className={`${styles.card} ${isRow ? styles.rowCard : ''} ${selected ? styles.selected : ''} ${previewVideo ? styles.previewing : ''}`}
+      onMouseEnter={isRow ? onMouseEnter : undefined}
+      onMouseLeave={isRow ? onMouseLeave : undefined}
+    >
       <button
         type="button"
         className={styles.cardMain}
@@ -45,6 +60,16 @@ export default function MediaCard({
             ? <img src={landscape} alt="" loading="lazy" />
             : <div className={styles.noPoster}>{title?.slice(0, 2)}</div>
           }
+          {isRow && previewVideo && (
+            <TrailerPlayer
+              key={previewVideo.key}
+              videoId={previewVideo.key}
+              title={title}
+              mutedAutoplay
+              fill
+              onUnavailable={onPreviewUnavailable}
+            />
+          )}
           {badge === 'top10' && <span className={styles.topBadge}>TOP 10</span>}
           {badge === 'recently-added' && <span className={styles.recentBadge}>Recently added</span>}
         </div>

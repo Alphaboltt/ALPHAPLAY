@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { api, formatRating, getYear, posterUrl } from '../lib/api.js'
 import { featuredCast, movieCertification, movieDirector, productionNames } from '../lib/detailMetadata.js'
-import { preferredYouTubeTrailer } from '../lib/trailers.js'
+import { pickBestTrailer } from '../lib/trailer.js'
 import { scheduleTrailerPreview } from '../lib/trailerPreview.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
 import styles from './MovieDetails.module.css'
@@ -61,7 +61,7 @@ export default function MovieDetails({
       if (videosResult.status === 'fulfilled') {
         setTrailerState({
           movieId: movie.id,
-          video: preferredYouTubeTrailer(videosResult.value.results),
+          video: pickBestTrailer(videosResult.value.results),
         })
       }
     })

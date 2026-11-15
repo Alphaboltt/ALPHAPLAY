@@ -3,3 +3,9 @@ export function requestAudibleTrailerPlayback(player) {
   player.playVideo()
   return typeof player.isMuted === 'function' && player.isMuted()
 }
+
+export function requestMutedTrailerPlayback(player) {
+  player.mute()
+  player.playVideo()
+  return typeof player.isMuted === 'function' ? player.isMuted() : true
+}

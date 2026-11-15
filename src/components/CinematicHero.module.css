@@ -72,6 +72,23 @@
   line-height: 0.98;
   text-wrap: balance;
   text-shadow: 0 3px 28px rgba(0, 0, 0, 0.4);
+  transform-origin: left bottom;
+  transition: transform 700ms ease, opacity 700ms ease;
+}
+
+/* While the billboard trailer plays, the title art settles down and the
+   overview fades away, Netflix-style. */
+.contentPlaying .title {
+  transform: scale(0.88);
+  opacity: 0.92;
+}
+
+.contentPlaying .overview {
+  opacity: 0;
+}
+
+.contentPlaying .metadata {
+  opacity: 0.75;
 }
 
 .metadata {
@@ -83,6 +100,7 @@
   color: rgba(255, 255, 255, 0.82);
   font-size: 0.86rem;
   font-weight: 600;
+  transition: opacity 700ms ease;
 }
 
 .metaItem {
@@ -120,6 +138,13 @@
   line-height: 1.7;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  transition: opacity 700ms ease;
+}
+
+/* The trailer's circular mute/replay control sits above the hero badges
+   and carousel navigation in the bottom-right corner. */
+.heroTrailer > button {
+  bottom: 8.75rem;
 }
 
 .actions {
@@ -335,6 +360,10 @@
   .navigation {
     right: 1.25rem;
     bottom: 1.4rem;
+  }
+
+  .heroTrailer > button {
+    bottom: 5rem;
   }
 
   .watchButton,
