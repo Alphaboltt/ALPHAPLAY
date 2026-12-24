@@ -160,7 +160,7 @@
 
 /* Dense landscape rail cards, 1Flow style. */
 .rowCard {
-  flex: 0 0 clamp(208px, 18.6vw, 282px);
+  flex: 0 0 clamp(176px, 15.8vw, 240px);
   scroll-snap-align: start;
   border: 0;
   border-radius: 12px;

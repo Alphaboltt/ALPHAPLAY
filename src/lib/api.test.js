@@ -46,7 +46,7 @@ test('discovery and suggestions use same-origin endpoints and preserve TMDB resp
   assert.equal(calls[0].url.searchParams.get('query'), 'space')
   assert.equal(calls[0].url.searchParams.get('rating'), '7')
   assert.equal(calls[0].options.credentials, 'same-origin')
-  assert.equal(calls[0].options.cache, 'no-store')
+  assert.equal(calls[0].options.cache, 'default')
   assert.deepEqual(discovery, suggestions)
   assert.equal(calls[1].url.pathname, '/api/tmdb/movies/search')
   assert.equal(calls[1].url.searchParams.get('query'), 'ordinary people')

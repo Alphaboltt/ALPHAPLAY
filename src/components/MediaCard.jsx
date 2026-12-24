@@ -5,7 +5,7 @@ import { useHoverTrailerPreview } from './useHoverTrailerPreview.js'
 import { isComingSoon } from '../lib/catalogQuality.js'
 import styles from './MediaCard.module.css'
 
-const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780'
+const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w342'
 
 export function backdropUrl(path) {
   if (!path) return null
@@ -59,7 +59,7 @@ export default function MediaCard({
       >
         <div className={isRow ? styles.landscape : styles.poster}>
           {landscape
-            ? <img src={landscape} alt="" loading="lazy" />
+            ? <img src={landscape} alt="" loading="lazy" decoding="async" fetchPriority="low" />
             : <div className={styles.noPoster}>{title?.slice(0, 2)}</div>
           }
           {isRow && previewVideo && (

@@ -1,4 +1,4 @@
-export const IMG_BASE = 'https://image.tmdb.org/t/p/w300'
+export const IMG_BASE = 'https://image.tmdb.org/t/p/w185'
 export const IMG_BASE_LG = 'https://image.tmdb.org/t/p/w780'
 
 const TMDB_API_PATH = '/api/tmdb'
@@ -20,7 +20,7 @@ async function tmdbFetch(path, params = {}, { signal } = {}) {
   try {
     response = await fetch(`${TMDB_API_PATH}${path}${queryString ? `?${queryString}` : ''}`, {
       credentials: 'same-origin',
-      cache: 'no-store',
+      cache: 'default',
       headers: { Accept: 'application/json' },
       signal,
     })

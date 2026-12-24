@@ -42,7 +42,7 @@
   --glass-shadow: 0 18px 44px rgba(0,0,0,0.45);
   --glass-blur: blur(22px) saturate(180%);
   --glass-blur-soft: blur(14px) saturate(160%);
-  --page-gutter: clamp(1rem, 3.2vw, 3rem);
+  --page-gutter: clamp(0.85rem, 2.6vw, 2.4rem);
   --transition-fast: 160ms ease;
   --transition-standard: 240ms ease;
 }

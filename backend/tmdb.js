@@ -204,11 +204,30 @@ function createLimiter() {
   })
 }
 
+const CACHE_TTL_MS = 5 * 60 * 1000
+const CACHE_MAX = 300
+const payloadCache = new Map()
+const inflight = new Map()
+const fetchIds = new WeakMap(); let fetchSeq = 0
+function fetchId(fn){ if(!fetchIds.has(fn)) fetchIds.set(fn, ++fetchSeq); return fetchIds.get(fn) }
+async function cachedFetch(args) {
+  const key = `${fetchId(args.fetchImpl || globalThis.fetch)}:${args.path}?${args.params?.toString() || ''}`
+  const hit = payloadCache.get(key)
+  if (hit && hit.expires > Date.now()) return { payload: hit.payload, cached: true }
+  if (inflight.has(key)) return { payload: await inflight.get(key), cached: true }
+  const promise = fetchPayload(args).then(payload => {
+    if (payloadCache.size >= CACHE_MAX) payloadCache.delete(payloadCache.keys().next().value)
+    payloadCache.set(key, { payload, expires: Date.now() + CACHE_TTL_MS })
+    return payload
+  }).finally(() => inflight.delete(key))
+  inflight.set(key, promise)
+  return { payload: await promise, cached: false }
+}
 export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
   const router = Router()
   router.use(createLimiter())
   router.use((_request, response, next) => {
-    response.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
+    response.set('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=600')
     next()
   })
 
@@ -234,32 +253,32 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
     router.get(`/${prefix}/trending`, (request, response, next) => {
       send(request, response, next, async () => {
         const { page, window } = parseTrendWindow(request.query)
-        return fetchPayload({
+        return (await cachedFetch({
           path: `/trending/${category}/${window}`,
           params: new URLSearchParams({ page: String(page) }),
           apiKey: tmdbApiKey,
           fetchImpl,
-        })
+        })).payload
       }, listValidator)
     })
 
     router.get(`/${prefix}/popular`, (request, response, next) => {
-      send(request, response, next, async () => fetchPayload({
+      send(request, response, next, async () => (await cachedFetch({
         path: `/${category}/popular`,
         params: new URLSearchParams({ page: String(parsePage(request.query)) }),
         apiKey: tmdbApiKey,
         fetchImpl,
-      }), listValidator)
+      })).payload, listValidator)
     })
 
     function addCategoryRoute(routePath, tmdbPath) {
       router.get(`/${prefix}/${routePath}`, (request, response, next) => {
-        send(request, response, next, async () => fetchPayload({
+        send(request, response, next, async () => (await cachedFetch({
           path: `/${category}/${tmdbPath}`,
           params: new URLSearchParams({ page: String(parsePage(request.query)) }),
           apiKey: tmdbApiKey,
           fetchImpl,
-        }), listValidator)
+        })).payload, listValidator)
       })
     }
 
@@ -270,32 +289,32 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
     }
 
     router.get(`/${prefix}/discover`, (request, response, next) => {
-      send(request, response, next, async () => fetchPayload({
+      send(request, response, next, async () => (await cachedFetch({
         path: `/discover/${category}`,
         params: parseDiscoverQuery(request.query, type),
         apiKey: tmdbApiKey,
         fetchImpl,
-      }), listValidator)
+      })).payload, listValidator)
     })
 
     router.get(`/${prefix}/search`, (request, response, next) => {
-      send(request, response, next, async () => fetchPayload({
+      send(request, response, next, async () => (await cachedFetch({
         path: `/search/${category}`,
         params: parseSearchQuery(request.query),
         apiKey: tmdbApiKey,
         fetchImpl,
-      }), listValidator)
+      })).payload, listValidator)
     })
 
     router.get(`/${prefix}/genres`, (request, response, next) => {
       send(request, response, next, async () => {
         onlyFields(request.query, new Set())
-        return fetchPayload({
+        return (await cachedFetch({
           path: `/genre/${category}/list`,
           params: new URLSearchParams(),
           apiKey: tmdbApiKey,
           fetchImpl,
-        })
+        })).payload
       }, payload => Array.isArray(payload.genres)
         && payload.genres.every(genre => Number.isSafeInteger(genre.id) && typeof genre.name === 'string'))
     })
@@ -304,24 +323,24 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
       router.get('/movies/:tmdbId/recommendations', (request, response, next) => {
         send(request, response, next, async () => {
           onlyFields(request.query, new Set())
-          return fetchPayload({
+          return (await cachedFetch({
             path: `/movie/${parseTmdbId(request.params.tmdbId)}/recommendations`,
             params: new URLSearchParams(),
             apiKey: tmdbApiKey,
             fetchImpl,
-          })
+          })).payload
         }, listValidator)
       })
 
       router.get('/movies/:tmdbId/videos', (request, response, next) => {
         send(request, response, next, async () => {
           onlyFields(request.query, new Set())
-          return fetchPayload({
+          return (await cachedFetch({
             path: `/movie/${parseTmdbId(request.params.tmdbId)}/videos`,
             params: new URLSearchParams(),
             apiKey: tmdbApiKey,
             fetchImpl,
-          })
+          })).payload
         }, payload => Array.isArray(payload.results)
           && payload.results.every(video => (
             typeof video.site === 'string'
@@ -332,36 +351,36 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
 
       router.get('/movies/:tmdbId', (request, response, next) => {
         send(request, response, next, async () => {
-          return fetchPayload({
+          return (await cachedFetch({
             path: `/movie/${parseTmdbId(request.params.tmdbId)}`,
             params: parseDetailAppend(request.query, 'movies'),
             apiKey: tmdbApiKey,
             fetchImpl,
-          })
+          })).payload
         }, payload => Number.isSafeInteger(payload.id) && typeof payload.title === 'string')
       })
     } else {
       router.get('/tv/:tmdbId/recommendations', (request, response, next) => {
         send(request, response, next, async () => {
           onlyFields(request.query, new Set())
-          return fetchPayload({
+          return (await cachedFetch({
             path: `/tv/${parseTmdbId(request.params.tmdbId)}/recommendations`,
             params: new URLSearchParams(),
             apiKey: tmdbApiKey,
             fetchImpl,
-          })
+          })).payload
         }, listValidator)
       })
 
       router.get('/tv/:tmdbId/videos', (request, response, next) => {
         send(request, response, next, async () => {
           onlyFields(request.query, new Set())
-          return fetchPayload({
+          return (await cachedFetch({
             path: `/tv/${parseTmdbId(request.params.tmdbId)}/videos`,
             params: new URLSearchParams(),
             apiKey: tmdbApiKey,
             fetchImpl,
-          })
+          })).payload
         }, payload => Array.isArray(payload.results)
           && payload.results.every(video => (
             typeof video.site === 'string'
@@ -373,22 +392,22 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
       router.get('/tv/:tmdbId/season/:seasonNumber', (request, response, next) => {
         send(request, response, next, async () => {
           onlyFields(request.query, new Set())
-          return fetchPayload({
+          return (await cachedFetch({
             path: `/tv/${parseTmdbId(request.params.tmdbId)}/season/${parseSeason(request.params.seasonNumber)}`,
             params: new URLSearchParams(),
             apiKey: tmdbApiKey,
             fetchImpl,
-          })
+          })).payload
         }, payload => Number.isSafeInteger(payload.id) && Number.isSafeInteger(payload.season_number))
       })
       router.get('/tv/:tmdbId', (request, response, next) => {
         send(request, response, next, async () => {
-          return fetchPayload({
+          return (await cachedFetch({
             path: `/tv/${parseTmdbId(request.params.tmdbId)}`,
             params: parseDetailAppend(request.query, 'tv'),
             apiKey: tmdbApiKey,
             fetchImpl,
-          })
+          })).payload
         }, payload => Number.isSafeInteger(payload.id) && typeof payload.name === 'string')
       })
     }

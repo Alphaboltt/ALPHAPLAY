@@ -307,8 +307,15 @@ export default function Movies({
         </section>
       ) : (
         <div className={styles.rows}>
-          {discoveryLoading && (
-            <p className={styles.discoveryStatus} role="status">Loading trending titles…</p>
+          {discoveryLoading && !trendingMovies.length && (
+            <div className={styles.skeletonRows} role="status" aria-label="Loading titles">
+              {[0,1,2].map(r => (
+                <div key={r} className={styles.skeletonRow}>
+                  <div className={styles.skeletonTitle} />
+                  <div className={styles.skeletonCards}>{Array.from({length:8}).map((_,i)=><div key={i} className={styles.skeletonCard} />)}</div>
+                </div>
+              ))}
+            </div>
           )}
           {discoveryErrors.movies && (
             <p className={styles.discoveryError} role="alert">

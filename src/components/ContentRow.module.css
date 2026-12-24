@@ -1,5 +1,5 @@
 .section {
-  margin: 0 0 1.35rem;
+  margin: 0 0 0.9rem;
 }
 
 .heading {
@@ -54,7 +54,7 @@
 
 .row {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.4rem;
   overflow-x: auto;
   overflow-y: hidden;
   /* Headroom so hover scale/glass shadow is not clipped. */
