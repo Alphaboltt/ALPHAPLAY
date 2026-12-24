@@ -117,7 +117,7 @@ function parseTmdbId(value) {
 
 function parseDetailAppend(query, type) {
   onlyFields(query, new Set(['append']))
-  const allowed = type === 'movies' ? 'credits,release_dates' : 'credits,content_ratings,videos'
+  const allowed = type === 'movies' ? 'credits,release_dates,images' : 'credits,content_ratings,videos,images'
   if (query.append !== undefined && query.append !== allowed) {
     throw new RequestError(400, 'Requested detail fields are not supported.')
   }

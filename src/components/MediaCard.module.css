@@ -399,3 +399,12 @@
     transition: none;
   }
 }
+
+/* Artwork-only larger rail cards, ~4.3 visible */
+.rowCard{flex:0 0 calc((100% - 3.3 * .55rem) / 4.3)}
+.landscape{border-radius:9px}
+.topBadge{top:0;left:6px;padding:.28rem .34rem;border-radius:0 0 5px 5px;background:linear-gradient(180deg,#8b5cf6,#7C3AED);font-size:.55rem;line-height:1.15;text-align:center;letter-spacing:.04em}
+.recentBadge{top:auto;left:50%;bottom:0;transform:translateX(-50%);padding:.22rem .6rem;border:0;border-radius:6px 6px 0 0;background:#7C3AED;font-size:.62rem;font-weight:800;backdrop-filter:none}
+.card:hover .hoverActions,.card:focus-within .hoverActions{bottom:12px}
+@media(max-width:1100px){.rowCard{flex-basis:calc((100% - 2.3*.55rem)/3.3)}}
+@media(max-width:700px){.rowCard{flex-basis:68vw}}

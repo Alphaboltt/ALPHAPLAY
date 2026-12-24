@@ -6,7 +6,6 @@ import CinematicHero from '../components/CinematicHero.jsx'
 import ContentRow from '../components/ContentRow.jsx'
 import Top10Row from '../components/Top10Row.jsx'
 import ContinueWatchingRow from '../components/ContinueWatchingRow.jsx'
-import RecentlyAddedRow from '../components/RecentlyAddedRow.jsx'
 import MovieDetails from '../components/MovieDetails.jsx'
 import DiscoveryFilters from '../components/DiscoveryFilters.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
@@ -48,6 +47,7 @@ export default function Movies({
   const [retrySearch, setRetrySearch] = useState(0)
   const [searchRun, setSearchRun] = useState(0)
   const [trendingMovies, setTrendingMovies] = useState([])
+  const [home, setHome] = useState({})
   const [topRatedMovies, setTopRatedMovies] = useState([])
   const [trendingTV, setTrendingTV] = useState([])
   const [genreRows, setGenreRows] = useState([])
@@ -156,6 +156,7 @@ export default function Movies({
     setDiscoveryLoading(true)
     const discovery = await loadHomepageDiscovery()
     if (isActive()) {
+      setHome(discovery)
       setHeroMovies(discovery.heroMovies)
       setTrendingMovies(discovery.trendingMovies)
       setTopRatedMovies(discovery.topRatedMovies)
@@ -332,93 +333,47 @@ export default function Movies({
           {!discoveryLoading && !trendingMovies.length && !trendingTV.length && (
               <p className={styles.discoveryStatus}>No discovery titles are available right now.</p>
             )}
+          <SeasonalBanner items={[...(home.genreRows?.find(r => r.label.startsWith('Animation'))?.items || []), ...trendingMovies]} onSelect={select} />
           <div id="row-continue-watching">
-            <ContinueWatchingRow
-              isAuthenticated={isAuthenticated}
-              onResume={onContinueWatching}
-              onSignIn={onSignIn}
-            />
+            <ContinueWatchingRow isAuthenticated={isAuthenticated} onResume={onContinueWatching} onSignIn={onSignIn} />
           </div>
-          <div id="row-trending-movies">
-            <ContentRow
-              title="Trending Movies"
-              items={trendingMovies}
-              onSelect={select}
-              onPlay={item => onWatchMovie?.(item)}
-              savedItems={savedItems}
-              onToggleList={toggleList}
-              libraryBusy={libraryBusy}
-            />
+          <section className={styles.yearBanner} aria-label="Your year on ALPHAPLAY">
+            <div>
+              <strong>Your {new Date().getFullYear()} on ALPHAPLAY</strong>
+              <span>{isAuthenticated ? 'Your watch history lives in Continue Watching and Recently Watched.' : 'Sign in to track your year of watching.'}</span>
+            </div>
+            <button type="button" onClick={() => document.getElementById('row-trending-now')?.scrollIntoView({ behavior: 'smooth' })}>Play</button>
+          </section>
+          <div id="row-trending-now">
+            <ContentRow title="Trending Now" items={home.trendingNow || trendingMovies} badge="top10"
+              onSelect={select} onPlay={item => (item.media_type === 'tv' ? onSelectTV?.(item) : onWatchMovie?.(item))}
+              savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           </div>
-          <div id="row-top10-movies">
-            <Top10Row
-              title="Top 10 Movies"
-              items={trendingMovies}
-              onSelect={select}
-              savedItems={savedItems}
-              onToggleList={toggleList}
-              libraryBusy={libraryBusy}
-            />
-          </div>
-          <div id="row-trending-tv">
-            <ContentRow
-              title="Trending TV Shows"
-              items={trendingTV}
-              type="tv"
-              onSelect={item => onSelectTV?.(item)}
-              onPlay={item => onSelectTV?.(item)}
-              savedItems={savedItems}
-              onToggleList={toggleList}
-              libraryBusy={libraryBusy}
-            />
-          </div>
-          <div id="row-top10-tv">
-            <Top10Row
-              title="Top 10 TV Shows"
-              items={trendingTV}
-              type="tv"
-              onSelect={item => onSelectTV?.(item)}
-              savedItems={savedItems}
-              onToggleList={toggleList}
-              libraryBusy={libraryBusy}
-            />
-          </div>
-          <div id="row-recently-added">
-            <RecentlyAddedRow
-              items={recentlyAddedMovies}
-              loading={discoveryLoading}
-              error={discoveryErrors.recentlyAdded}
-              onRetry={() => loadHomepage()}
-              onSelect={select}
-              onPlay={item => onWatchMovie?.(item)}
-              savedItems={savedItems}
-              onToggleList={toggleList}
-              libraryBusy={libraryBusy}
-            />
-          </div>
-          <div id="row-top-rated">
-            <ContentRow
-              title="Top Rated"
-              items={topRatedMovies}
-              onSelect={select}
-              onPlay={item => onWatchMovie?.(item)}
-              savedItems={savedItems}
-              onToggleList={toggleList}
-              libraryBusy={libraryBusy}
-            />
-          </div>
-          <SeasonalBanner />
+          {(home.becauseRows || []).map(row => (
+            <ContentRow key={row.id} title={row.label} items={row.items} type={row.type}
+              onSelect={row.type === 'tv' ? (item => onSelectTV?.(item)) : select}
+              onPlay={item => (row.type === 'tv' ? onSelectTV?.(item) : onWatchMovie?.(item))}
+              savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+          ))}
+          <ContentRow title="Popular Movies" items={home.popularMovies || []} badge="top10"
+            onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+          <Top10Row title="Top 10 Movies Today" items={trendingMovies}
+            onSelect={select} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+          <ContentRow title="Top Rated Movies" items={topRatedMovies}
+            onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+          <ContentRow title="Popular TV Shows" items={home.popularTV || []} type="tv" badge="top10"
+            onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+          <Top10Row title="Top 10 TV Shows Today" items={trendingTV} type="tv"
+            onSelect={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+          <ContentRow title="Top Rated TV Shows" items={home.topRatedTV || []} type="tv"
+            onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           {genreRows.map(row => (
-            <ContentRow
-              key={row.id}
-              title={row.label}
-              items={row.items}
-              onSelect={select}
-              onPlay={item => onWatchMovie?.(item)}
-              savedItems={savedItems}
-              onToggleList={toggleList}
-              libraryBusy={libraryBusy}
-            />
+            <ContentRow key={row.id} title={row.label} items={row.items} badge="top10"
+              onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+          ))}
+          {(home.tvGenreRows || []).map(row => (
+            <ContentRow key={`tv-${row.id}`} title={row.label} items={row.items} type="tv" badge="top10"
+              onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           ))}
         </div>
       )}

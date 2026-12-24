@@ -25,6 +25,12 @@ function fixture(overrides = {}) {
       calls.push(['discoverMovies', params.genre])
       return { results: [{ id: 1000 + params.genre, title: `Genre ${params.genre}` }] }
     },
+    async popularMovies() { return { results: [{ id: 41, title: 'Popular movie' }] } },
+    async popularTV() { return { results: [{ id: 42, name: 'Popular series', media_type: 'tv' }] } },
+    async topRatedTV() { return { results: [{ id: 43, name: 'Top series', media_type: 'tv' }] } },
+    async discoverTV(params) { return { results: [{ id: 2000 + params.genre, name: `TV genre ${params.genre}`, media_type: 'tv' }] } },
+    async movieRecommendations(id) { return { results: [{ id: 3000 + id, title: 'Recommended movie' }] } },
+    async tvRecommendations(id) { return { results: [{ id: 4000 + id, name: 'Recommended series', media_type: 'tv' }] } },
     async trendingTV(page) {
       calls.push(['trendingTV', page])
       return { results: [{ id: 22, name: 'Trending series', media_type: 'tv' }] }
@@ -56,6 +62,9 @@ test('loads TMDB trending, real top-rated and genre homepage rows', async () => 
   assert.deepEqual(result.recentlyAdded.map(item => item.id), [33])
   assert.deepEqual(result.errors, { movies: '', tvSeries: '', recentlyAdded: '', featured: '' })
   assert.equal(result.genreRows.length, 8)
+  assert.equal(result.tvGenreRows.length, 4)
+  assert.deepEqual(result.popularMovies.map(i=>i.id),[41])
+  assert.equal(result.becauseRows.length, 3)
   assert.deepEqual(calls.slice(0, 5), [
     ['trendingMovies', 1],
     ['trendingTV', 1],

@@ -79,8 +79,8 @@ describe('public TMDB discovery proxy', () => {
     await app.get('/api/tmdb/movies/genres').expect(200)
     await app.get('/api/tmdb/movies/501/recommendations').expect(200)
     const videos = await app.get('/api/tmdb/movies/501/videos').expect(200)
-    await app.get('/api/tmdb/movies/501?append=credits%2Crelease_dates').expect(200)
-    await app.get('/api/tmdb/tv/701?append=credits%2Ccontent_ratings%2Cvideos').expect(200)
+    await app.get('/api/tmdb/movies/501?append=credits%2Crelease_dates%2Cimages').expect(200)
+    await app.get('/api/tmdb/tv/701?append=credits%2Ccontent_ratings%2Cvideos%2Cimages').expect(200)
     await app.get('/api/tmdb/tv/701/season/2').expect(200)
 
     assert.equal(calls[0].pathname, '/3/trending/movie/day')
@@ -92,8 +92,8 @@ describe('public TMDB discovery proxy', () => {
     assert.equal(calls[4].pathname, '/3/movie/501/videos')
     assert.equal(calls[5].pathname, '/3/movie/501')
     assert.equal(calls[6].pathname, '/3/tv/701')
-    assert.equal(calls[5].searchParams.get('append_to_response'), 'credits,release_dates')
-    assert.equal(calls[6].searchParams.get('append_to_response'), 'credits,content_ratings,videos')
+    assert.equal(calls[5].searchParams.get('append_to_response'), 'credits,release_dates,images')
+    assert.equal(calls[6].searchParams.get('append_to_response'), 'credits,content_ratings,videos,images')
     assert.equal(calls[7].pathname, '/3/tv/701/season/2')
   })
 

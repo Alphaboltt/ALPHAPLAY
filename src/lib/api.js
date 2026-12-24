@@ -68,7 +68,7 @@ export const api = {
   movieDetails: (id, options) => tmdbFetch(`/movies/${encodeURIComponent(id)}`, {}, options),
   moviePresentationDetails: (id, options) => tmdbFetch(
     `/movies/${encodeURIComponent(id)}`,
-    { append: 'credits,release_dates' },
+    { append: 'credits,release_dates,images' },
     options,
   ),
   movieRecommendations: (id, options) => tmdbFetch(
@@ -96,7 +96,7 @@ export const api = {
   tvVideos: (id, options) => tmdbFetch(`/tv/${encodeURIComponent(id)}/videos`, {}, options),
   tvPresentationDetails: (id, options) => tmdbFetch(
     `/tv/${encodeURIComponent(id)}`,
-    { append: 'credits,content_ratings,videos' },
+    { append: 'credits,content_ratings,videos,images' },
     options,
   ),
   seasonDetails: (id, season, options) => tmdbFetch(

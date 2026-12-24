@@ -101,8 +101,8 @@ test('movie and TV helpers use the proxy for trending, videos, genres, details, 
     '/api/tmdb/tv/701/season/1',
   ])
   assert.equal(calls[1].searchParams.get('page'), '2')
-  assert.equal(calls[6].searchParams.get('append'), 'credits,release_dates')
-  assert.equal(calls[13].searchParams.get('append'), 'credits,content_ratings,videos')
+  assert.equal(calls[6].searchParams.get('append'), 'credits,release_dates,images')
+  assert.equal(calls[13].searchParams.get('append'), 'credits,content_ratings,videos,images')
 })
 
 test('sanitizes discovery request errors and preserves abort behavior', async () => {

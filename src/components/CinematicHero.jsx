@@ -147,6 +147,9 @@ export default function CinematicHero({
   const genres = details?.genres?.map(genre => genre.name) || []
   const certification = movieCertification(details?.release_dates)
     || (item.adult || details?.adult ? '18+' : null)
+  const logos = details?.images?.logos || []
+  const logo = logos.find(l => l.iso_639_1 === 'en') || logos[0]
+  const logoUrl = logo?.file_path ? `https://image.tmdb.org/t/p/w500${logo.file_path}` : null
 
   return (
     <section
@@ -187,11 +190,9 @@ export default function CinematicHero({
       )}
       <div className={styles.shade} />
       <div className={`${styles.content}${trailerPlaying ? ` ${styles.contentPlaying}` : ''}`} key={`content-${item.id}`}>
-        <p className={styles.rankBadge}>
-          <span className={styles.rankMark} aria-hidden="true">A</span>
-          #{index + 1} in Movies Today
-        </p>
-        <h1 className={styles.title}>{title}</h1>
+        {logoUrl
+          ? <img className={styles.titleLogo} src={logoUrl} alt={title} />
+          : <h1 className={styles.title}>{title}</h1>}
         <div className={styles.metadata}>
           <span className={styles.metaItem}>Movie</span>
           {genres.slice(0, 2).map(genre => (
@@ -199,9 +200,8 @@ export default function CinematicHero({
           ))}
           {year && <span className={styles.metaItem}>{year}</span>}
           {details?.runtime > 0 && <span className={`${styles.metaItem} ${styles.metaRuntime}`}>{details.runtime} min</span>}
-          {rating && <span className={styles.ratingPill}>★ {rating}</span>}
+          {certification && <span className={styles.ratingPill}>{certification}</span>}
         </div>
-        <p className={styles.overview}>{overview}</p>
         <div className={styles.actions}>
           <button className={styles.watchButton} onClick={() => onWatch(item)}>
             <span aria-hidden="true">▶</span> Play
@@ -212,9 +212,10 @@ export default function CinematicHero({
         </div>
       </div>
 
-      {certification && (
-        <span className={styles.ageChip} aria-label={`Age rating ${certification}`}>{certification}</span>
-      )}
+      <span className={styles.rankBadge}>
+        <span className={styles.rankMark} aria-hidden="true">A</span>
+        #{index + 1} in Movies Today
+      </span>
 
       {!trailerPlaying && (
         <button
@@ -233,23 +234,6 @@ export default function CinematicHero({
         </button>
       )}
 
-      {total > 1 && (
-        <div className={styles.navigation} aria-label="Trending movies">
-          <button onClick={onPrevious} aria-label="Previous featured movie">‹</button>
-          <div className={styles.indicators}>
-            {Array.from({ length: total }).map((_, dotIndex) => (
-              <button
-                key={dotIndex}
-                className={dotIndex === index ? styles.indicatorActive : ''}
-                onClick={() => onChoose(dotIndex)}
-                aria-label={`Show trending movie ${dotIndex + 1}`}
-                aria-current={dotIndex === index ? 'true' : undefined}
-              />
-            ))}
-          </div>
-          <button onClick={onNext} aria-label="Next featured movie">›</button>
-        </div>
-      )}
     </section>
   )
 }

@@ -456,3 +456,17 @@
     animation: none;
   }
 }
+
+/* 1Flow inset panel */
+.hero{width:auto;margin:calc(var(--header-height) + 14px) var(--page-gutter) 0;height:min(74svh,760px);min-height:480px;border-radius:18px;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.hero.loading{margin-top:calc(var(--header-height) + 14px)}
+.content{padding:0 2.6rem 2.4rem;width:min(100%,760px)}
+.titleLogo{display:block;max-width:min(520px,72vw);max-height:190px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
+.metadata{margin-top:1.2rem;font-size:.86rem}
+.metaItem + .metaItem::before{background:var(--accent-hover);width:4px;height:4px}
+.watchButton,.infoButton{border-radius:999px;min-height:46px;padding:0 1.7rem}
+.rankBadge{position:absolute;z-index:4;right:1.2rem;bottom:1.2rem;margin:0;padding:.32rem .75rem .32rem .35rem;font-size:.76rem;border-radius:8px}
+.rankMark{width:20px;height:20px;border-radius:6px;font-size:.8rem}
+.muteButton{right:1.2rem;bottom:4rem;width:40px;height:40px}
+.shade{background:linear-gradient(90deg,rgba(5,5,8,.78),rgba(5,5,8,.25) 48%,transparent 72%),linear-gradient(0deg,rgba(5,5,8,.88),transparent 52%)}
+@media(max-width:700px){.hero{margin:calc(var(--header-height) + 8px) .7rem 0;height:62svh;min-height:440px;border-radius:16px}.content{padding:0 1.2rem 3.6rem}.titleLogo{max-width:78vw;max-height:130px}.rankBadge{right:.8rem;bottom:.8rem}.muteButton{right:.8rem;bottom:3.4rem}}

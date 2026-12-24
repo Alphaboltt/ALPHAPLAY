@@ -26,15 +26,8 @@ export default function Top10Row({
   return (
     <section className={styles.section} aria-label={title}>
       <div className={styles.heading}>
-        <h2>{title}</h2>
-        <div className={styles.arrows}>
-          <button onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`}>‹</button>
-          <button
-            className={styles.chevronNext}
-            onClick={() => scroll(1)}
-            aria-label={`Scroll ${title} right`}
-          >›</button>
-        </div>
+        <div className={styles.headingLeft}><h2>{title}</h2><span className={styles.explore}>Explore All</span></div>
+        <div className={styles.dashes} aria-hidden="true"><span className={styles.dashActive} /><span /><span /></div>
       </div>
       <div className={styles.row} ref={rowRef} tabIndex={0} aria-label={`${title} titles`}>
         {topItems.map((item, index) => {
@@ -42,7 +35,7 @@ export default function Top10Row({
           const itemTitle = isTV ? item.name : item.title
           const year = getYear(isTV ? item.first_air_date : item.release_date)
           const rating = formatRating(item.vote_average)
-          const image = backdropUrl(item.backdrop_path) || posterUrl(item.poster_path)
+          const image = posterUrl(item.poster_path, true) || backdropUrl(item.backdrop_path)
           const savedKey = `${isTV ? 'TV' : 'MOVIE'}:${item.id}`
           const isSaved = savedItems?.has(savedKey)
           return (
@@ -55,12 +48,11 @@ export default function Top10Row({
                   onClick={() => onSelect(item)}
                   aria-label={`Number ${index + 1}: Open ${itemTitle}${year ? `, ${year}` : ''}${rating ? `, rated ${rating}` : ''}`}
                 >
-                  <span className={styles.landscape}>
+                  <span className={styles.portrait}>
                     {image
                       ? <img src={image} alt="" loading="lazy" />
                       : <span className={styles.noPoster}>{itemTitle?.slice(0, 2)}</span>}
-                    <span className={styles.topBadge}>TOP 10</span>
-                    <span className={styles.cardLabel}>{itemTitle}{year ? ` · ${year}` : ''}</span>
+                    <span className={styles.topBadge}>TOP<br />10</span>
                   </span>
                 </button>
                 {onToggleList && (

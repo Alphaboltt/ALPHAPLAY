@@ -5,7 +5,13 @@ import { useHoverTrailerPreview } from './useHoverTrailerPreview.js'
 import { isComingSoon } from '../lib/catalogQuality.js'
 import styles from './MediaCard.module.css'
 
-const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w342'
+const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w500'
+function isRecent(item) {
+  const d = item.release_date || item.first_air_date
+  if (!d) return false
+  const days = (Date.now() - new Date(d).getTime()) / 86400000
+  return days >= -30 && days <= 120
+}
 
 export function backdropUrl(path) {
   if (!path) return null
@@ -72,15 +78,9 @@ export default function MediaCard({
               onUnavailable={onPreviewUnavailable}
             />
           )}
-          {badge === 'top10' && <span className={styles.topBadge}>TOP 10</span>}
-          {badge === 'recently-added' && <span className={styles.recentBadge}>Recently added</span>}
+          {badge === 'top10' && <span className={styles.topBadge}>TOP<br />10</span>}
+          {(badge === 'recently-added' || isRecent(item)) && <span className={styles.recentBadge}>Recently added</span>}
           {isComingSoon(item) && <span className={styles.comingSoonBadge}>Coming soon</span>}
-          {isRow && (
-            <span className={styles.rowLabel}>
-              <span className={styles.rowTitle}>{title}</span>
-              <span className={styles.rowMeta}>{[year, rating ? `★ ${rating}` : '', isTV ? 'TV Series' : 'Movie'].filter(Boolean).join(' · ')}</span>
-            </span>
-          )}
         </div>
         {!isRow && (
           <div className={styles.info}>
