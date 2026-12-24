@@ -132,9 +132,9 @@ function AppShell() {
   const { user, status, sessionError, retrySessionCheck, logout } = useCustomerAuth()
   const { error: libraryError, clearError } = useCustomerLibrary()
   const watchRoute = parseWatchPath(locationPath)
-  // The cinematic overlay is deliberately mounted for every document load.
-  // Content preferences below remain session-persistent; the intro does not.
-  const [showIntro, setShowIntro] = useState(true)
+  const [showIntro, setShowIntro] = useState(() => {
+    try { return !window.sessionStorage.getItem('alphaplay-intro-seen') } catch { return true }
+  })
 
   const isHomeBrowse = !watchRoute && page === 'browse' && tab === 'home'
 
@@ -788,7 +788,7 @@ function AppShell() {
       </div>
       {showIntro && (
         <Intro
-          onComplete={() => setShowIntro(false)}
+          onComplete={() => { try { window.sessionStorage.setItem('alphaplay-intro-seen','1') } catch {} setShowIntro(false) }}
         />
       )}
     </>

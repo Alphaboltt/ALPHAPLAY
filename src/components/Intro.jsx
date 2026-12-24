@@ -13,11 +13,11 @@ import styles from './Intro.module.css'
 // never splits into halves; the camera moves, the letter becomes light.
 // An original two-hit "TA-DUM" style sting is synthesized live (see
 // lib/stingSound.js) and synced so the big hit lands on the stripe burst.
-const VISUAL_DURATION = 4100 // overlay starts exiting here
+const VISUAL_DURATION = 2100 // overlay starts exiting here
 const EXIT_DURATION = 400
 const REDUCED_SPLASH_DURATION = 1400
 const REDUCED_EXIT_DURATION = 50
-const BURST_AT = 2.0 // seconds into the visual timeline: stripes burst
+const BURST_AT = 1.05 // seconds into the visual timeline: stripes burst
 // If no gesture has started the sound within this window, the session
 // retires instead of firing a stale sting over the homepage later.
 const SOUND_START_WINDOW = 8
@@ -240,6 +240,7 @@ export default function Intro({ onComplete }) {
       role="dialog"
       aria-modal="true"
       aria-label="ALPHAPLAY"
+      onClick={() => onCompleteRef.current()}
     >
       <div className={styles.stage}>
         <div className={styles.stripes} aria-hidden="true">

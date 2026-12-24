@@ -13,7 +13,7 @@
   pointer-events: none;
 }
 
-/* The whole intro is one 4.5s CSS timeline on a stage: the camera dives
+/* The whole intro is one 2.5s CSS timeline on a stage: the camera dives
    into the A (stage zoom, accelerating), the A stretches and becomes a
    fan of light stripes, and brightness blooms as the homepage cuts in. */
 .stage {
@@ -21,7 +21,7 @@
   inset: 0;
   transform-origin: 50% 50%;
   will-change: transform, filter;
-  animation: stageZoom 4.5s cubic-bezier(0.55, 0.02, 0.85, 0.36) both;
+  animation: stageZoom 2.5s cubic-bezier(0.55, 0.02, 0.85, 0.36) both;
 }
 
 @keyframes stageZoom {
@@ -58,7 +58,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  animation: letterMorph 4.5s ease-in both;
+  animation: letterMorph 2.5s ease-in both;
 }
 
 @keyframes letterMorph {
@@ -110,7 +110,7 @@
   display: flex;
   gap: 0.6%;
   opacity: 0;
-  animation: stripesReveal 4.5s ease-out both;
+  animation: stripesReveal 2.5s ease-out both;
 }
 
 @keyframes stripesReveal {
@@ -172,7 +172,7 @@
   );
   opacity: 0;
   pointer-events: none;
-  animation: bloomPulse 4.5s ease-in both;
+  animation: bloomPulse 2.5s ease-in both;
 }
 
 @keyframes bloomPulse {
