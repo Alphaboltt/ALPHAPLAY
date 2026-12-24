@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { api, formatRating, getYear, movieEmbedUrl, tvEmbedUrl } from '../lib/api.js'
+import { api, formatRating, getYear } from '../lib/api.js'
+import { resolvePlayback } from '../lib/playbackProviders.js'
+import { preferredYouTubeTrailer } from '../lib/trailers.js'
+import TrailerPlayer from '../components/TrailerPlayer.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
 import ContentRow from '../components/ContentRow.jsx'
@@ -13,6 +16,7 @@ export default function WatchPage({ route, onNavigate, onBack }) {
   const [media, setMedia] = useState(null)
   const [episodes, setEpisodes] = useState([])
   const [recommendations, setRecommendations] = useState([])
+  const [trailer, setTrailer] = useState(null)
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
 
@@ -22,11 +26,12 @@ export default function WatchPage({ route, onNavigate, onBack }) {
     setMedia(null)
     setEpisodes([])
     setRecommendations([])
+    setTrailer(null)
     setError('')
     setStatus(route?.type === 'invalid' ? 'error' : 'loading')
 
     if (!route || route.type === 'invalid') {
-      setError('This watch link is invalid. Return to AFLIX and choose a title to watch.')
+      setError('This watch link is invalid. Return to ALPHAPLAY and choose a title to watch.')
       return () => { active = false }
     }
 
@@ -48,7 +53,7 @@ export default function WatchPage({ route, onNavigate, onBack }) {
       const validDetails = details?.id === tmdbId
         && (route.type === 'movie' ? typeof details.title === 'string' : typeof details.name === 'string')
       if (!validDetails) {
-        setError('This title could not be found. Check the link or return to AFLIX.')
+        setError('This title could not be found. Check the link or return to ALPHAPLAY.')
         setStatus('error')
         return
       }
@@ -76,6 +81,10 @@ export default function WatchPage({ route, onNavigate, onBack }) {
       setEpisodes(season?.episodes || [])
       setRecommendations(related.filter(item => item.id !== tmdbId))
       setStatus('ready')
+      const videosRequest = route.type === 'movie'
+        ? api.movieVideos(tmdbId, { signal: controller.signal })
+        : api.tvVideos(tmdbId, { signal: controller.signal })
+      videosRequest.then(data => { if (active) setTrailer(preferredYouTubeTrailer(data.results)) }).catch(() => {})
 
       if (isAuthenticated) {
         const episode = season?.episodes?.find(item => item.episode_number === route.episode)
@@ -111,7 +120,7 @@ export default function WatchPage({ route, onNavigate, onBack }) {
   if (status === 'error') {
     return (
       <div className={styles.page}>
-        <button className={styles.backButton} type="button" onClick={onBack}>‹ Back to AFLIX</button>
+        <button className={styles.backButton} type="button" onClick={onBack}>‹ Back to ALPHAPLAY</button>
         <section className={styles.message} role="alert">
           <h1>Title unavailable</h1>
           <p>{error}</p>
@@ -137,14 +146,14 @@ export default function WatchPage({ route, onNavigate, onBack }) {
   } : null
   const playerProps = route.type === 'movie'
     ? {
-      src: movieEmbedUrl(route.tmdbId),
+      src: resolvePlayback({ type: 'movie', tmdbId: route.tmdbId })?.url || null,
       title,
       year,
       rating,
       overview: overview?.slice(0, 220),
     }
     : {
-      src: tvEmbedUrl(route.tmdbId, route.season, route.episode),
+      src: resolvePlayback({ type: 'tv', tmdbId: route.tmdbId, season: route.season, episode: route.episode })?.url || null,
       title,
       year,
       rating,
@@ -155,8 +164,16 @@ export default function WatchPage({ route, onNavigate, onBack }) {
 
   return (
     <div className={styles.page}>
-      <button className={styles.backButton} type="button" onClick={onBack}>‹ Back to AFLIX</button>
-      <Player {...playerProps} watchPage />
+      <button className={styles.backButton} type="button" onClick={onBack}>‹ Back to ALPHAPLAY</button>
+      {playerProps.src ? <Player {...playerProps} watchPage /> : (
+        <section className={styles.message} aria-label="Playback">
+          <h1>{title}</h1>
+          {trailer
+            ? <TrailerPlayer videoId={trailer.key} title={`${title} trailer`} />
+            : <p>Trailer loading or unavailable for this title.</p>}
+          <p>No authorised playback provider is connected yet, so full playback is unavailable. Trailers play here; add an authorised provider in the playback adapter to enable watching.</p>
+        </section>
+      )}
 
       {route.type === 'tv' ? (
         <section className={styles.episodes} aria-label={`Season ${route.season} episodes`}>

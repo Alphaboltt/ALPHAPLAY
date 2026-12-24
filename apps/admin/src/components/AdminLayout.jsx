@@ -39,10 +39,10 @@ export default function AdminLayout() {
         />
       )}
       <aside className={`sidebar${sidebarOpen ? ' sidebar-open' : ''}`}>
-        <Link className="brand" to="/overview" aria-label="AFLIX Admin overview">
+        <Link className="brand" to="/overview" aria-label="ALPHAPLAY Admin overview">
           <span className="brand-mark">A</span>
           <span className="brand-copy">
-            <span className="brand-name">AFLIX</span>
+            <span className="brand-name">ALPHAPLAY</span>
             <span className="brand-caption">ADMIN CONSOLE</span>
           </span>
         </Link>
@@ -69,7 +69,7 @@ export default function AdminLayout() {
             <span className="secure-dot" />
             <span>Secure workspace</span>
           </div>
-          <span className="sidebar-version">AFLIX ADMIN · FOUNDATION</span>
+          <span className="sidebar-version">ALPHAPLAY ADMIN · FOUNDATION</span>
         </div>
       </aside>
 
@@ -103,7 +103,7 @@ export default function AdminLayout() {
           <Outlet />
         </main>
         <footer className="admin-footer">
-          <span>AFLIX <span className="footer-divider">/</span> EVERY STORY. ONE DESTINATION.</span>
+          <span>ALPHAPLAY <span className="footer-divider">/</span> EVERY STORY. ONE DESTINATION.</span>
           <span>ADMIN FOUNDATION</span>
         </footer>
       </div>

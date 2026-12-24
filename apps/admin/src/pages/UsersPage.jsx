@@ -7,8 +7,8 @@ const PAGE_SIZE = 10
 const REENGAGEMENT_DAY_OPTIONS = [3, 14, 30, 60]
 const SUBJECT_LIMIT = 120
 const MESSAGE_LIMIT = 2000
-const DEFAULT_REENGAGEMENT_SUBJECT = 'We miss you on AFLIX'
-const DEFAULT_REENGAGEMENT_MESSAGE = "It's been a while since you last visited AFLIX. We've been adding new movies and series for you to explore, and your watchlist is right where you left it. Come back whenever you're ready — there's always something new to watch."
+const DEFAULT_REENGAGEMENT_SUBJECT = 'We miss you on ALPHAPLAY'
+const DEFAULT_REENGAGEMENT_MESSAGE = "It's been a while since you last visited ALPHAPLAY. We've been adding new movies and series for you to explore, and your watchlist is right where you left it. Come back whenever you're ready — there's always something new to watch."
 
 function formatDate(value, options = { year: 'numeric', month: 'short', day: 'numeric' }) {
   if (!value) return '—'
@@ -59,7 +59,7 @@ function Dialog({ title, children, onClose, wide = false }) {
       >
         <div className="movie-dialog-heading">
           <div>
-            <span className="eyebrow">AFLIX ACCOUNTS</span>
+            <span className="eyebrow">ALPHAPLAY ACCOUNTS</span>
             <h2 id="user-dialog-title">{title}</h2>
           </div>
           <button className="movie-icon-button" type="button" aria-label="Close dialog" onClick={onClose}>×</button>
@@ -310,7 +310,7 @@ function ReengagementPanel() {
           <div className="movie-archive-copy">
             <p>This will email <strong>{recipientCount} {recipientCount === 1 ? 'member' : 'members'}</strong> who {recipientCount === 1 ? 'has' : 'have'} been inactive for at least <strong>{days} days</strong>.</p>
             <p>Subject: <strong>{subject.trim()}</strong></p>
-            <p>Each member receives their own individual email with a link back to AFLIX.</p>
+            <p>Each member receives their own individual email with a link back to ALPHAPLAY.</p>
           </div>
           <div className="movie-dialog-actions">
             <button className="admin-secondary-button" type="button" disabled={sending} onClick={() => setConfirmOpen(false)}>Cancel</button>
@@ -451,7 +451,7 @@ export default function UsersPage() {
           <span className="movies-total-mark" aria-hidden="true">US</span>
           <span><strong>{loading && pagination.total === 0 ? '—' : pagination.total.toLocaleString()}</strong><small>registered users</small></span>
         </div>
-        <span className="movies-source-note"><span /> AFLIX accounts · Roles managed by administrators</span>
+        <span className="movies-source-note"><span /> ALPHAPLAY accounts · Roles managed by administrators</span>
       </div>
 
       {error && <div className="admin-feedback admin-feedback-error" role="alert">{error}</div>}
@@ -510,7 +510,7 @@ export default function UsersPage() {
             ? 'The user list could not be loaded. Check your administrator session and try again.'
             : (hasFilters
               ? 'Try adjusting your search or filters.'
-              : 'Registered AFLIX accounts will appear here.')}</p>
+              : 'Registered ALPHAPLAY accounts will appear here.')}</p>
           {!error && hasFilters && (
             <button className="admin-secondary-button" type="button" onClick={clearFilters}>Clear filters</button>
           )}
@@ -650,12 +650,12 @@ export default function UsersPage() {
             {dialog.user.role === 'ADMIN' ? (
               <>
                 <p><strong>{dialog.user.email}</strong> will lose administrator access to this console immediately.</p>
-                <p>Their AFLIX account, profile, watchlist, and activity are kept. They can be promoted again at any time.</p>
+                <p>Their ALPHAPLAY account, profile, watchlist, and activity are kept. They can be promoted again at any time.</p>
               </>
             ) : (
               <>
                 <p><strong>{dialog.user.email}</strong> will gain full administrator access to this console.</p>
-                <p>Administrators can manage the catalogue and every AFLIX account. Only promote people you trust.</p>
+                <p>Administrators can manage the catalogue and every ALPHAPLAY account. Only promote people you trust.</p>
               </>
             )}
           </div>
@@ -719,7 +719,7 @@ export default function UsersPage() {
       {dialog?.type === 'revoke' && (
         <Dialog title="Revoke all sessions?" onClose={() => busyId === null && setDialog(null)}>
           <div className="movie-archive-copy">
-            <p><strong>{dialog.user.email}</strong> will be signed out of AFLIX on every device immediately.</p>
+            <p><strong>{dialog.user.email}</strong> will be signed out of ALPHAPLAY on every device immediately.</p>
             <p>Their account and password are unchanged — they can sign in again right away.</p>
           </div>
           <div className="movie-dialog-actions">
@@ -743,7 +743,7 @@ export default function UsersPage() {
       {dialog?.type === 'delete' && (
         <Dialog title="Delete user permanently?" onClose={() => busyId === null && setDialog(null)}>
           <div className="movie-archive-copy">
-            <p><strong>{dialog.user.email}</strong> and all of their AFLIX data will be permanently deleted.</p>
+            <p><strong>{dialog.user.email}</strong> and all of their ALPHAPLAY data will be permanently deleted.</p>
             <p>This removes the account, profile, watchlist, viewing activity, and sessions. This cannot be undone.</p>
           </div>
           <label className="user-confirm-check">

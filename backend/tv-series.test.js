@@ -247,7 +247,7 @@ async function registerUser(agent, memory, email, role = 'USER') {
   await agent.post('/api/auth/register')
     .set('Origin', CLIENT_ORIGIN)
     .set('X-CSRF-Token', csrf.body.csrfToken)
-    .send({ name: 'Aflix Test User', email, password: 'a-strong-password-123' })
+    .send({ name: 'Alphaplay Test User', email, password: 'a-strong-password-123' })
     .expect(201)
   const user = [...memory.users.values()].find(item => item.email === email)
   user.role = role

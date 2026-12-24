@@ -82,8 +82,8 @@ function GrowthChart({ data }) {
       <svg className="growth-chart" viewBox="0 0 760 170" role="img" aria-label="Daily customer registrations">
         <defs>
           <linearGradient id="growth-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#e50914" stopOpacity=".22" />
-            <stop offset="100%" stopColor="#e50914" stopOpacity="0" />
+            <stop offset="0%" stopColor="#7C3AED" stopOpacity=".22" />
+            <stop offset="100%" stopColor="#7C3AED" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[20, 52, 84, 116, 148].map(y => (
@@ -171,7 +171,7 @@ export default function OverviewPage() {
     <section className="overview-page page-enter">
       <div className="page-heading dashboard-heading">
         <div>
-          <div className="eyebrow">AFLIX PLATFORM</div>
+          <div className="eyebrow">ALPHAPLAY PLATFORM</div>
           <h1>Dashboard Overview</h1>
           <p>Live platform totals and member title-open activity.</p>
         </div>
@@ -242,7 +242,7 @@ export default function OverviewPage() {
                 <div className="engagement-content">
                   <div
                     className="engagement-donut"
-                    style={{ background: `conic-gradient(#e50914 0 ${movieShare}%, #642126 ${movieShare}% 100%)` }}
+                    style={{ background: `conic-gradient(#7C3AED 0 ${movieShare}%, #642126 ${movieShare}% 100%)` }}
                     role="img"
                     aria-label={`${data.titleOpens.movie} movie opens and ${data.titleOpens.tv} TV series opens`}
                   >

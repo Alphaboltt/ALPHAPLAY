@@ -54,7 +54,7 @@ function Dialog({ title, children, onClose, wide = false }) {
       >
         <div className="movie-dialog-heading">
           <div>
-            <span className="eyebrow">AFLIX CATALOGUE</span>
+            <span className="eyebrow">ALPHAPLAY CATALOGUE</span>
             <h2 id="movie-dialog-title">{title}</h2>
           </div>
           <button className="movie-icon-button" type="button" aria-label="Close dialog" onClick={onClose}>×</button>
@@ -255,7 +255,7 @@ export default function MoviesPage() {
         <div>
           <div className="eyebrow">CATALOG MANAGEMENT</div>
           <h1>Movies</h1>
-          <p>Manage AFLIX catalogue visibility and featured selections.</p>
+          <p>Manage ALPHAPLAY catalogue visibility and featured selections.</p>
         </div>
         <button className="admin-primary-button" type="button" onClick={() => {
           setError('')
@@ -272,7 +272,7 @@ export default function MoviesPage() {
           <span className="movies-total-mark" aria-hidden="true">MV</span>
           <span><strong>{loading && pagination.total === 0 ? '—' : pagination.total.toLocaleString()}</strong><small>catalogue titles</small></span>
         </div>
-        <span className="movies-source-note"><span /> TMDB metadata · AFLIX-managed settings</span>
+        <span className="movies-source-note"><span /> TMDB metadata · ALPHAPLAY-managed settings</span>
       </div>
 
       {error && <div className="admin-feedback admin-feedback-error" role="alert">{error}</div>}
@@ -345,7 +345,7 @@ export default function MoviesPage() {
             ? 'The catalogue could not be loaded. Check your administrator session and try again.'
             : (search || status || genre || featured
               ? 'Try adjusting your search or filters.'
-              : 'Import a movie from TMDB to create its AFLIX catalogue entry.')}</p>
+              : 'Import a movie from TMDB to create its ALPHAPLAY catalogue entry.')}</p>
           {!error && (search || status || genre || featured)
             ? <button className="admin-secondary-button" type="button" onClick={clearFilters}>Clear filters</button>
             : !error && <button className="admin-primary-button" type="button" onClick={() => setDialog({ type: 'import' })}>＋ Import movie</button>}

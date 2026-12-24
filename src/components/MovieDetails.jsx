@@ -23,6 +23,7 @@ export default function MovieDetails({
   const [recommendations, setRecommendations] = useState([])
   const [recommendationsError, setRecommendationsError] = useState(false)
   const [trailerState, setTrailerState] = useState(null)
+  const [trailers, setTrailers] = useState([])
   const [previewReady, setPreviewReady] = useState(false)
   const [detailVisible, setDetailVisible] = useState(true)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
@@ -46,6 +47,7 @@ export default function MovieDetails({
     setRecommendations([])
     setRecommendationsError(false)
     setTrailerState(null)
+    setTrailers([])
     setPreviewReady(false)
 
     Promise.allSettled([
@@ -63,6 +65,9 @@ export default function MovieDetails({
           movieId: movie.id,
           video: pickBestTrailer(videosResult.value.results),
         })
+        setTrailers((videosResult.value.results || [])
+          .filter(v => v.site === 'YouTube' && /^[A-Za-z0-9_-]{6,}$/.test(v.key || ''))
+          .slice(0, 8))
       }
     })
 
@@ -142,7 +147,7 @@ export default function MovieDetails({
           <div className={styles.heroContent}>
             {poster && <img className={styles.poster} src={poster} alt={`${title} poster`} />}
             <div className={styles.heroText}>
-              <p className={styles.eyebrow}>AFLIX movie</p>
+              <p className={styles.eyebrow}>ALPHAPLAY movie</p>
               <h2 id="movie-details-title">{title}</h2>
               <div className={styles.metadata}>
                 <span className={styles.metaItem}>Movie</span>
@@ -188,6 +193,27 @@ export default function MovieDetails({
               {production.length > 0 && <p><span>Production</span>{production.join(', ')}</p>}
             </section>
           )}
+          {movie.belongs_to_collection?.name && (
+            <section aria-label="Collection">
+              <h3 className={styles.sectionTitle}>Part of {movie.belongs_to_collection.name}</h3>
+              {movie.belongs_to_collection.backdrop_path && (
+                <img className={styles.collectionArt} src={`https://image.tmdb.org/t/p/w780${movie.belongs_to_collection.backdrop_path}`} alt="" loading="lazy" />
+              )}
+            </section>
+          )}
+          {trailers.length > 0 && (
+            <section aria-label="Trailers and more">
+              <h3 className={styles.sectionTitle}>Trailers &amp; More</h3>
+              <div className={styles.recommendationRow}>
+                {trailers.map(video => (
+                  <a key={video.key} className={styles.recommendation} href={`https://www.youtube.com/watch?v=${video.key}`} target="_blank" rel="noreferrer">
+                    <img src={`https://img.youtube.com/vi/${video.key}/hqdefault.jpg`} alt="" loading="lazy" />
+                    <span>{video.name || video.type || 'Trailer'}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
           <section className={styles.recommendations} aria-label="Recommended movies">
             <h3 className={styles.sectionTitle}>More like this</h3>
             {recommendationsError ? (
@@ -205,7 +231,7 @@ export default function MovieDetails({
                       ? <img src={`https://image.tmdb.org/t/p/w780${item.backdrop_path}`} alt="" loading="lazy" />
                       : item.poster_path
                         ? <img src={posterUrl(item.poster_path)} alt="" loading="lazy" />
-                        : <span className={styles.posterFallback}>AFLIX</span>}
+                        : <span className={styles.posterFallback}>ALPHAPLAY</span>}
                     <span>{item.title || item.name}</span>
                   </button>
                 ))}

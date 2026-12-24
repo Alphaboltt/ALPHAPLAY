@@ -180,7 +180,7 @@ export default function AccountPage({ onBrowse }) {
   return (
     <section className={styles.accountPage} aria-labelledby="account-title">
       <header className={styles.pageHeading}>
-        <p className={styles.eyebrow}>Your AFLIX account</p>
+        <p className={styles.eyebrow}>Your ALPHAPLAY account</p>
         <h1 id="account-title">Account settings</h1>
         <p>Manage your profile and keep your account secure.</p>
       </header>
@@ -319,7 +319,7 @@ export default function AccountPage({ onBrowse }) {
           <div className={styles.cardHeading}>
             <div>
               <p className={styles.cardEyebrow}>Account information</p>
-              <h2>Your AFLIX membership</h2>
+              <h2>Your ALPHAPLAY membership</h2>
             </div>
           </div>
           <dl className={styles.infoList}>
@@ -333,7 +333,7 @@ export default function AccountPage({ onBrowse }) {
               {logoutPending ? 'Signing out…' : 'Sign out'}
             </button>
             <button type="button" className={styles.secondaryButton} onClick={onBrowse}>
-              Back to AFLIX
+              Back to ALPHAPLAY
             </button>
           </div>
         </section>

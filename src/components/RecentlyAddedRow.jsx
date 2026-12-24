@@ -8,6 +8,7 @@ export default function RecentlyAddedRow({
   error,
   onRetry,
   onSelect,
+  onPlay,
   savedItems,
   onToggleList,
   libraryBusy,
@@ -15,9 +16,10 @@ export default function RecentlyAddedRow({
   if (!loading && !error && items.length) {
     return (
       <ContentRow
-        title="RECENTLY ADDED"
+        title="Recently Added"
         items={items}
         onSelect={onSelect}
+        onPlay={onPlay}
         savedItems={savedItems}
         onToggleList={onToggleList}
         libraryBusy={libraryBusy}
@@ -26,10 +28,13 @@ export default function RecentlyAddedRow({
     )
   }
 
+  // Nothing published yet: keep the home rails dense instead of an empty box.
+  if (!loading && !error) return null
+
   return (
     <section className={styles.section} aria-label="Recently Added">
       <div className={styles.heading}>
-        <h2>RECENTLY ADDED</h2>
+        <h2>Recently Added</h2>
       </div>
       {loading
         ? <p className={styles.state} role="status">Loading recently added titles…</p>
@@ -40,7 +45,7 @@ export default function RecentlyAddedRow({
               <button type="button" onClick={onRetry}>Retry</button>
             </p>
           )
-          : <p className={styles.state}>No published titles are available in the AFLIX catalogue yet.</p>}
+          : <p className={styles.state}>No published titles are available in the ALPHAPLAY catalogue yet.</p>}
     </section>
   )
 }

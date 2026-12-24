@@ -25,7 +25,7 @@
 .eyebrow,
 .cardEyebrow {
   margin: 0;
-  color: #e50914;
+  color: #7C3AED;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -88,7 +88,7 @@
   height: 76px;
   overflow: hidden;
   place-items: center;
-  border: 2px solid rgba(229, 9, 20, 0.75);
+  border: 2px solid rgba(124, 58, 237, 0.75);
   border-radius: 50%;
   background: #252525;
 }
@@ -171,8 +171,8 @@
 }
 
 .field input:focus-visible {
-  border-color: #e50914;
-  outline: 2px solid rgba(229, 9, 20, 0.26);
+  border-color: #7C3AED;
+  outline: 2px solid rgba(124, 58, 237, 0.26);
   outline-offset: 1px;
 }
 
@@ -208,7 +208,7 @@
 
 .primaryButton,
 .signOutButton {
-  background: #e50914;
+  background: #7C3AED;
 }
 
 .primaryButton {
@@ -218,7 +218,7 @@
 
 .primaryButton:hover,
 .signOutButton:hover {
-  background: #f6121d;
+  background: #A855F7;
 }
 
 .secondaryButton {
@@ -243,7 +243,7 @@
 }
 
 .signOutButton {
-  border-color: #e50914;
+  border-color: #7C3AED;
 }
 
 .primaryButton:disabled,
@@ -275,7 +275,7 @@
 }
 
 .securityMark {
-  color: #e50914;
+  color: #7C3AED;
   font-size: 0.7rem;
 }
 

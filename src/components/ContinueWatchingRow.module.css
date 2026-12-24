@@ -1,5 +1,5 @@
 .section {
-  margin: 2rem 0 2.8rem;
+  margin: 0 0 1.35rem;
 }
 
 .heading {
@@ -14,14 +14,14 @@
 .guestPrompt h2 {
   margin-top: 0.2rem;
   color: #fff;
-  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-size: 1.06rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
 
 .eyebrow {
   margin: 0;
-  color: #e50914;
+  color: var(--accent-hover);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -39,7 +39,7 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
-  scrollbar-color: #26355c transparent;
+  scrollbar-width: none;
 }
 
 .card,
@@ -50,8 +50,9 @@
   overflow: hidden;
   scroll-snap-align: start;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 9px;
-  background: var(--bg-card);
+  border-radius: 14px;
+  background: var(--glass-bg-soft);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
 }
 
 .card {
@@ -59,7 +60,7 @@
 }
 
 .card:hover {
-  border-color: rgba(229, 9, 20, 0.6);
+  border-color: rgba(124, 58, 237, 0.6);
   transform: translateY(-2px);
 }
 
@@ -109,7 +110,9 @@
   padding-left: 2px;
   border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 50%;
-  background: rgba(9, 9, 9, 0.78);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
   color: #fff;
   font-size: 0.8rem;
   transition: background-color 160ms ease;
@@ -117,8 +120,8 @@
 
 .card:hover .playIcon,
 .posterButton:focus-visible .playIcon {
-  border-color: #e50914;
-  background: #e50914;
+  border-color: #7C3AED;
+  background: #7C3AED;
 }
 
 .cardDetails {
@@ -149,9 +152,10 @@
 
 .continueButton {
   min-height: 40px;
-  border: 1px solid #e50914;
-  border-radius: 6px;
-  background: #e50914;
+  border: 1px solid #7C3AED;
+  border-radius: 12px;
+  background: linear-gradient(145deg, var(--accent-hover), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
   color: white;
   font-size: 0.78rem;
   font-weight: 750;
@@ -159,7 +163,7 @@
 }
 
 .continueButton:hover {
-  background: #f6121d;
+  background: #A855F7;
 }
 
 .removeButton {
@@ -173,7 +177,9 @@
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 50%;
-  background: rgba(9, 9, 9, 0.84);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
   color: #fff;
   font-size: 1.2rem;
   line-height: 1;
@@ -187,8 +193,8 @@
 }
 
 .removeButton:hover {
-  border-color: #e50914;
-  background: #e50914;
+  border-color: #7C3AED;
+  background: #7C3AED;
 }
 
 .removeButton:disabled {
@@ -199,13 +205,13 @@
   height: 3px;
   overflow: hidden;
   border-radius: 3px;
-  background: #26355c;
+  background: rgba(255,255,255,0.18);
 }
 
 .progressTrack span {
   display: block;
   height: 100%;
-  background: #e50914;
+  background: #7C3AED;
 }
 
 .arrows {
@@ -218,16 +224,18 @@
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1px solid #333;
+  border: 1px solid var(--glass-border);
   border-radius: 50%;
-  background: var(--bg-card);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
   color: #fff;
   font-size: 1.2rem;
 }
 
 .arrows button:hover {
-  border-color: #e50914;
-  color: #e50914;
+  border-color: #7C3AED;
+  color: #7C3AED;
 }
 
 .guestPrompt {
@@ -238,8 +246,11 @@
   margin: 1.8rem 0 2.6rem;
   padding: clamp(1rem, 3vw, 1.45rem);
   border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 10px;
-  background: var(--bg-card);
+  border-radius: 20px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .guestPrompt > div > p:last-child {
@@ -254,8 +265,9 @@
   min-height: 44px;
   padding: 0.6rem 1rem;
   border: 0;
-  border-radius: 6px;
-  background: #e50914;
+  border-radius: 12px;
+  background: linear-gradient(145deg, var(--accent-hover), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
   color: #fff;
   font-size: 0.8rem;
   font-weight: 750;
@@ -315,11 +327,14 @@
 
 @media (max-width: 700px) {
   .section {
-    margin: 1.7rem 0 2rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .heading {
+    padding-right: var(--page-gutter);
   }
 
   .row {
-    margin-right: calc(var(--page-gutter) * -1);
     padding-right: var(--page-gutter);
   }
 

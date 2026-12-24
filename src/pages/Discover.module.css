@@ -10,11 +10,14 @@
   margin-bottom: 2rem;
   padding: clamp(1.5rem, 5vw, 3.25rem);
   overflow: visible;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
   background:
-    radial-gradient(ellipse at 2% 100%, rgba(229, 9, 20, 0.17), transparent 43%),
-    linear-gradient(115deg, #101a30, #05080f 72%);
+    radial-gradient(ellipse at 2% 100%, rgba(124, 58, 237, 0.17), transparent 43%),
+    linear-gradient(115deg, rgba(124,58,237,0.16), rgba(255,255,255,0.03) 55%, rgba(10,10,10,0.4));
 }
 
 .eyebrow {
@@ -75,8 +78,8 @@
 }
 
 .searchBox:focus-within {
-  border-color: rgba(229, 9, 20, 0.8);
-  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.1);
+  border-color: rgba(124, 58, 237, 0.8);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
 }
 
 .searchIcon {
@@ -294,7 +297,7 @@
 
 .categoryButton.categoryActive {
   border-color: var(--accent);
-  background: rgba(229, 9, 20, 0.14);
+  background: rgba(124, 58, 237, 0.14);
   color: #fff;
 }
 
@@ -364,9 +367,9 @@
 .error {
   margin-bottom: 0.9rem;
   padding: 0.8rem 0.9rem;
-  border: 1px solid rgba(229, 9, 20, 0.32);
+  border: 1px solid rgba(124, 58, 237, 0.32);
   border-radius: 5px;
-  background: rgba(229, 9, 20, 0.06);
+  background: rgba(124, 58, 237, 0.06);
   color: #ff9a9f;
   font-size: 0.8rem;
 }

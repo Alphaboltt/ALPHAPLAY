@@ -30,7 +30,7 @@ async function request(path) {
       headers: { Accept: 'application/json' },
     })
   } catch {
-    throw new CustomerCatalogError('Unable to reach the AFLIX catalogue service.')
+    throw new CustomerCatalogError('Unable to reach the ALPHAPLAY catalogue service.')
   }
 
   const contentType = response.headers.get('content-type') || ''

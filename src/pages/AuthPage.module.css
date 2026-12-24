@@ -4,18 +4,20 @@
   place-items: center;
   padding: clamp(1.25rem, 5vw, 3.5rem) 0;
   background:
-    radial-gradient(ellipse at 50% 20%, rgba(229, 9, 20, 0.12), transparent 48%),
+    radial-gradient(ellipse at 50% 20%, rgba(124, 58, 237, 0.12), transparent 48%),
     linear-gradient(180deg, rgba(20, 20, 20, 0.2), transparent 55%);
 }
 
 .authCard {
   width: min(100%, 460px);
   padding: clamp(1.5rem, 5vw, 2.75rem);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 18px;
-  background: rgba(15, 15, 15, 0.94);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
-  animation: aflix-page-enter 360ms ease both;
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0) 180px), var(--glass-bg-strong);
+  box-shadow: var(--glass-highlight), 0 28px 90px rgba(0, 0, 0, 0.6);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  animation: alphaplay-page-enter 360ms ease both;
 }
 
 .brandMark {
@@ -81,7 +83,7 @@
 
 .field input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.14);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
 }
 
 .passwordInput {
@@ -159,9 +161,9 @@
 .success {
   margin-top: 1.1rem;
   padding: 0.7rem 0.8rem;
-  border: 1px solid rgba(229, 9, 20, 0.38);
+  border: 1px solid rgba(124, 58, 237, 0.38);
   border-radius: 7px;
-  background: rgba(229, 9, 20, 0.1);
+  background: rgba(124, 58, 237, 0.1);
   color: #ffb8bc;
   font-size: 0.82rem;
 }

@@ -22,7 +22,7 @@ function runNode(script, args, env = process.env) {
 
 runNode(prismaCli, ['generate'], {
   ...process.env,
-  DATABASE_URL: 'postgresql://build:build@127.0.0.1:5432/aflix?schema=public',
+  DATABASE_URL: 'postgresql://build:build@127.0.0.1:5432/alphaplay?schema=public',
 })
 // Force a production build: if the deployment environment leaks
 // NODE_ENV=development into this process, Vite would otherwise ship a

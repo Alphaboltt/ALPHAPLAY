@@ -17,6 +17,7 @@ export default function SeasonPicker({
   isSaved,
   onToggleList,
   libraryBusy,
+  onSelectRelated,
 }) {
   const [detailState, setDetailState] = useState({ id: null, details: null, loading: true, error: '' })
   const [activeSeason, setActiveSeason] = useState(() => initialSeason || 1)
@@ -24,6 +25,9 @@ export default function SeasonPicker({
   const [epLoading, setEpLoading] = useState(false)
   const [episodeError, setEpisodeError] = useState('')
   const [trailerOpen, setTrailerOpen] = useState(false)
+  const [spoilerProtection, setSpoilerProtection] = useState(true)
+  const [revealed, setRevealed] = useState(() => new Set())
+  const [related, setRelated] = useState([])
   const heroRef = useRef(null)
 
   useEffect(() => {
@@ -32,6 +36,8 @@ export default function SeasonPicker({
     setDetailState({ id: show.id, details: null, loading: true, error: '' })
     setEpisodes([])
     setTrailerOpen(false)
+    setRevealed(new Set())
+    setRelated([])
     api.tvPresentationDetails(show.id, { signal: controller.signal }).then(details => {
       if (controller.signal.aborted) return
       const seasons = (details.seasons || []).filter(season => season.season_number > 0)
@@ -44,6 +50,15 @@ export default function SeasonPicker({
     })
     return () => controller.abort()
   }, [show?.id, initialSeason])
+
+  useEffect(() => {
+    if (!show?.id) return undefined
+    const controller = new AbortController()
+    api.tvRecommendations(show.id, { signal: controller.signal })
+      .then(data => setRelated((data.results || []).filter(item => item.id !== show.id).slice(0, 10)))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [show?.id])
 
   const details = detailState.id === show?.id ? detailState.details : null
   const detailLoaded = detailState.id === show?.id && !detailState.loading
@@ -108,10 +123,10 @@ export default function SeasonPicker({
           <div className={styles.posterFrame}>
             {poster
               ? <img src={poster} alt={`${title} poster`} className={styles.showPoster} />
-              : <div className={styles.posterFallback}>AFLIX</div>}
+              : <div className={styles.posterFallback}>ALPHAPLAY</div>}
           </div>
           <div className={styles.showMeta}>
-            <p className={styles.eyebrow}>AFLIX series</p>
+            <p className={styles.eyebrow}>ALPHAPLAY series</p>
             <h2 className={styles.showName} id="selected-series-title">{title}</h2>
             <div className={styles.seriesMetadata}>
               {firstAirYear && <span>{firstAirYear}{lastAirYear && lastAirYear !== firstAirYear ? `–${lastAirYear}` : ''}</span>}
@@ -175,6 +190,10 @@ export default function SeasonPicker({
           <p className={styles.eyebrow}>Choose where to begin</p>
           <h3>Episodes</h3>
         </div>
+        <label className={styles.spoilerToggle}>
+          <input type="checkbox" checked={spoilerProtection} onChange={e => setSpoilerProtection(e.target.checked)} />
+          Spoiler protection
+        </label>
         {series.status && <span className={styles.statusLabel}>{series.status}</span>}
       </div>
       {seasons.length > 0 && (
@@ -203,6 +222,7 @@ export default function SeasonPicker({
           <div className={styles.epGrid}>
             {episodes.map(episode => {
               const isSelected = selectedSeason === activeSeason && selectedEpisode === episode.episode_number
+              const hidden = spoilerProtection && episode.episode_number > 1 && !revealed.has(episode.episode_number)
               return (
                 <article
                   key={episode.id || episode.episode_number}
@@ -217,7 +237,7 @@ export default function SeasonPicker({
                   >
                     <div className={styles.epThumb}>
                       {episode.still_path
-                        ? <img src={`https://image.tmdb.org/t/p/w300${episode.still_path}`} alt="" loading="lazy" />
+                        ? <img className={hidden ? styles.blurredStill : ''} src={`https://image.tmdb.org/t/p/w300${episode.still_path}`} alt="" loading="lazy" />
                         : <div className={styles.epThumbFallback}>▶</div>}
                       <span className={styles.epPlayOverlay} aria-hidden="true">▶</span>
                     </div>
@@ -228,7 +248,9 @@ export default function SeasonPicker({
                       {episode.runtime > 0 && <span className={styles.epRuntime}>{episode.runtime} min</span>}
                     </div>
                     <h4 className={styles.epName}>{episode.name || `Episode ${episode.episode_number}`}</h4>
-                    {episode.overview && <p className={styles.epOverview}>{episode.overview}</p>}
+                    {hidden
+                      ? <button type="button" className={styles.revealButton} onClick={() => setRevealed(prev => new Set(prev).add(episode.episode_number))}>Tap to reveal episode details</button>
+                      : episode.overview && <p className={styles.epOverview}>{episode.overview}</p>}
                     {episode.vote_average > 0 && <span className={styles.epRating}>★ {formatRating(episode.vote_average)}</span>}
                     <button
                       type="button"
@@ -250,6 +272,23 @@ export default function SeasonPicker({
           <p className={styles.noEps}>No episode data available for this season.</p>
         )}
       </div>
+      {related.length > 0 && onSelectRelated && (
+        <section className={styles.related} aria-label="More like this">
+          <h3>More like this</h3>
+          <div className={styles.relatedRow}>
+            {related.map(item => (
+              <button key={item.id} type="button" className={styles.relatedCard} onClick={() => onSelectRelated(item)}>
+                {item.backdrop_path
+                  ? <img src={`https://image.tmdb.org/t/p/w780${item.backdrop_path}`} alt="" loading="lazy" />
+                  : item.poster_path
+                    ? <img src={posterUrl(item.poster_path)} alt="" loading="lazy" />
+                    : <span className={styles.posterFallback}>ALPHAPLAY</span>}
+                <span>{item.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

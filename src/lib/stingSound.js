@@ -1,4 +1,4 @@
-// AFLIX intro sting — an original two-hit cinematic "TA-DUM" style sting,
+// ALPHAPLAY intro sting — an original two-hit cinematic "TA-DUM" style sting,
 // synthesized live with the Web Audio API. There is no audio asset: every
 // sound is generated in code (sub booms, a layered minor-key orchestral
 // stab, metallic shimmer and a generated convolution tail).
@@ -224,7 +224,7 @@ export function createStingSoundController({
   }
 
   async function unlockAndPlay({ dumDelay = STING_BURST_DELAY } = {}) {
-    if (disposed) throw new Error('The AFLIX intro sound is no longer available.')
+    if (disposed) throw new Error('The ALPHAPLAY intro sound is no longer available.')
     if (started) return true
     await context.resume()
     if (context.state !== 'running') {

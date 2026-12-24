@@ -5,6 +5,7 @@ import SeasonPicker from '../components/SeasonPicker.jsx'
 import DiscoveryFilters from '../components/DiscoveryFilters.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
+import { dedupeMedia } from '../lib/catalogQuality.js'
 import { getYearOptions } from '../lib/discovery.js'
 import styles from './TV.module.css'
 
@@ -82,7 +83,7 @@ export default function TV({
       : api.trendingTV(page, { signal: controller.signal })
 
     request.then(data => {
-      setResults(data.results || [])
+      setResults(dedupeMedia(data.results || [], 'tv'))
       setTotalPages(Math.min(data.total_pages || 1, 500))
       setTotalResults(data.total_results || 0)
     }).catch(error => {
@@ -196,6 +197,7 @@ export default function TV({
             isSaved={savedItems.has(`TV:${selected.id}`)}
             onToggleList={() => toggleList(selected)}
             libraryBusy={libraryBusy}
+            onSelectRelated={selectShow}
           />
         </div>
       )}

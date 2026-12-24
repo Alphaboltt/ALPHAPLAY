@@ -100,18 +100,8 @@ export default function ContinueWatchingRow({
     if (isAuthenticated && recentStatus === 'idle') refreshRecent().catch(() => {})
   }, [isAuthenticated, recentStatus, refreshRecent])
 
-  if (!isAuthenticated) {
-    return (
-      <section className={styles.guestPrompt} aria-labelledby="continue-watching-title">
-        <div>
-          <p className={styles.eyebrow}>Pick up where you left off</p>
-          <h2 id="continue-watching-title">Continue Watching</h2>
-          <p>Sign in to keep your recently opened movies and episodes together.</p>
-        </div>
-        <button type="button" onClick={onSignIn}>Sign in</button>
-      </section>
-    )
-  }
+  // Guests get dense rails straight away; sign-in lives on the profile icon.
+  if (!isAuthenticated) return null
 
   if (recentStatus === 'idle' || recentStatus === 'loading') {
     return (

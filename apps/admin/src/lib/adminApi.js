@@ -25,7 +25,7 @@ async function request(path, { method = 'GET', body, csrf = false } = {}) {
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new AdminApiError(0, 'Unable to reach the AFLIX administrator service. Check your connection and try again.')
+    throw new AdminApiError(0, 'Unable to reach the ALPHAPLAY administrator service. Check your connection and try again.')
   }
 
   if (response.status === 204) return null

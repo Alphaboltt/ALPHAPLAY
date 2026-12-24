@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { api, formatRating, getYear } from '../lib/api.js'
 import { HERO_TRAILER_DELAY_MS, pickBestTrailer, prefersReducedMotion } from '../lib/trailer.js'
+import { movieCertification } from '../lib/detailMetadata.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
 import styles from './CinematicHero.module.css'
 
@@ -26,6 +27,8 @@ export default function CinematicHero({
   const [previewReady, setPreviewReady] = useState(false)
   const [trailerPlaying, setTrailerPlaying] = useState(false)
   const [sectionVisible, setSectionVisible] = useState(true)
+  const [muted, setMuted] = useState(true)
+  const [heroHovered, setHeroHovered] = useState(false)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const trailerCache = useRef(new Map())
   const heroRef = useRef(null)
@@ -113,12 +116,22 @@ export default function CinematicHero({
     return () => window.clearTimeout(timer)
   }, [item?.id, pageVisible, previewEnabled, sectionVisible, trailerVideo])
 
+  // Gentle billboard rotation; pauses on hover, while a trailer plays,
+  // off-screen, or when the viewer prefers reduced motion.
+  useEffect(() => {
+    if (!item?.id || total <= 1 || !previewEnabled) return undefined
+    if (heroHovered || trailerPlaying || !sectionVisible || !pageVisible) return undefined
+    if (prefersReducedMotion()) return undefined
+    const timer = window.setTimeout(() => onNext?.(), 9000)
+    return () => window.clearTimeout(timer)
+  }, [heroHovered, item?.id, onNext, pageVisible, previewEnabled, sectionVisible, total, trailerPlaying])
+
   if (!item) {
     return (
       <section className={`${styles.hero} ${styles.loading}`} aria-label="Trending now">
         <div className={styles.emptyState} role={error ? 'alert' : 'status'}>
           {loading
-            ? <div className={styles.loadingMark}>AFLIX</div>
+            ? <div className={styles.loadingMark}>ALPHAPLAY</div>
             : error
                 ? <><h1>Discovery is temporarily unavailable</h1><p>{error}</p><button onClick={onRetry}>Try again</button></>
                 : <><h1>Discover your next story</h1><p>Trending titles are ready to explore below.</p></>}
@@ -128,13 +141,21 @@ export default function CinematicHero({
   }
 
   const title = item.title || item.name
-  const overview = item.overview || 'Discover a new story to watch on AFLIX.'
+  const overview = item.overview || 'Discover a new story to watch on ALPHAPLAY.'
   const year = getYear(item.release_date || item.first_air_date)
   const rating = formatRating(item.vote_average)
   const genres = details?.genres?.map(genre => genre.name) || []
+  const certification = movieCertification(details?.release_dates)
+    || (item.adult || details?.adult ? '18+' : null)
 
   return (
-    <section ref={heroRef} className={styles.hero} aria-label="Trending now">
+    <section
+      ref={heroRef}
+      className={styles.hero}
+      aria-label="Trending now"
+      onMouseEnter={() => setHeroHovered(true)}
+      onMouseLeave={() => setHeroHovered(false)}
+    >
       <div
         key={item.id}
         className={styles.backdrop}
@@ -152,6 +173,8 @@ export default function CinematicHero({
           videoId={trailerVideo.key}
           title={title}
           mutedAutoplay
+          muted={muted}
+          onMutedChange={setMuted}
           chrome
           className={styles.heroTrailer}
           pauseForNotice
@@ -164,8 +187,9 @@ export default function CinematicHero({
       )}
       <div className={styles.shade} />
       <div className={`${styles.content}${trailerPlaying ? ` ${styles.contentPlaying}` : ''}`} key={`content-${item.id}`}>
-        <p className={styles.eyebrow}>
-          <span /> Trending Now
+        <p className={styles.rankBadge}>
+          <span className={styles.rankMark} aria-hidden="true">A</span>
+          #{index + 1} in Movies Today
         </p>
         <h1 className={styles.title}>{title}</h1>
         <div className={styles.metadata}>
@@ -174,7 +198,7 @@ export default function CinematicHero({
             <span className={styles.metaItem} key={genre}>{genre}</span>
           ))}
           {year && <span className={styles.metaItem}>{year}</span>}
-          {details?.runtime > 0 && <span className={styles.metaItem}>{details.runtime} min</span>}
+          {details?.runtime > 0 && <span className={`${styles.metaItem} ${styles.metaRuntime}`}>{details.runtime} min</span>}
           {rating && <span className={styles.ratingPill}>★ {rating}</span>}
         </div>
         <p className={styles.overview}>{overview}</p>
@@ -183,15 +207,31 @@ export default function CinematicHero({
             <span aria-hidden="true">▶</span> Play
           </button>
           <button className={styles.infoButton} onClick={() => onMoreInfo(item, details)}>
-            More info
+            <span aria-hidden="true">ⓘ</span> More Info
           </button>
         </div>
       </div>
 
-      <div className={styles.heroBadges} aria-hidden="true">
-        <span>Trending Now</span>
-        <span>TOP 10 #{index + 1} in Movies</span>
-      </div>
+      {certification && (
+        <span className={styles.ageChip} aria-label={`Age rating ${certification}`}>{certification}</span>
+      )}
+
+      {!trailerPlaying && (
+        <button
+          type="button"
+          className={styles.muteButton}
+          onClick={() => setMuted(value => !value)}
+          aria-label={muted ? `Unmute ${title} trailer` : `Mute ${title} trailer`}
+          aria-pressed={!muted}
+          title={muted ? 'Unmute trailer' : 'Mute trailer'}
+        >
+          {muted ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4Z" fill="currentColor" /><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4Z" fill="currentColor" /><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          )}
+        </button>
+      )}
 
       {total > 1 && (
         <div className={styles.navigation} aria-label="Trending movies">

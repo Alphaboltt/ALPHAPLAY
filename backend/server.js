@@ -38,7 +38,7 @@ if (isProduction) {
 }
 
 const server = app.listen(port, () => {
-  console.log(`AFLIX API listening on port ${port}`)
+  console.log(`ALPHAPLAY API listening on port ${port}`)
 })
 
 async function shutdown() {

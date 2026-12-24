@@ -1,5 +1,3 @@
-export const EMBED_API_KEY = 'nx_a2c17ca5774f6b029e50265f3cd8e5df' // get movie api key at https://api.codespecters.com/api
-export const EMBED_BASE = 'https://api.codespecters.com'
 export const IMG_BASE = 'https://image.tmdb.org/t/p/w300'
 export const IMG_BASE_LG = 'https://image.tmdb.org/t/p/w780'
 
@@ -28,7 +26,7 @@ async function tmdbFetch(path, params = {}, { signal } = {}) {
     })
   } catch (error) {
     if (error?.name === 'AbortError') throw error
-    throw new TmdbApiError('Unable to reach the AFLIX discovery service.')
+    throw new TmdbApiError('Unable to reach the ALPHAPLAY discovery service.')
   }
 
   const contentType = response.headers.get('content-type') || ''
@@ -60,6 +58,7 @@ export const api = {
     sort: params.sort,
     query: params.query,
     rating: params.rating,
+    language: params.language,
   }, options),
   movieGenres: options => tmdbFetch('/movies/genres', {}, options),
   searchMovies: (q, page = 1, options) => tmdbFetch('/movies/search', { query: q, page }, options),
@@ -88,10 +87,12 @@ export const api = {
     sort: params.sort?.replace('primary_release_date', 'first_air_date'),
     query: params.query,
     rating: params.rating,
+    language: params.language,
   }, options),
   tvGenres: options => tmdbFetch('/tv/genres', {}, options),
   searchTV: (q, page = 1, options) => tmdbFetch('/tv/search', { query: q, page }, options),
   tvDetails: (id, options) => tmdbFetch(`/tv/${encodeURIComponent(id)}`, {}, options),
+  tvRecommendations: (id, options) => tmdbFetch(`/tv/${encodeURIComponent(id)}/recommendations`, {}, options),
   tvVideos: (id, options) => tmdbFetch(`/tv/${encodeURIComponent(id)}/videos`, {}, options),
   tvPresentationDetails: (id, options) => tmdbFetch(
     `/tv/${encodeURIComponent(id)}`,
@@ -103,14 +104,6 @@ export const api = {
     {},
     options,
   ),
-}
-
-export function movieEmbedUrl(tmdbId) {
-  return `${EMBED_BASE}/embed/movie/${tmdbId}?apikey=${EMBED_API_KEY}`
-}
-
-export function tvEmbedUrl(tmdbId, season, episode) {
-  return `${EMBED_BASE}/embed/tv/${tmdbId}/${season}/${episode}?apikey=${EMBED_API_KEY}`
 }
 
 export function posterUrl(path, large = false) {

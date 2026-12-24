@@ -46,14 +46,14 @@ export function buildReengagementEmail({ name, subject, message, siteUrl }) {
   const displayName = typeof name === 'string' && name.trim() ? name.trim() : null
   const greeting = displayName ? `Hi ${displayName},` : 'Hi there,'
   const body = String(message ?? '').trim()
-  const footer = "You're receiving this because you have an AFLIX account."
+  const footer = "You're receiving this because you have an ALPHAPLAY account."
 
   const text = [
     greeting,
     '',
     body,
     '',
-    `Visit AFLIX: ${siteUrl}`,
+    `Visit ALPHAPLAY: ${siteUrl}`,
     '',
     footer,
   ].join('\n')
@@ -61,7 +61,7 @@ export function buildReengagementEmail({ name, subject, message, siteUrl }) {
   const html = [
     `<p>${escapeHtml(greeting)}</p>`,
     `<p>${escapeHtml(body).replaceAll('\n', '<br>')}</p>`,
-    `<p><a href="${escapeHtml(siteUrl)}">Visit AFLIX</a></p>`,
+    `<p><a href="${escapeHtml(siteUrl)}">Visit ALPHAPLAY</a></p>`,
     `<p>${escapeHtml(footer)}</p>`,
   ].join('')
 
@@ -83,9 +83,9 @@ export function createPasswordResetEmailSender({
       const htmlUrl = resetUrl.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
       await transport.post({
         to,
-        subject: 'Reset your AFLIX password',
-        text: `Use this link to reset your AFLIX password. It expires in 30 minutes:\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
-        html: `<p>Use the link below to reset your AFLIX password. It expires in 30 minutes.</p><p><a href="${htmlUrl}">Reset your password</a></p><p>If you did not request this, you can ignore this email.</p>`,
+        subject: 'Reset your ALPHAPLAY password',
+        text: `Use this link to reset your ALPHAPLAY password. It expires in 30 minutes:\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
+        html: `<p>Use the link below to reset your ALPHAPLAY password. It expires in 30 minutes.</p><p><a href="${htmlUrl}">Reset your password</a></p><p>If you did not request this, you can ignore this email.</p>`,
       })
     },
     async sendReengagement({ to, name, subject, message, siteUrl }) {

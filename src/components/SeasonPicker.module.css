@@ -138,7 +138,9 @@
   padding: 0 1rem;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
-  background: rgba(38, 46, 66, 0.72);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
   color: #fff;
   font-size: 0.74rem;
   font-weight: 750;
@@ -155,7 +157,7 @@
 .trailerButton:hover,
 .trailerButton[aria-pressed="true"] {
   border-color: var(--accent);
-  background: rgba(229, 9, 20, 0.2);
+  background: rgba(124, 58, 237, 0.2);
 }
 
 .firstEpisodeButton:hover:not(:disabled) {
@@ -217,7 +219,7 @@
 }
 
 .seasonTab:hover {
-  border-color: rgba(229, 9, 20, 0.65);
+  border-color: rgba(124, 58, 237, 0.65);
   color: #fff;
 }
 
@@ -248,12 +250,12 @@
 
 .epCard:hover {
   transform: translateY(-2px);
-  border-color: rgba(229, 9, 20, 0.62);
+  border-color: rgba(124, 58, 237, 0.62);
 }
 
 .epCard.epSelected {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(229, 9, 20, 0.24);
+  box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.24);
 }
 
 .epThumbnailButton {
@@ -504,3 +506,13 @@
     animation: none;
   }
 }
+
+.spoilerToggle{display:inline-flex;gap:8px;align-items:center;color:#d8d8d8;font-size:13px;font-weight:700;cursor:pointer}
+.spoilerToggle input{accent-color:#7C3AED;width:18px;height:18px}
+.blurredStill{filter:blur(14px) brightness(.7)}
+.revealButton{background:#1c1c1c;color:#fff;border:1px solid #3a3a3a;border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:700}
+.related{margin:34px 0}
+.relatedRow{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
+.relatedCard{flex:0 0 240px;background:#141414;border:1px solid #262626;border-radius:14px;padding:0 0 12px;color:#fff;text-align:left;cursor:pointer;overflow:hidden}
+.relatedCard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.relatedCard span{display:block;padding:10px 12px 0;font-weight:800}

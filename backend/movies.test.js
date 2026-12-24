@@ -230,7 +230,7 @@ async function createAdmin(agent, memory, email = 'admin@example.com') {
   await agent.post('/api/auth/register')
     .set('Origin', CLIENT_ORIGIN)
     .set('X-CSRF-Token', csrf.body.csrfToken)
-    .send({ name: 'Aflix Admin', email, password: 'a-strong-password-123' })
+    .send({ name: 'Alphaplay Admin', email, password: 'a-strong-password-123' })
     .expect(201)
   const user = [...memory.users.values()].find(item => item.email === email)
   user.role = 'ADMIN'

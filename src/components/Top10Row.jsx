@@ -60,6 +60,7 @@ export default function Top10Row({
                       ? <img src={image} alt="" loading="lazy" />
                       : <span className={styles.noPoster}>{itemTitle?.slice(0, 2)}</span>}
                     <span className={styles.topBadge}>TOP 10</span>
+                    <span className={styles.cardLabel}>{itemTitle}{year ? ` · ${year}` : ''}</span>
                   </span>
                 </button>
                 {onToggleList && (

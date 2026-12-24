@@ -8,14 +8,14 @@ const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 
 function serviceWorkerBuild() {
   return {
-    name: 'aflix-service-worker-build-version',
+    name: 'alphaplay-service-worker-build-version',
     apply: 'build',
     async closeBundle() {
       const source = await readFile(resolve(projectRoot, 'public', 'sw.js'), 'utf8')
       const buildId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
       await writeFile(
         resolve(projectRoot, 'dist', 'sw.js'),
-        source.replace('__AFLIX_BUILD_ID__', buildId),
+        source.replace('__ALPHAPLAY_BUILD_ID__', buildId),
       )
     },
   }
@@ -45,7 +45,7 @@ export default defineConfig({
     proxy: {
       '/api': 'http://localhost:3001',
       '/admin': {
-        target: `http://localhost:${process.env.AFLIX_ADMIN_VITE_PORT || 5174}`,
+        target: `http://localhost:${process.env.ALPHAPLAY_ADMIN_VITE_PORT || 5174}`,
         changeOrigin: true,
         ws: true,
       },

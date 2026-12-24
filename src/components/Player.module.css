@@ -53,14 +53,14 @@
 .closeBtn {
   min-height: 42px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #141414;
+  background: var(--bg-card);
   color: #eee;
   transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .controlButton {
-  padding: 0 0.9rem;
-  border-radius: 5px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -76,7 +76,7 @@
 .controlButton:hover,
 .closeBtn:hover {
   border-color: var(--accent);
-  background: rgba(229, 9, 20, 0.15);
+  background: rgba(124, 58, 237, 0.15);
   color: #fff;
 }
 
@@ -92,7 +92,7 @@
   padding: 0.25rem 0.7rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
-  background: #141414;
+  background: var(--bg-card);
   color: var(--text-muted);
   font-size: 0.7rem;
   font-weight: 650;
@@ -100,13 +100,15 @@
 }
 
 .rating {
-  border-color: rgba(229, 9, 20, 0.35);
-  color: #fff;
+  border-color: transparent;
+  background: var(--amber);
+  color: #111;
+  font-weight: 800;
 }
 
 .badge {
-  border-color: rgba(229, 9, 20, 0.55);
-  background: rgba(229, 9, 20, 0.12);
+  border-color: rgba(124, 58, 237, 0.55);
+  background: rgba(124, 58, 237, 0.12);
   color: #ffb7bb;
 }
 
@@ -131,10 +133,10 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0 0.85rem;
+  padding: 0 1rem;
   border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 5px;
-  background: #141414;
+  border-radius: 999px;
+  background: var(--bg-card);
   color: #fff;
   font-size: 0.74rem;
   font-weight: 700;
@@ -143,7 +145,7 @@
 
 .episodeButton:hover:not(:disabled) {
   border-color: var(--accent);
-  background: rgba(229, 9, 20, 0.14);
+  background: var(--accent);
 }
 
 .episodeButton:disabled {
@@ -152,7 +154,7 @@
 }
 
 .episodeButton span {
-  color: var(--accent);
+  color: inherit;
   font-size: 1.2rem;
   line-height: 1;
 }
@@ -177,9 +179,9 @@
   max-height: 78svh;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 9px;
+  border-radius: 14px;
   background:
-    radial-gradient(ellipse at center, rgba(229, 9, 20, 0.07), transparent 56%),
+    radial-gradient(ellipse at center, rgba(124, 58, 237, 0.07), transparent 56%),
     #000;
   box-shadow: 0 18px 56px rgba(0, 0, 0, 0.42);
 }
@@ -200,7 +202,7 @@
   flex-direction: column;
   padding: clamp(0.75rem, 2vw, 1.5rem);
   overflow: auto;
-  background: #090909;
+  background: var(--bg);
 }
 
 @media (max-width: 600px) {
@@ -250,7 +252,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  background: #080808;
+  background: var(--bg-deep);
   color: #fff;
 }
 
@@ -319,7 +321,7 @@
     min-height: 220px;
     max-height: 60svh;
     aspect-ratio: 16 / 10;
-    border-radius: 6px;
+    border-radius: 10px;
   }
 
   .playerBox iframe {

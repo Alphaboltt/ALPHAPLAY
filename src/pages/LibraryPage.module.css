@@ -1,6 +1,6 @@
 .libraryPage {
   min-height: 55vh;
-  animation: aflix-page-enter 360ms ease both;
+  animation: alphaplay-page-enter 360ms ease both;
 }
 
 .heading {
@@ -45,7 +45,7 @@
 
 .card:hover {
   transform: translateY(-3px);
-  border-color: rgba(229, 9, 20, 0.62);
+  border-color: rgba(124, 58, 237, 0.62);
 }
 
 .openButton {
@@ -199,9 +199,9 @@
   gap: 1rem;
   margin-bottom: 1rem;
   padding: 0.75rem 0.9rem;
-  border: 1px solid rgba(229, 9, 20, 0.35);
+  border: 1px solid rgba(124, 58, 237, 0.35);
   border-radius: 8px;
-  background: rgba(229, 9, 20, 0.08);
+  background: rgba(124, 58, 237, 0.08);
   color: #ffc2c5;
   font-size: 0.82rem;
 }

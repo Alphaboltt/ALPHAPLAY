@@ -1,3 +1,4 @@
+import { dedupeMedia } from './catalogQuality.js'
 export const DISCOVERY_CATEGORIES = [
   { id: 'trending', label: 'Trending', type: 'all' },
   { id: 'popular-movies', label: 'Popular Movies', type: 'movie' },
@@ -9,9 +10,9 @@ export const DISCOVERY_CATEGORIES = [
 ]
 
 export function combineMediaPages(pages, sort = 'popularity.desc') {
-  const results = pages.flatMap(({ type, data }) => (
+  const results = dedupeMedia(pages.flatMap(({ type, data }) => (
     (data?.results || []).map(item => ({ ...item, media_type: type }))
-  ))
+  )))
   const dateFor = item => item.media_type === 'tv' ? item.first_air_date || '' : item.release_date || ''
 
   if (sort === 'vote_average.desc') {

@@ -46,11 +46,11 @@ function categoryMediaType(category) {
   return DISCOVERY_CATEGORIES.find(item => item.id === category)?.type || 'all'
 }
 
-export default function Discover({ onSelectTV, onWatchMovie, onSignIn }) {
+export default function Discover({ onSelectTV, onWatchMovie, onSignIn, initialQuery }) {
   const { isAuthenticated } = useCustomerAuth()
   const { watchlist, addToWatchlist, removeFromWatchlist } = useCustomerLibrary()
-  const [queryInput, setQueryInput] = useState(readStoredQuery)
-  const [submittedQuery, setSubmittedQuery] = useState(() => normalizeSearchQuery(readStoredQuery()))
+  const [queryInput, setQueryInput] = useState(() => (initialQuery !== undefined ? initialQuery : readStoredQuery()))
+  const [submittedQuery, setSubmittedQuery] = useState(() => normalizeSearchQuery(initialQuery !== undefined ? initialQuery : readStoredQuery()))
   const [mediaType, setMediaType] = useState('all')
   const [category, setCategory] = useState('trending')
   const [filters, setFilters] = useState(INITIAL_FILTERS)
@@ -377,7 +377,7 @@ export default function Discover({ onSelectTV, onWatchMovie, onSignIn }) {
       <section className={styles.intro}>
         <p className={styles.eyebrow}>Find your next story</p>
         <h1>Search & Discover</h1>
-        <p className={styles.introText}>Explore movies and series across AFLIX, or search for a title you have in mind.</p>
+        <p className={styles.introText}>Explore movies and series across ALPHAPLAY, or search for a title you have in mind.</p>
         <form className={styles.searchForm} role="search" onSubmit={runSearch}>
           <label className={styles.srOnly} htmlFor="discover-search">Search movies and TV series</label>
           <div className={styles.searchBox}>
@@ -459,7 +459,7 @@ export default function Discover({ onSelectTV, onWatchMovie, onSignIn }) {
         <div className={styles.categoryHeader}>
           <div>
             <p className={styles.eyebrow}>Browse by category</p>
-            <h2>Explore AFLIX</h2>
+            <h2>Explore ALPHAPLAY</h2>
           </div>
           <label className={styles.mediaTypeControl}>
             <span>Media type</span>

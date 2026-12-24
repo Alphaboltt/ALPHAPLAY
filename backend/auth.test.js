@@ -187,10 +187,10 @@ describe('Stage 3/4B authentication API', () => {
   })
 
   it('registers a normalized account and stores an Argon2id password hash', async () => {
-    const response = await register(request.agent(app), 'Aflix User', '  User@Example.com ')
+    const response = await register(request.agent(app), 'Alphaplay User', '  User@Example.com ')
 
     assert.equal(response.body.user.email, 'user@example.com')
-    assert.equal(response.body.user.profile.displayName, 'Aflix User')
+    assert.equal(response.body.user.profile.displayName, 'Alphaplay User')
     assert.equal('passwordHash' in response.body.user, false)
     assert.equal(users.size, 1)
     const user = [...users.values()][0]
@@ -218,7 +218,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('logs in with a new opaque HttpOnly session and rejects an invalid password generically', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
 
     const invalid = await postWithCsrf(agent, '/api/auth/login', {
       email: 'user@example.com',
@@ -238,7 +238,7 @@ describe('Stage 3/4B authentication API', () => {
     assert.equal(response.body.user.email, 'user@example.com')
     assert.equal('passwordHash' in response.body.user, false)
 
-    const sessionCookie = response.headers['set-cookie'].find(cookie => cookie.startsWith('aflix_session='))
+    const sessionCookie = response.headers['set-cookie'].find(cookie => cookie.startsWith('alphaplay_session='))
     assert.match(sessionCookie, /HttpOnly/i)
     assert.match(sessionCookie, /SameSite=Lax/i)
     const sessionToken = decodeURIComponent(sessionCookie.split(';')[0].split('=').slice(1).join('='))
@@ -251,7 +251,7 @@ describe('Stage 3/4B authentication API', () => {
       password: 'a-strong-password-123',
     }, 200)
     const renewedCookie = renewedResponse.headers['set-cookie']
-      .find(cookie => cookie.startsWith('aflix_session='))
+      .find(cookie => cookie.startsWith('alphaplay_session='))
     const renewedToken = decodeURIComponent(renewedCookie.split(';')[0].split('=').slice(1).join('='))
     assert.notEqual(renewedToken, sessionToken)
     assert.equal(sessions.has(firstSessionHash), false)
@@ -277,7 +277,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('updates only the authenticated user profile with validated image data', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
     await postWithCsrf(agent, '/api/auth/login', {
       email: 'user@example.com',
       password: 'a-strong-password-123',
@@ -313,7 +313,7 @@ describe('Stage 3/4B authentication API', () => {
       .expect(401)
 
     const agent = request.agent(app)
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
     await postWithCsrf(agent, '/api/auth/login', {
       email: 'user@example.com',
       password: 'a-strong-password-123',
@@ -331,12 +331,12 @@ describe('Stage 3/4B authentication API', () => {
       .set('X-CSRF-Token', csrf)
       .send({ displayName: '  ', avatarUrl: 'https://example.com/avatar.png' })
       .expect(400)
-    assert.equal([...users.values()][0].profile.displayName, 'Aflix User')
+    assert.equal([...users.values()][0].profile.displayName, 'Alphaplay User')
   })
 
   it('changes the authenticated user password only after verifying the current password', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
     await postWithCsrf(agent, '/api/auth/login', {
       email: 'user@example.com',
       password: 'a-strong-password-123',
@@ -362,7 +362,7 @@ describe('Stage 3/4B authentication API', () => {
   })
 
   it('sends generic reset responses and stores only a 30-minute token hash', async () => {
-    await register(request.agent(app), 'Aflix User', 'user@example.com')
+    await register(request.agent(app), 'Alphaplay User', 'user@example.com')
     const agent = request.agent(app)
 
     const existing = await postWithCsrf(agent, '/api/auth/forgot-password', {
@@ -392,7 +392,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('does not disclose account existence when email delivery is unconfigured', async () => {
     const { app: unconfiguredApp } = setup({ emailConfigured: false })
-    await register(request.agent(unconfiguredApp), 'Aflix User', 'user@example.com')
+    await register(request.agent(unconfiguredApp), 'Alphaplay User', 'user@example.com')
     const agent = request.agent(unconfiguredApp)
 
     const existing = await postWithCsrf(agent, '/api/auth/forgot-password', {
@@ -420,7 +420,7 @@ describe('Stage 3/4B authentication API', () => {
         },
       },
     })
-    await register(request.agent(failedDeliveryApp), 'Aflix User', 'customer@example.com')
+    await register(request.agent(failedDeliveryApp), 'Alphaplay User', 'customer@example.com')
 
     const response = await postWithCsrf(request.agent(failedDeliveryApp), '/api/auth/forgot-password', {
       email: 'customer@example.com',
@@ -435,7 +435,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('resets the password once, requires a strong matching password, and revokes sessions', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
     await postWithCsrf(agent, '/api/auth/login', {
       email: 'user@example.com',
       password: 'a-strong-password-123',
@@ -480,7 +480,7 @@ describe('Stage 3/4B authentication API', () => {
   })
 
   it('rejects expired password reset tokens', async () => {
-    await register(request.agent(app), 'Aflix User', 'user@example.com')
+    await register(request.agent(app), 'Alphaplay User', 'user@example.com')
     const agent = request.agent(app)
     await postWithCsrf(agent, '/api/auth/forgot-password', {
       email: 'user@example.com',
@@ -511,7 +511,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('revokes the server session and clears cookies on logout', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
     await postWithCsrf(agent, '/api/auth/login', {
       email: 'user@example.com',
       password: 'a-strong-password-123',
@@ -520,13 +520,13 @@ describe('Stage 3/4B authentication API', () => {
 
     const response = await postWithCsrf(agent, '/api/auth/logout', undefined, 204)
     assert.equal(sessions.size, 0)
-    assert.ok(response.headers['set-cookie'].some(cookie => cookie.startsWith('aflix_session=;')))
+    assert.ok(response.headers['set-cookie'].some(cookie => cookie.startsWith('alphaplay_session=;')))
     await agent.get('/api/auth/me').expect(401)
   })
 
   it('rejects expired and revoked sessions', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
     await postWithCsrf(agent, '/api/auth/login', {
       email: 'user@example.com',
       password: 'a-strong-password-123',
@@ -552,13 +552,13 @@ describe('Stage 3/4B authentication API', () => {
     await agent.post('/api/auth/register')
       .set('Origin', 'https://untrusted.example')
       .set('X-CSRF-Token', csrfToken)
-      .send({ name: 'Aflix User', email: 'user@example.com', password: 'a-strong-password-123' })
+      .send({ name: 'Alphaplay User', email: 'user@example.com', password: 'a-strong-password-123' })
       .expect(403)
 
     await agent.post('/api/auth/register')
       .set('Origin', CLIENT_ORIGIN)
       .set('X-CSRF-Token', 'forged')
-      .send({ name: 'Aflix User', email: 'user@example.com', password: 'a-strong-password-123' })
+      .send({ name: 'Alphaplay User', email: 'user@example.com', password: 'a-strong-password-123' })
       .expect(403)
     assert.equal(users.size, 0)
   })
@@ -580,29 +580,29 @@ describe('Stage 3/4B authentication API', () => {
     const productionApp = createApp({
       prisma,
       csrfSecret: CSRF_SECRET,
-      clientOrigin: 'https://aflix.example',
-      adminOrigin: 'https://admin.aflix.example',
+      clientOrigin: 'https://alphaplay.example',
+      adminOrigin: 'https://admin.alphaplay.example',
       isProduction: true,
     })
     const agent = request.agent(productionApp)
     const csrfResponse = await agent.get('/api/auth/csrf').expect(200)
-    const csrfCookie = csrfResponse.headers['set-cookie'].find(cookie => cookie.startsWith('aflix_csrf='))
+    const csrfCookie = csrfResponse.headers['set-cookie'].find(cookie => cookie.startsWith('alphaplay_csrf='))
     assert.ok(csrfCookie && (
       /Secure/i.test(csrfCookie) && !/HttpOnly/i.test(csrfCookie)
     ))
     const csrfCookiePair = csrfCookie.split(';')[0]
     await agent.post('/api/auth/register')
-      .set('Origin', 'https://aflix.example')
+      .set('Origin', 'https://alphaplay.example')
       .set('Cookie', csrfCookiePair)
       .set('X-CSRF-Token', csrfResponse.body.csrfToken)
-      .send({ name: 'Aflix User', email: 'user@example.com', password: 'a-strong-password-123' })
+      .send({ name: 'Alphaplay User', email: 'user@example.com', password: 'a-strong-password-123' })
       .expect(201)
     const loginCsrf = await agent.get('/api/auth/csrf').expect(200)
     const loginCsrfCookie = loginCsrf.headers['set-cookie']
-      .find(cookie => cookie.startsWith('aflix_csrf='))
+      .find(cookie => cookie.startsWith('alphaplay_csrf='))
       .split(';')[0]
     const response = await agent.post('/api/auth/login')
-      .set('Origin', 'https://aflix.example')
+      .set('Origin', 'https://alphaplay.example')
       .set('Cookie', loginCsrfCookie)
       .set('X-CSRF-Token', loginCsrf.body.csrfToken)
       .send({
@@ -612,13 +612,13 @@ describe('Stage 3/4B authentication API', () => {
       .expect(200)
 
     const cookies = response.headers['set-cookie']
-    assert.ok(cookies.some(cookie => cookie.startsWith('aflix_session=') && /Secure/i.test(cookie) && /HttpOnly/i.test(cookie)))
+    assert.ok(cookies.some(cookie => cookie.startsWith('alphaplay_session=') && /Secure/i.test(cookie) && /HttpOnly/i.test(cookie)))
   })
 
   it('always registers new accounts as USER, ignoring a submitted role', async () => {
     const agent = request.agent(app)
     await postWithCsrf(agent, '/api/auth/register', {
-      name: 'Aflix User',
+      name: 'Alphaplay User',
       email: 'user@example.com',
       password: 'a-strong-password-123',
       role: 'ADMIN',
@@ -633,7 +633,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('denies a regular authenticated user access to the admin identity endpoint', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
     await postWithCsrf(agent, '/api/auth/login', {
       email: 'user@example.com',
       password: 'a-strong-password-123',
@@ -644,7 +644,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('allows an ADMIN account to access the admin identity endpoint', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix Admin', 'admin@example.com')
+    await register(agent, 'Alphaplay Admin', 'admin@example.com')
     const admin = [...users.values()][0]
     admin.role = 'ADMIN'
     await postAdminWithCsrf(agent, '/api/admin/login', {
@@ -663,7 +663,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('immediately revokes admin access when the current database role changes', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix Admin', 'admin@example.com')
+    await register(agent, 'Alphaplay Admin', 'admin@example.com')
     const admin = [...users.values()][0]
     admin.role = 'ADMIN'
     await postAdminWithCsrf(agent, '/api/admin/login', {
@@ -678,7 +678,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('rejects USER credentials with the same generic admin-login error as invalid credentials', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
 
     const response = await postAdminWithCsrf(agent, '/api/admin/login', {
       email: 'user@example.com',
@@ -690,7 +690,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('does not accept an ADMIN customer session as an administrator session', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix Admin', 'admin@example.com')
+    await register(agent, 'Alphaplay Admin', 'admin@example.com')
     const admin = [...users.values()][0]
     admin.role = 'ADMIN'
     await postWithCsrf(agent, '/api/auth/login', {
@@ -704,7 +704,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('issues a separate short-lived secure admin cookie and logout revokes only the admin session', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix Admin', 'admin@example.com')
+    await register(agent, 'Alphaplay Admin', 'admin@example.com')
     const admin = [...users.values()][0]
     admin.role = 'ADMIN'
     await postWithCsrf(agent, '/api/auth/login', {
@@ -717,7 +717,7 @@ describe('Stage 3/4B authentication API', () => {
       password: 'a-strong-password-123',
     }, 200)
 
-    const cookie = login.headers['set-cookie'].find(value => value.startsWith('aflix_admin_session='))
+    const cookie = login.headers['set-cookie'].find(value => value.startsWith('alphaplay_admin_session='))
     assert.match(cookie, /HttpOnly/i)
     assert.match(cookie, /SameSite=Strict/i)
     assert.match(cookie, /Path=\/api\/admin/i)
@@ -732,7 +732,7 @@ describe('Stage 3/4B authentication API', () => {
     const logout = await postAdminWithCsrf(agent, '/api/admin/logout', undefined, 204)
     assert.equal(sessions.has(adminSession.tokenHash), false)
     assert.equal(sessions.has(customerSession.tokenHash), true)
-    assert.ok(logout.headers['set-cookie'].some(value => value.startsWith('aflix_admin_session=;')))
+    assert.ok(logout.headers['set-cookie'].some(value => value.startsWith('alphaplay_admin_session=;')))
     await request(app)
       .get('/api/admin/me')
       .set('Cookie', adminCookiePair)
@@ -742,7 +742,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('requires CSRF and same-origin for admin login and rate limits admin attempts', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix Admin', 'admin@example.com')
+    await register(agent, 'Alphaplay Admin', 'admin@example.com')
     const admin = [...users.values()][0]
     admin.role = 'ADMIN'
     const csrf = await agent.get('/api/admin/csrf').set('Origin', ADMIN_ORIGIN).expect(200)
@@ -793,7 +793,7 @@ describe('Stage 3/4B authentication API', () => {
 
   it('keeps customer and admin mutations restricted to their respective origins', async () => {
     const agent = request.agent(app)
-    await register(agent, 'Aflix Admin', 'admin@example.com')
+    await register(agent, 'Alphaplay Admin', 'admin@example.com')
     const admin = [...users.values()][0]
     admin.role = 'ADMIN'
     const adminCsrf = await agent.get('/api/admin/csrf')
@@ -817,21 +817,21 @@ describe('Stage 3/4B authentication API', () => {
     const productionApp = createApp({
       prisma,
       csrfSecret: CSRF_SECRET,
-      clientOrigin: 'https://aflix.example',
-      adminOrigin: 'https://admin.aflix.example',
+      clientOrigin: 'https://alphaplay.example',
+      adminOrigin: 'https://admin.alphaplay.example',
       isProduction: true,
     })
     const agent = request.agent(productionApp)
     const customerCsrf = await agent.get('/api/auth/csrf').expect(200)
     const customerCsrfCookie = customerCsrf.headers['set-cookie']
-      .find(cookie => cookie.startsWith('aflix_csrf='))
+      .find(cookie => cookie.startsWith('alphaplay_csrf='))
       .split(';')[0]
     await agent.post('/api/auth/register')
-      .set('Origin', 'https://aflix.example')
+      .set('Origin', 'https://alphaplay.example')
       .set('Cookie', customerCsrfCookie)
       .set('X-CSRF-Token', customerCsrf.body.csrfToken)
       .send({
-        name: 'Aflix Admin',
+        name: 'Alphaplay Admin',
         email: 'admin@example.com',
         password: 'a-strong-password-123',
       })
@@ -840,22 +840,22 @@ describe('Stage 3/4B authentication API', () => {
     admin.role = 'ADMIN'
 
     const csrf = await agent.get('/api/admin/csrf')
-      .set('Origin', 'https://admin.aflix.example')
+      .set('Origin', 'https://admin.alphaplay.example')
       .expect(200)
     const csrfCookie = csrf.headers['set-cookie']
-      .find(cookie => cookie.startsWith('aflix_admin_csrf='))
+      .find(cookie => cookie.startsWith('alphaplay_admin_csrf='))
     assert.match(csrfCookie, /Secure/i)
     assert.match(csrfCookie, /SameSite=Strict/i)
     assert.match(csrfCookie, /Path=\/api\/admin/i)
 
     const login = await agent.post('/api/admin/login')
-      .set('Origin', 'https://admin.aflix.example')
+      .set('Origin', 'https://admin.alphaplay.example')
       .set('Cookie', csrfCookie.split(';')[0])
       .set('X-CSRF-Token', csrf.body.csrfToken)
       .send({ email: 'admin@example.com', password: 'a-strong-password-123' })
       .expect(200)
     const sessionCookie = login.headers['set-cookie']
-      .find(cookie => cookie.startsWith('aflix_admin_session='))
+      .find(cookie => cookie.startsWith('alphaplay_admin_session='))
     assert.match(sessionCookie, /Secure/i)
     assert.match(sessionCookie, /HttpOnly/i)
     assert.match(sessionCookie, /SameSite=Strict/i)
@@ -870,7 +870,7 @@ describe('Stage 3/4B authentication API', () => {
       csrfSecret: CSRF_SECRET,
       clientOrigin: CLIENT_ORIGIN,
     }))
-    await register(agent, 'Aflix User', 'user@example.com')
+    await register(agent, 'Alphaplay User', 'user@example.com')
     const user = [...users.values()][0]
 
     assert.deepEqual(

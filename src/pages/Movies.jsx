@@ -12,14 +12,9 @@ import DiscoveryFilters from '../components/DiscoveryFilters.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
 import { getYearOptions } from '../lib/discovery.js'
+import { dedupeMedia } from '../lib/catalogQuality.js'
+import SeasonalBanner from '../components/SeasonalBanner.jsx'
 import styles from './Movies.module.css'
-
-function persist(key, val) {
-  try { sessionStorage.setItem(key, JSON.stringify(val)) } catch {}
-}
-function hydrate(key) {
-  try { const v = sessionStorage.getItem(key); return v ? JSON.parse(v) : null } catch { return null }
-}
 
 const MOVIE_SORT_OPTIONS = [
   { value: 'popularity.desc', label: 'Most popular' },
@@ -29,6 +24,7 @@ const MOVIE_SORT_OPTIONS = [
 ]
 
 export default function Movies({
+  variant = 'home',
   onSelectTV,
   onWatchMovie,
   onSignIn,
@@ -39,13 +35,13 @@ export default function Movies({
   const { isAuthenticated } = useCustomerAuth()
   const { watchlist, addToWatchlist, removeFromWatchlist } = useCustomerLibrary()
   const [libraryBusy, setLibraryBusy] = useState(false)
-  const [query, setQuery] = useState(() => hydrate('mv_query') || '')
-  const [submittedQuery, setSubmittedQuery] = useState(() => hydrate('mv_query') || '')
+  const isHome = variant === 'home'
+  const [submittedQuery] = useState('')
   const [results, setResults] = useState([])
   const [filters, setFilters] = useState({ genre: 'all', year: 'all', rating: 'all', sort: 'popularity.desc' })
   const [movieGenres, setMovieGenres] = useState([])
   const [loading, setLoading] = useState(true)
-  const [hasSearched, setHasSearched] = useState(() => Boolean(hydrate('mv_query')))
+  const [hasSearched] = useState(() => variant !== 'home')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [totalResults, setTotalResults] = useState(0)
@@ -54,6 +50,7 @@ export default function Movies({
   const [trendingMovies, setTrendingMovies] = useState([])
   const [topRatedMovies, setTopRatedMovies] = useState([])
   const [trendingTV, setTrendingTV] = useState([])
+  const [genreRows, setGenreRows] = useState([])
   const [discoveryLoading, setDiscoveryLoading] = useState(true)
   const [discoveryErrors, setDiscoveryErrors] = useState({ movies: '', tvSeries: '', recentlyAdded: '' })
   const [recentlyAddedMovies, setRecentlyAddedMovies] = useState([])
@@ -62,8 +59,6 @@ export default function Movies({
   const [heroIndex, setHeroIndex] = useState(0)
   const [heroDetails, setHeroDetails] = useState(null)
   const [infoMovie, setInfoMovie] = useState(null)
-  const movieDetailsCache = useRef(new Map())
-  const detailsRequests = useRef(new Map())
   const presentationDetailsCache = useRef(new Map())
   const presentationDetailsRequests = useRef(new Map())
   const infoRequestId = useRef(0)
@@ -97,7 +92,7 @@ export default function Movies({
       query: submittedQuery,
     }, { signal: controller.signal })
       .then(data => {
-        setResults(data.results || [])
+        setResults(dedupeMedia(data.results || []))
         setTotalPages(Math.min(data.total_pages || 1, 500))
         setTotalResults(data.total_results || 0)
       })
@@ -127,35 +122,14 @@ export default function Movies({
       return
     }
     let active = true
-    setHeroDetails(movieDetailsCache.current.get(heroMovie.id) || null)
-    getMovieDetails(heroMovie.id)
+    setHeroDetails(presentationDetailsCache.current.get(heroMovie.id) || null)
+    getMoviePresentationDetails(heroMovie.id)
       .then(details => {
         if (active) setHeroDetails(details)
       })
       .catch(error => console.error(`Unable to load details for trending movie ${heroMovie.id}:`, error))
     return () => { active = false }
   }, [heroMovie?.id])
-
-  function getMovieDetails(id) {
-    const cached = movieDetailsCache.current.get(id)
-    if (cached) return Promise.resolve(cached)
-
-    const request = detailsRequests.current.get(id)
-    if (request) return request
-
-    const detailsRequest = api.movieDetails(id)
-      .then(details => {
-        movieDetailsCache.current.set(id, details)
-        detailsRequests.current.delete(id)
-        return details
-      })
-      .catch(error => {
-        detailsRequests.current.delete(id)
-        throw error
-      })
-    detailsRequests.current.set(id, detailsRequest)
-    return detailsRequest
-  }
 
   function getMoviePresentationDetails(id) {
     const cached = presentationDetailsCache.current.get(id)
@@ -178,22 +152,6 @@ export default function Movies({
     return detailsRequest
   }
 
-  async function search(e) {
-    e.preventDefault()
-    const q = query.trim()
-    if (!q) return
-    setHasSearched(true)
-    setResults([])
-    setPage(1)
-    setTotalPages(1)
-    setTotalResults(0)
-    setSearchError('')
-    setFilters({ genre: 'all', year: 'all', rating: 'all', sort: 'popularity.desc' })
-    setSubmittedQuery(q)
-    persist('mv_query', q)
-    setSearchRun(run => run + 1)
-  }
-
   async function loadHomepage(isActive = () => true) {
     setDiscoveryLoading(true)
     const discovery = await loadHomepageDiscovery()
@@ -202,6 +160,7 @@ export default function Movies({
       setTrendingMovies(discovery.trendingMovies)
       setTopRatedMovies(discovery.topRatedMovies)
       setTrendingTV(discovery.trendingTV)
+      setGenreRows(discovery.genreRows || [])
       setRecentlyAddedMovies(discovery.recentlyAdded)
       setDiscoveryErrors(discovery.errors)
       setHeroIndex(0)
@@ -253,19 +212,6 @@ export default function Movies({
     setHeroIndex((index + heroMovies.length) % heroMovies.length)
   }
 
-  function scrollToRow(id) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  const exploreTiles = [
-    { label: 'Movies', hint: 'Trending this week', target: 'row-trending-movies' },
-    { label: 'TV Shows', hint: 'Series everyone is watching', target: 'row-trending-tv' },
-    { label: 'Top 10 Movies', hint: "Today's biggest titles", target: 'row-top10-movies' },
-    { label: 'Top 10 TV', hint: 'The series chart', target: 'row-top10-tv' },
-    { label: 'Top Rated', hint: 'Highest rated on AFLIX', target: 'row-top-rated' },
-    { label: 'Recently Added', hint: 'Fresh in the catalogue', target: 'row-recently-added' },
-  ]
-
   function openMoreInfo(item, knownDetails) {
     const requestId = ++infoRequestId.current
     setInfoMovie({ item, details: knownDetails || null, loading: !knownDetails })
@@ -295,14 +241,15 @@ export default function Movies({
   }
 
   return (
-    <div className={styles.home}>
+    <div className={isHome ? styles.home : styles.moviesPage}>
+      {isHome && (
       <CinematicHero
         item={heroMovie}
         details={heroDetails}
         previewEnabled={!infoMovie && !hasSearched}
         index={heroIndex}
         total={heroMovies.length}
-        onWatch={openMoreInfo}
+        onWatch={item => onWatchMovie?.(item)}
         onMoreInfo={openMoreInfo}
         onPrevious={() => chooseHero(heroIndex - 1)}
         onNext={() => chooseHero(heroIndex + 1)}
@@ -311,31 +258,14 @@ export default function Movies({
         error={discoveryErrors.movies}
         onRetry={() => loadHomepage()}
       />
-
-      <form className={styles.searchRow} onSubmit={search}>
-        <div className={styles.searchHeading}>
-          <span className={styles.searchEyebrow}>Find your next story</span>
-          <label htmlFor="movie-search">Search movies</label>
-        </div>
-        <div className={styles.searchControls}>
-          <input
-            id="movie-search"
-            type="search"
-            value={query}
-            onChange={event => setQuery(event.target.value)}
-            placeholder="Search by movie title…"
-            className={styles.input}
-          />
-          <button type="submit" className={styles.btn}>Search</button>
-        </div>
-      </form>
+      )}
 
       {hasSearched ? (
         <section className={styles.searchResults}>
           <div className={styles.resultsHeading}>
             <div>
-              <span className={styles.searchEyebrow}>Your next favorite</span>
-              <h2 className={styles.sectionLabel}>Search results</h2>
+              <span className={styles.searchEyebrow}>Browse</span>
+              <h1 className={styles.sectionLabel}>Movies</h1>
             </div>
             {!loading && (
               <span className={styles.resultsCount}>
@@ -361,7 +291,7 @@ export default function Movies({
             items={results}
             type="movie"
             loading={loading}
-            emptyMessage={searchError ? 'Movie discovery is unavailable.' : 'No movies match your search and filters.'}
+            emptyMessage={searchError ? 'Movie discovery is unavailable.' : 'No movies match these filters.'}
             onSelect={select}
             savedItems={savedItems}
             onToggleList={toggleList}
@@ -402,23 +332,12 @@ export default function Movies({
               onSignIn={onSignIn}
             />
           </div>
-          <div id="row-recently-added">
-            <RecentlyAddedRow
-              items={recentlyAddedMovies}
-              loading={discoveryLoading}
-              error={discoveryErrors.recentlyAdded}
-              onRetry={() => loadHomepage()}
-              onSelect={select}
-              savedItems={savedItems}
-              onToggleList={toggleList}
-              libraryBusy={libraryBusy}
-            />
-          </div>
           <div id="row-trending-movies">
             <ContentRow
-              title="Movies Trending This Week"
+              title="Trending Movies"
               items={trendingMovies}
               onSelect={select}
+              onPlay={item => onWatchMovie?.(item)}
               savedItems={savedItems}
               onToggleList={toggleList}
               libraryBusy={libraryBusy}
@@ -426,8 +345,8 @@ export default function Movies({
           </div>
           <div id="row-top10-movies">
             <Top10Row
-              title="Top 10 Movies Today"
-              items={topRatedMovies}
+              title="Top 10 Movies"
+              items={trendingMovies}
               onSelect={select}
               savedItems={savedItems}
               onToggleList={toggleList}
@@ -436,7 +355,19 @@ export default function Movies({
           </div>
           <div id="row-trending-tv">
             <ContentRow
-              title="TV Trending This Week"
+              title="Trending TV Shows"
+              items={trendingTV}
+              type="tv"
+              onSelect={item => onSelectTV?.(item)}
+              onPlay={item => onSelectTV?.(item)}
+              savedItems={savedItems}
+              onToggleList={toggleList}
+              libraryBusy={libraryBusy}
+            />
+          </div>
+          <div id="row-top10-tv">
+            <Top10Row
+              title="Top 10 TV Shows"
               items={trendingTV}
               type="tv"
               onSelect={item => onSelectTV?.(item)}
@@ -445,12 +376,14 @@ export default function Movies({
               libraryBusy={libraryBusy}
             />
           </div>
-          <div id="row-top10-tv">
-            <Top10Row
-              title="Top 10 TV Shows Today"
-              items={[...trendingTV].sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0))}
-              type="tv"
-              onSelect={item => onSelectTV?.(item)}
+          <div id="row-recently-added">
+            <RecentlyAddedRow
+              items={recentlyAddedMovies}
+              loading={discoveryLoading}
+              error={discoveryErrors.recentlyAdded}
+              onRetry={() => loadHomepage()}
+              onSelect={select}
+              onPlay={item => onWatchMovie?.(item)}
               savedItems={savedItems}
               onToggleList={toggleList}
               libraryBusy={libraryBusy}
@@ -461,27 +394,25 @@ export default function Movies({
               title="Top Rated"
               items={topRatedMovies}
               onSelect={select}
+              onPlay={item => onWatchMovie?.(item)}
               savedItems={savedItems}
               onToggleList={toggleList}
               libraryBusy={libraryBusy}
             />
           </div>
-          <section className={styles.explore} aria-label="Explore more">
-            <h2 className={styles.exploreTitle}>Explore More</h2>
-            <div className={styles.exploreGrid}>
-              {exploreTiles.map(tile => (
-                <button
-                  key={tile.label}
-                  type="button"
-                  className={styles.exploreTile}
-                  onClick={() => scrollToRow(tile.target)}
-                >
-                  <span className={styles.exploreTileLabel}>{tile.label}</span>
-                  <span className={styles.exploreTileHint}>{tile.hint}</span>
-                </button>
-              ))}
-            </div>
-          </section>
+          <SeasonalBanner />
+          {genreRows.map(row => (
+            <ContentRow
+              key={row.id}
+              title={row.label}
+              items={row.items}
+              onSelect={select}
+              onPlay={item => onWatchMovie?.(item)}
+              savedItems={savedItems}
+              onToggleList={toggleList}
+              libraryBusy={libraryBusy}
+            />
+          ))}
         </div>
       )}
 

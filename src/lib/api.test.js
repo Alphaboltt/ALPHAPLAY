@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { api, EMBED_API_KEY, EMBED_BASE, movieEmbedUrl, tvEmbedUrl } from './api.js'
+import { api } from './api.js'
 
 const originalFetch = globalThis.fetch
 
@@ -128,13 +128,3 @@ test('maps cross-media release sorting to the TMDB TV date field', async () => {
   assert.equal(url.searchParams.get('sort'), 'first_air_date.asc')
 })
 
-test('preserves the existing TV and movie streaming embed URL formats', () => {
-  assert.equal(
-    tvEmbedUrl(1399, 12, 123),
-    `${EMBED_BASE}/embed/tv/1399/12/123?apikey=${EMBED_API_KEY}`,
-  )
-  assert.equal(
-    movieEmbedUrl(550),
-    `${EMBED_BASE}/embed/movie/550?apikey=${EMBED_API_KEY}`,
-  )
-})

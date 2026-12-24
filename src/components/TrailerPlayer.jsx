@@ -11,7 +11,7 @@ function requestBestAvailableQuality(player) {
     const quality = preferredYouTubePlaybackQuality(player.getAvailableQualityLevels?.() || [])
     if (quality) player.setPlaybackQuality?.(quality)
   } catch (error) {
-    console.warn('AFLIX could not set the available YouTube trailer quality.', error)
+    console.warn('ALPHAPLAY could not set the available YouTube trailer quality.', error)
   }
 }
 
@@ -55,6 +55,8 @@ export default function TrailerPlayer({
   // the trailer ends. Default mode keeps the original audible behaviour
   // used by the details and TV pages.
   mutedAutoplay = false,
+  muted: mutedPreference,
+  onMutedChange,
   chrome = false,
   fill = false,
   className = '',
@@ -80,26 +82,44 @@ export default function TrailerPlayer({
       setSoundBlocked(requestAudibleTrailerPlayback(player))
       setMuted(false)
     } catch (error) {
-      console.warn('AFLIX could not enable trailer audio.', error)
+      console.warn('ALPHAPLAY could not enable trailer audio.', error)
       setSoundBlocked(true)
     }
   }
 
   function toggleMute() {
     const player = playerRef.current
-    if (!player) return
+    const nextMuted = !(player ? player.isMuted?.() : muted)
+    onMutedChange?.(nextMuted)
+    if (!player) {
+      setMuted(nextMuted)
+      return
+    }
     try {
-      if (player.isMuted?.()) {
-        player.unMute()
-        setMuted(false)
-      } else {
+      if (nextMuted) {
         player.mute()
-        setMuted(true)
+      } else {
+        player.unMute()
       }
+      setMuted(nextMuted)
     } catch (error) {
-      console.warn('AFLIX could not change trailer audio.', error)
+      console.warn('ALPHAPLAY could not change trailer audio.', error)
     }
   }
+
+  // Honour a mute preference set on the hero before the trailer started.
+  useEffect(() => {
+    if (mutedPreference === undefined) return
+    const player = playerRef.current
+    setMuted(mutedPreference)
+    if (!player) return
+    try {
+      if (mutedPreference) player.mute()
+      else player.unMute()
+    } catch {
+      // Player may not be ready yet; the preference reapplies on start.
+    }
+  }, [mutedPreference, status])
 
   function replay() {
     const player = playerRef.current
@@ -111,7 +131,7 @@ export default function TrailerPlayer({
       if (muted) player.mute()
       player.playVideo()
     } catch (error) {
-      console.warn('AFLIX could not replay the trailer.', error)
+      console.warn('ALPHAPLAY could not replay the trailer.', error)
     }
   }
 
@@ -164,8 +184,8 @@ export default function TrailerPlayer({
     }
 
     if (pauseForNotice) {
-      window.addEventListener('aflix:pause-home-trailer', handlePauseForNotice)
-      window.addEventListener('aflix:resume-home-trailer', resumeAfterNotice)
+      window.addEventListener('alphaplay:pause-home-trailer', handlePauseForNotice)
+      window.addEventListener('alphaplay:resume-home-trailer', resumeAfterNotice)
     }
 
     const apiTimeout = window.setTimeout(fail, PLAYER_TIMEOUT_MS)
@@ -200,7 +220,7 @@ export default function TrailerPlayer({
                   setSoundBlocked(requestAudibleTrailerPlayback(event.target))
                 }
               } catch (error) {
-                console.warn('AFLIX trailer autoplay was blocked by the browser.', error)
+                console.warn('ALPHAPLAY trailer autoplay was blocked by the browser.', error)
                 if (!mutedAutoplay) setSoundBlocked(true)
               }
             },
@@ -227,11 +247,11 @@ export default function TrailerPlayer({
           },
         })
       } catch (error) {
-        console.error('AFLIX could not initialize the YouTube trailer player.', error)
+        console.error('ALPHAPLAY could not initialize the YouTube trailer player.', error)
         fail()
       }
     }).catch(error => {
-      console.error('AFLIX could not load the YouTube trailer player.', error)
+      console.error('ALPHAPLAY could not load the YouTube trailer player.', error)
       fail()
     })
 
@@ -240,8 +260,8 @@ export default function TrailerPlayer({
       window.clearTimeout(apiTimeout)
       window.clearTimeout(startupTimer)
       if (pauseForNotice) {
-        window.removeEventListener('aflix:pause-home-trailer', handlePauseForNotice)
-        window.removeEventListener('aflix:resume-home-trailer', resumeAfterNotice)
+        window.removeEventListener('alphaplay:pause-home-trailer', handlePauseForNotice)
+        window.removeEventListener('alphaplay:resume-home-trailer', resumeAfterNotice)
       }
       playerRef.current?.destroy()
       playerRef.current = null
@@ -257,8 +277,8 @@ export default function TrailerPlayer({
   return (
     <div
       className={`${styles.trailer}${fill ? ` ${styles.fill}` : ''}${className ? ` ${className}` : ''}`}
-      data-aflix-playback-active={playing ? 'true' : undefined}
-      data-aflix-home-trailer={pauseForNotice ? 'true' : undefined}
+      data-alphaplay-playback-active={playing ? 'true' : undefined}
+      data-alphaplay-home-trailer={pauseForNotice ? 'true' : undefined}
       aria-label={`${title} trailer`}
     >
       <div className={`${styles.frame}${playing ? ` ${styles.framePlaying}` : ''}${ended ? ` ${styles.frameEnded}` : ''}`}>

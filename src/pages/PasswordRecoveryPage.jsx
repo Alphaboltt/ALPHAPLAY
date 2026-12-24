@@ -84,8 +84,8 @@ export default function PasswordRecoveryPage({ mode, onBackToLogin }) {
         <h1 id="recovery-title">{isReset ? 'Reset your password' : 'Forgot your password?'}</h1>
         <p className={styles.description}>
           {isReset
-            ? 'Choose a new password for your AFLIX account.'
-            : 'Enter the email address linked to your AFLIX account.'}
+            ? 'Choose a new password for your ALPHAPLAY account.'
+            : 'Enter the email address linked to your ALPHAPLAY account.'}
         </p>
 
         {success && <p className={styles.success} role="status">{success}</p>}

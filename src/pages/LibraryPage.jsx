@@ -83,7 +83,7 @@ export default function LibraryPage({ mode, onOpenMovie, onOpenTV, onSignIn, onB
   return (
     <section className={styles.libraryPage} aria-labelledby="library-title">
       <header className={styles.heading}>
-        <p className={styles.eyebrow}>Your AFLIX library</p>
+        <p className={styles.eyebrow}>Your ALPHAPLAY library</p>
         <h1 id="library-title">{isRecent ? 'Recently Watched' : 'My List'}</h1>
         <p>
           {isRecent
@@ -112,9 +112,9 @@ export default function LibraryPage({ mode, onOpenMovie, onOpenTV, onSignIn, onB
           <p>
             {isRecent
               ? 'When you open a movie or choose a TV episode, it will appear here.'
-              : 'Save movies and series as you explore AFLIX, and they’ll be ready when you are.'}
+              : 'Save movies and series as you explore ALPHAPLAY, and they’ll be ready when you are.'}
           </p>
-          <button type="button" onClick={onBrowse}>Explore AFLIX</button>
+          <button type="button" onClick={onBrowse}>Explore ALPHAPLAY</button>
         </div>
       )}
 
@@ -180,7 +180,7 @@ export default function LibraryPage({ mode, onOpenMovie, onOpenTV, onSignIn, onB
       {!items.length && status === 'idle' && (
         <div className={styles.empty}>
           <h2>Sign in to see your library</h2>
-          <p>Your saved titles and recent activity are available with your AFLIX account.</p>
+          <p>Your saved titles and recent activity are available with your ALPHAPLAY account.</p>
           <button type="button" onClick={onSignIn}>Sign in</button>
         </div>
       )}

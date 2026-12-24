@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import Movies from './pages/Movies.jsx'
 import TV from './pages/TV.jsx'
 import Discover from './pages/Discover.jsx'
+import BrowseByLanguage from './pages/BrowseByLanguage.jsx'
+import ComingSoon from './pages/ComingSoon.jsx'
+import AnimePage from './pages/AnimePage.jsx'
 import Intro from './components/Intro.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import PasswordRecoveryPage from './pages/PasswordRecoveryPage.jsx'
@@ -15,14 +18,46 @@ import { CustomerLibraryProvider, useCustomerLibrary } from './context/CustomerL
 import { movieWatchPath, parseWatchPath, tvWatchPath } from './lib/watchRouting.js'
 import styles from './App.module.css'
 
+const TAB_STORAGE_KEY = 'cs_tab_v2'
+const VALID_TABS = new Set([
+  'home', 'tv', 'movies', 'games', 'livetv', 'sports', 'anime', 'language', 'search',
+])
+
+const PLACEHOLDERS = {
+  games: {
+    title: 'Games',
+    blurb: 'Games are not on ALPHAPLAY yet. We are building this section properly before it opens, so there is nothing to play here for now.',
+  },
+  livetv: {
+    title: 'LiveTV',
+    blurb: 'Live channels in one guide: news, entertainment, movies, kids and music, playing in the ALPHAPLAY player.',
+    categories: ['All Channels', 'News', 'Entertainment', 'Movies', 'Kids', 'Music', 'Documentary'],
+    features: [
+      { title: 'Channel guide', text: 'Browse every connected channel by category, with what is on now and next.' },
+      { title: 'Watch live', text: 'Channels play in the same ALPHAPLAY player as movies and series, with no extra apps.' },
+      { title: 'Favourites', text: 'Pin the channels you watch most so they are always one tap away.' },
+    ],
+  },
+  sports: {
+    title: 'Sports',
+    blurb: 'Live matches, fixtures and results in one place, from football to fight nights.',
+    categories: ['Football', 'Basketball', 'Tennis', 'Formula 1', 'Boxing & MMA', 'Athletics'],
+    features: [
+      { title: 'Live now', text: 'Matches in progress from connected sources, with kick-off times in your timezone.' },
+      { title: 'Fixtures & results', text: 'What is coming up and what already finished, without hunting across sites.' },
+      { title: 'Follow your teams', text: 'Pick your teams and get their matches surfaced first when Sports opens.' },
+    ],
+  },
+}
+
 function clearMovieSession() {
   sessionStorage.removeItem('mv_query')
+  sessionStorage.removeItem('discover_query')
 }
 
 function ProfileAvatar({ user, className }) {
   const [imageFailed, setImageFailed] = useState(false)
   const avatarUrl = user?.profile?.avatarUrl
-  const username = user?.profile?.displayName?.trim()
 
   useEffect(() => setImageFailed(false), [avatarUrl])
 
@@ -38,6 +73,24 @@ function ProfileAvatar({ user, className }) {
   )
 }
 
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </svg>
+  )
+}
+
+function BellIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M18 16.5H6c1.2-1.6 1.8-3.4 1.8-6a4.2 4.2 0 0 1 8.4 0c0 2.6.6 4.4 1.8 6Z" />
+      <path d="M10 19.5a2.2 2.2 0 0 0 4 0" />
+    </svg>
+  )
+}
+
 export default function App() {
   return (
     <CustomerAuthProvider>
@@ -50,7 +103,10 @@ export default function App() {
 
 function AppShell() {
   const [locationPath, setLocationPath] = useState(() => window.location.pathname)
-  const [tab, setTab] = useState(() => sessionStorage.getItem('cs_tab') || 'movies')
+  const [tab, setTab] = useState(() => {
+    const stored = sessionStorage.getItem(TAB_STORAGE_KEY)
+    return VALID_TABS.has(stored) && stored !== 'search' ? stored : 'home'
+  })
   const [homeKey, setHomeKey] = useState(0)
   const [tvLaunchShow, setTvLaunchShow] = useState(null)
   const [tvEpisodeLaunch, setTvEpisodeLaunch] = useState(null)
@@ -65,13 +121,22 @@ function AppShell() {
   const [logoutPending, setLogoutPending] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
-  const profileMenuRef = useRef(null)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchValue, setSearchValue] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchRun, setSearchRun] = useState(0)
+  const [bellOpen, setBellOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const headerActionsRef = useRef(null)
+  const searchInputRef = useRef(null)
   const { user, status, sessionError, retrySessionCheck, logout } = useCustomerAuth()
   const { error: libraryError, clearError } = useCustomerLibrary()
   const watchRoute = parseWatchPath(locationPath)
   // The cinematic overlay is deliberately mounted for every document load.
   // Content preferences below remain session-persistent; the intro does not.
   const [showIntro, setShowIntro] = useState(true)
+
+  const isHomeBrowse = !watchRoute && page === 'browse' && tab === 'home'
 
   useEffect(() => {
     if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return undefined
@@ -81,7 +146,7 @@ function AppShell() {
         scope: '/',
         updateViaCache: 'none',
       }).catch(error => {
-        console.error('AFLIX offline support could not be enabled:', error)
+        console.error('ALPHAPLAY offline support could not be enabled:', error)
       })
     }
 
@@ -94,10 +159,23 @@ function AppShell() {
   }, [])
 
   useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus()
+  }, [searchOpen])
+
+  useEffect(() => {
     function closeOnEscape(event) {
       if (event.key === 'Escape') {
         setMobileMenuOpen(false)
         setProfileMenuOpen(false)
+        setSearchOpen(false)
+        setBellOpen(false)
       }
     }
     window.addEventListener('keydown', closeOnEscape)
@@ -105,11 +183,14 @@ function AppShell() {
   }, [])
 
   useEffect(() => {
-    function closeProfileOnOutsideClick(event) {
-      if (!profileMenuRef.current?.contains(event.target)) setProfileMenuOpen(false)
+    function closeOnOutsideClick(event) {
+      if (!headerActionsRef.current?.contains(event.target)) {
+        setProfileMenuOpen(false)
+        setBellOpen(false)
+      }
     }
-    document.addEventListener('pointerdown', closeProfileOnOutsideClick)
-    return () => document.removeEventListener('pointerdown', closeProfileOnOutsideClick)
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick)
   }, [])
 
   useEffect(() => {
@@ -131,14 +212,14 @@ function AppShell() {
         setMovieLaunch(returnDetails.item)
         setTvLaunchShow(null)
         setPage('browse')
-        setTab('movies')
-        sessionStorage.setItem('cs_tab', 'movies')
+        setTab('home')
+        sessionStorage.setItem(TAB_STORAGE_KEY, 'home')
       } else if (returnDetails?.type === 'tv') {
         setTvLaunchShow(returnDetails.item)
         setMovieLaunch(null)
         setPage('browse')
         setTab('tv')
-        sessionStorage.setItem('cs_tab', 'tv')
+        sessionStorage.setItem(TAB_STORAGE_KEY, 'tv')
       } else {
         setMovieLaunch(null)
         setTvLaunchShow(null)
@@ -177,35 +258,51 @@ function AppShell() {
       setMovieLaunch(returnDetails.item)
       setTvLaunchShow(null)
       setPage('browse')
-      setTab('movies')
-      sessionStorage.setItem('cs_tab', 'movies')
+      setTab('home')
+      sessionStorage.setItem(TAB_STORAGE_KEY, 'home')
     } else if (returnDetails?.type === 'tv') {
       setTvLaunchShow(returnDetails.item)
       setMovieLaunch(null)
       setPage('browse')
       setTab('tv')
-      sessionStorage.setItem('cs_tab', 'tv')
+      sessionStorage.setItem(TAB_STORAGE_KEY, 'tv')
     }
     navigate(watchState?.from && !watchState.from.startsWith('/watch/') ? watchState.from : '/', {
       replace: true,
     })
   }
 
-  function goTab(t) {
-    if (locationPath.startsWith('/watch/')) navigate('/', { replace: true })
+  function closeHeaderPopovers() {
     setMobileMenuOpen(false)
     setProfileMenuOpen(false)
+    setBellOpen(false)
+  }
+
+  function goTab(t) {
+    if (locationPath.startsWith('/watch/')) navigate('/', { replace: true })
+    closeHeaderPopovers()
+    setSearchOpen(false)
     setTvLaunchShow(null)
     setTvEpisodeLaunch(null)
     setMovieLaunch(null)
     setPage('browse')
     setTab(t)
-    sessionStorage.setItem('cs_tab', t)
+    if (t !== 'search') sessionStorage.setItem(TAB_STORAGE_KEY, t)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function submitHeaderSearch(event) {
+    event.preventDefault()
+    const query = searchValue.trim()
+    if (!query) return
+    try { sessionStorage.setItem('discover_query', query) } catch {}
+    setSearchQuery(query)
+    setSearchRun(run => run + 1)
+    goTab('search')
   }
 
   function goLibrary(target) {
-    setMobileMenuOpen(false)
-    setProfileMenuOpen(false)
+    closeHeaderPopovers()
     setTvLaunchShow(null)
     setPage(target)
   }
@@ -217,8 +314,7 @@ function AppShell() {
       })
       return
     }
-    setMobileMenuOpen(false)
-    setProfileMenuOpen(false)
+    closeHeaderPopovers()
     setPage('browse')
     setTvLaunchShow(item)
     setTvEpisodeLaunch(activity?.seasonNumber
@@ -226,18 +322,17 @@ function AppShell() {
       : null)
     setMovieLaunch(null)
     setTab('tv')
-    sessionStorage.setItem('cs_tab', 'tv')
+    sessionStorage.setItem(TAB_STORAGE_KEY, 'tv')
   }
 
   function openMovie(item) {
-    setMobileMenuOpen(false)
-    setProfileMenuOpen(false)
+    closeHeaderPopovers()
     setPage('browse')
     setMovieLaunch(item)
     setTvLaunchShow(null)
     setTvEpisodeLaunch(null)
-    setTab('movies')
-    sessionStorage.setItem('cs_tab', 'movies')
+    setTab('home')
+    sessionStorage.setItem(TAB_STORAGE_KEY, 'home')
   }
 
   function resumeActivity(activity) {
@@ -267,12 +362,14 @@ function AppShell() {
   }
 
   function goHome() {
-    setMobileMenuOpen(false)
-    setProfileMenuOpen(false)
+    closeHeaderPopovers()
+    setSearchOpen(false)
     setPage('browse')
     clearMovieSession()
-    setTab('movies')
-    sessionStorage.setItem('cs_tab', 'movies')
+    setSearchValue('')
+    setSearchQuery('')
+    setTab('home')
+    sessionStorage.setItem(TAB_STORAGE_KEY, 'home')
     setHomeKey(k => k + 1)
     if (
       locationPath.startsWith('/watch/')
@@ -285,8 +382,7 @@ function AppShell() {
   }
 
   function openAuth(mode) {
-    setMobileMenuOpen(false)
-    setProfileMenuOpen(false)
+    closeHeaderPopovers()
     if (locationPath === '/reset-password' || locationPath === '/forgot-password') {
       navigate('/', { replace: true })
     }
@@ -322,60 +418,124 @@ function AppShell() {
     }
   }
 
+  const navItems = [
+    { id: 'home', label: 'Home', action: goHome },
+    { id: 'tv', label: 'TV Shows', action: () => goTab('tv') },
+    { id: 'movies', label: 'Movies', action: () => goTab('movies') },
+    { id: 'games', label: 'Games', action: () => goTab('games') },
+    { id: 'livetv', label: 'LiveTV', action: () => goTab('livetv') },
+    { id: 'sports', label: 'Sports', action: () => goTab('sports') },
+    { id: 'anime', label: 'Anime', action: () => goTab('anime') },
+    {
+      id: 'my-list',
+      label: 'My List',
+      action: () => (user ? goLibrary('my-list') : openAuth('login')),
+    },
+    { id: 'language', label: 'Browse by Language', action: () => goTab('language') },
+  ]
+
+  function isNavActive(id) {
+    if (id === 'my-list') return page === 'my-list'
+    return page === 'browse' && tab === id
+  }
+
+  const placeholder = PLACEHOLDERS[tab]
+
   return (
     <>
       <div className={styles.app}>
-        <header className={styles.header}>
-          <button className={styles.logo} onClick={goHome} aria-label="Go to home">
-            AFLIX
+        <header className={`${styles.header}${scrolled || !isHomeBrowse ? ` ${styles.headerSolid}` : ''}`}>
+          <button className={styles.logo} onClick={goHome} aria-label="ALPHAPLAY home">
+            ALPHA<span>PLAY</span>
           </button>
           <div
             id="customer-navigation"
             className={`${styles.navigationPanel}${mobileMenuOpen ? ` ${styles.navigationPanelOpen}` : ''}`}
           >
             <nav className={styles.tabs} aria-label="Main navigation">
-              <button
-                className={`${styles.tab} ${tab === 'movies' ? styles.active : ''}`}
-                onClick={() => goTab('movies')}
-                aria-current={tab === 'movies' ? 'page' : undefined}
-              >
-                Movies
-              </button>
-              <button
-                className={`${styles.tab} ${tab === 'tv' ? styles.active : ''}`}
-                onClick={() => goTab('tv')}
-                aria-current={tab === 'tv' ? 'page' : undefined}
-              >
-                TV Series
-              </button>
-              <button
-                className={`${styles.tab} ${tab === 'discover' ? styles.active : ''}`}
-                onClick={() => goTab('discover')}
-                aria-current={tab === 'discover' ? 'page' : undefined}
-              >
-                Discover
-              </button>
+              {navItems.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`${styles.tab}${isNavActive(item.id) ? ` ${styles.active}` : ''}`}
+                  onClick={item.action}
+                  aria-current={isNavActive(item.id) ? 'page' : undefined}
+                >
+                  {item.label}
+                </button>
+              ))}
             </nav>
           </div>
-          <div className={styles.accountNav}>
-            <PwaInstallAction />
+          <div className={styles.accountNav} ref={headerActionsRef}>
+            <form
+              className={`${styles.headerSearch}${searchOpen ? ` ${styles.headerSearchOpen}` : ''}`}
+              role="search"
+              onSubmit={submitHeaderSearch}
+            >
+              {searchOpen && (
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchValue}
+                  onChange={event => setSearchValue(event.target.value)}
+                  placeholder="Titles, people, genres"
+                  aria-label="Search movies and TV shows"
+                />
+              )}
+              <button
+                type={searchOpen ? 'submit' : 'button'}
+                className={styles.iconButton}
+                aria-label={searchOpen ? 'Search' : 'Open search'}
+                aria-expanded={searchOpen}
+                onClick={searchOpen ? undefined : () => {
+                  setBellOpen(false)
+                  setProfileMenuOpen(false)
+                  setSearchOpen(true)
+                }}
+              >
+                <SearchIcon />
+              </button>
+            </form>
+            <div className={styles.popoverWrap}>
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label="Notifications"
+                aria-expanded={bellOpen}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setProfileMenuOpen(false)
+                  setBellOpen(open => !open)
+                }}
+              >
+                <BellIcon />
+              </button>
+              {bellOpen && (
+                <div className={styles.glassPopover} role="dialog" aria-label="Notifications">
+                  <strong>Notifications</strong>
+                  <p>No notifications yet. New releases and account updates will show up here.</p>
+                </div>
+              )}
+            </div>
             {status === 'loading' ? (
-              <span className={styles.authStatus} role="status">Checking account…</span>
+              <button type="button" className={styles.iconButton} aria-label="Checking account" disabled>
+                <ProfileAvatar user={null} className={styles.profileAvatar} />
+              </button>
             ) : user ? (
-              <div className={styles.profileMenu} ref={profileMenuRef}>
+              <div className={styles.profileMenu}>
                 <button
                   type="button"
                   className={styles.profileTrigger}
                   aria-expanded={profileMenuOpen}
                   aria-haspopup="menu"
                   aria-controls="profile-dropdown"
-                  onClick={() => setProfileMenuOpen(open => !open)}
+                  aria-label={`Account menu for ${user.profile?.displayName || 'your account'}`}
+                  onClick={() => {
+                    setBellOpen(false)
+                    setProfileMenuOpen(open => !open)
+                  }}
                 >
                   <ProfileAvatar user={user} className={styles.profileAvatar} />
-                  <span className={styles.profileTriggerName}>{user.profile?.displayName || 'Account'}</span>
-                  <svg className={styles.profileChevron} viewBox="0 0 12 12" aria-hidden="true">
-                    <path d="m2.5 4.5 3.5 3 3.5-3" />
-                  </svg>
                 </button>
                 {profileMenuOpen && (
                   <div className={styles.profileDropdown} id="profile-dropdown" role="menu" aria-label="Account menu">
@@ -393,8 +553,7 @@ function AppShell() {
                       className={`${styles.dropdownItem} ${page === 'account' ? styles.dropdownItemActive : ''}`}
                       onClick={() => {
                         setPage('account')
-                        setMobileMenuOpen(false)
-                        setProfileMenuOpen(false)
+                        closeHeaderPopovers()
                       }}
                       aria-current={page === 'account' ? 'page' : undefined}
                     >
@@ -432,18 +591,15 @@ function AppShell() {
                 )}
               </div>
             ) : (
-              <>
-                <button type="button" className={styles.accountButton} onClick={() => openAuth('login')}>
-                  Sign in
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.accountButton} ${styles.createAccountButton}`}
-                  onClick={() => openAuth('register')}
-                >
-                  Create account
-                </button>
-              </>
+              <button
+                type="button"
+                className={styles.profileTrigger}
+                aria-label="Sign in or create account"
+                title="Sign in"
+                onClick={() => openAuth('login')}
+              >
+                <ProfileAvatar user={null} className={styles.profileAvatar} />
+              </button>
             )}
           </div>
           <button
@@ -451,25 +607,25 @@ function AppShell() {
             className={styles.mobileMenuToggle}
             aria-expanded={mobileMenuOpen}
             aria-controls="customer-navigation"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setMobileMenuOpen(open => !open)}
           >
-            <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
             <span aria-hidden="true">{mobileMenuOpen ? '×' : '☰'}</span>
           </button>
         </header>
 
         <OfflineNotice />
 
-        <main className={styles.main}>
+        <main className={isHomeBrowse ? styles.mainFlush : styles.main}>
           {sessionError && (
-            <div className={styles.sessionNotice} role="status">
+            <div className={`${styles.sessionNotice}${isHomeBrowse ? ` ${styles.noticeOverlay}` : ''}`} role="status">
               <span>We couldn’t verify your account. You can continue browsing as a guest.</span>
               <button type="button" onClick={retrySessionCheck}>Retry</button>
             </div>
           )}
           {logoutError && <p className={styles.logoutError} role="alert">{logoutError}</p>}
           {libraryError && page !== 'my-list' && page !== 'recent' && (
-            <div className={styles.libraryNotice} role="status">
+            <div className={`${styles.libraryNotice}${isHomeBrowse ? ` ${styles.noticeOverlay}` : ''}`} role="status">
               <span>{libraryError}</span>
               <button type="button" onClick={clearError} aria-label="Dismiss library message">×</button>
             </div>
@@ -511,9 +667,19 @@ function AppShell() {
                     onBrowse={goHome}
                   />
                 )
-              : tab === 'discover'
+              : placeholder
                 ? (
-                  <Discover
+                  <ComingSoon
+                    title={placeholder.title}
+                    blurb={placeholder.blurb}
+                    categories={placeholder.categories}
+                    features={placeholder.features}
+                    onBrowseHome={goHome}
+                  />
+                )
+              : tab === 'language'
+                ? (
+                  <BrowseByLanguage
                     onSelectTV={openTVShow}
                     onWatchMovie={item => navigate(movieWatchPath(item.id), {
                       returnDetails: { type: 'movie', item },
@@ -521,10 +687,33 @@ function AppShell() {
                     onSignIn={() => openAuth('login')}
                   />
                 )
-              : tab === 'movies'
+              : tab === 'anime'
+                ? (
+                  <AnimePage
+                    onSelectTV={openTVShow}
+                    onWatchMovie={item => navigate(movieWatchPath(item.id), {
+                      returnDetails: { type: 'movie', item },
+                    })}
+                    onSignIn={() => openAuth('login')}
+                  />
+                )
+              : tab === 'search'
+                ? (
+                  <Discover
+                    key={`search-${searchRun}-${searchQuery}`}
+                    initialQuery={searchQuery}
+                    onSelectTV={openTVShow}
+                    onWatchMovie={item => navigate(movieWatchPath(item.id), {
+                      returnDetails: { type: 'movie', item },
+                    })}
+                    onSignIn={() => openAuth('login')}
+                  />
+                )
+              : tab === 'home' || tab === 'movies'
                 ? (
                   <Movies
-                    key={homeKey}
+                    key={`${tab}-${homeKey}`}
+                    variant={tab}
                     initialMovie={movieLaunch}
                     onInitialMovieHandled={() => {
                       setMovieLaunch(null)
@@ -565,14 +754,36 @@ function AppShell() {
           }
         </main>
 
+        <nav className={styles.bottomNav} aria-label="Mobile navigation">
+          {[['home', 'Home'], ['tv', 'TV Shows'], ['movies', 'Movies'], ['anime', 'Anime']].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={tab === value && page === 'browse' ? styles.bottomActive : ''}
+              aria-current={tab === value && page === 'browse' ? 'page' : undefined}
+              onClick={() => (value === 'home' ? goHome() : goTab(value))}
+            >
+              {label}
+            </button>
+          ))}
+          <button
+            type="button"
+            className={page === 'my-list' ? styles.bottomActive : ''}
+            onClick={() => (user ? goLibrary('my-list') : openAuth('login'))}
+          >
+            My List
+          </button>
+        </nav>
+
         <footer className={styles.footer}>
-          <p className={styles.footerBrand}>AFLIX</p>
-          <p className={styles.footerText}>
-            <span className={styles.footerTagline}>Every Story. One Destination.</span>
-            &copy; {new Date().getFullYear()} All rights reserved{' '}
-            {' '}| Digital Entertainment Democratized
+          <p className={styles.footerLine}>
+            Powered by TMDB <span aria-hidden="true">·</span> ALPHAPLAY &copy; 2026
           </p>
-          <p className={styles.footerTmdb}>Powered by TMDB</p>
+          <p className={styles.footerDisclaimer}>
+            ALPHAPLAY is a discovery experience. Titles, artwork and ratings are provided by TMDB;
+            availability can vary and playback is provided by third parties.
+          </p>
+          <PwaInstallAction />
         </footer>
       </div>
       {showIntro && (

@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "AFLIX",
-  "short_name": "AFLIX",
+  "name": "ALPHAPLAY",
+  "short_name": "ALPHAPLAY",
   "description": "Every Story. One Destination.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#090909",
-  "theme_color": "#E50914",
+  "theme_color": "#7C3AED",
   "icons": [
     {
       "src": "/icons/icon-192.png",

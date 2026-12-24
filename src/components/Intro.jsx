@@ -27,7 +27,7 @@ const SOUND_START_WINDOW = 8
 const STRIPES = [
   [2.6, '#8f0d16', 0],
   [1.4, '#c40f1d', 0.05],
-  [3.4, '#e50914', 0.02],
+  [3.4, '#7C3AED', 0.02],
   [1.8, '#f43f2a', 0.08],
   [2.4, '#ff6a1f', 0.04],
   [1.3, '#ff8a00', 0.1],
@@ -45,7 +45,7 @@ const STRIPES = [
   [1.4, '#c026d3', 0.09],
   [3.0, '#e0218a', 0.02],
   [1.7, '#f43f5e', 0.06],
-  [2.6, '#e50914', 0.04],
+  [2.6, '#7C3AED', 0.04],
   [1.5, '#ff7847', 0.08],
   [2.1, '#ffb300', 0.05],
   [1.6, '#12b76a', 0.07],
@@ -64,7 +64,7 @@ function EmblemArt() {
       <path
         d="M140 18 264 291h-54l-70-158-70 158H16L140 18Zm-22 174h44l-22-50-22 50Z"
         fillRule="evenodd"
-        fill="#e50914"
+        fill="#7C3AED"
       />
     </svg>
   )
@@ -89,7 +89,7 @@ function teardownSoundSession(session) {
   window.clearTimeout(session.teardownTimer)
   if (session.controller) {
     session.controller.close().catch(error => {
-      console.error('Unable to close AFLIX intro audio:', error)
+      console.error('Unable to close ALPHAPLAY intro audio:', error)
     })
   }
 }
@@ -136,7 +136,7 @@ async function startSessionSound(session, userInitiated) {
     }
   } catch (error) {
     if (soundSession === session) {
-      console.error('Unable to load AFLIX intro sound:', error)
+      console.error('Unable to load ALPHAPLAY intro sound:', error)
       setSessionStatus(session, 'unavailable')
     }
   } finally {
@@ -162,7 +162,7 @@ function getSoundSession() {
   try {
     session.controller = createStingSoundController()
   } catch (error) {
-    console.error('Unable to initialize AFLIX intro sound:', error)
+    console.error('Unable to initialize ALPHAPLAY intro sound:', error)
     session.status = 'unavailable'
   }
 
@@ -239,7 +239,7 @@ export default function Intro({ onComplete }) {
       className={`${styles.overlay} ${exiting ? styles.exiting : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="AFLIX"
+      aria-label="ALPHAPLAY"
     >
       <div className={styles.stage}>
         <div className={styles.stripes} aria-hidden="true">
@@ -263,7 +263,7 @@ export default function Intro({ onComplete }) {
       {soundStatus === 'blocked' && (
         <p className={styles.soundHint}>Tap for sound</p>
       )}
-      <span className={styles.srOnly}>AFLIX</span>
+      <span className={styles.srOnly}>ALPHAPLAY</span>
     </div>
   )
 }

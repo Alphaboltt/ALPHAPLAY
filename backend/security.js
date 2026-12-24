@@ -1,10 +1,10 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 
-export const SESSION_COOKIE_NAME = 'aflix_session'
-export const CSRF_COOKIE_NAME = 'aflix_csrf'
+export const SESSION_COOKIE_NAME = 'alphaplay_session'
+export const CSRF_COOKIE_NAME = 'alphaplay_csrf'
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
-export const ADMIN_SESSION_COOKIE_NAME = 'aflix_admin_session'
-export const ADMIN_CSRF_COOKIE_NAME = 'aflix_admin_csrf'
+export const ADMIN_SESSION_COOKIE_NAME = 'alphaplay_admin_session'
+export const ADMIN_CSRF_COOKIE_NAME = 'alphaplay_admin_csrf'
 export const ADMIN_SESSION_TTL_MS = 30 * 60 * 1000
 const SESSION_TOKEN_BYTES = 32
 

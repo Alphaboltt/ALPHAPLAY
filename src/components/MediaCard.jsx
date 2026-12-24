@@ -2,6 +2,7 @@ import React from 'react'
 import { posterUrl, formatRating, getYear } from '../lib/api.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
 import { useHoverTrailerPreview } from './useHoverTrailerPreview.js'
+import { isComingSoon } from '../lib/catalogQuality.js'
 import styles from './MediaCard.module.css'
 
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780'
@@ -15,6 +16,7 @@ export default function MediaCard({
   item,
   type = 'movie',
   onClick,
+  onPlay,
   selected,
   variant = 'grid',
   isSaved = false,
@@ -72,6 +74,13 @@ export default function MediaCard({
           )}
           {badge === 'top10' && <span className={styles.topBadge}>TOP 10</span>}
           {badge === 'recently-added' && <span className={styles.recentBadge}>Recently added</span>}
+          {isComingSoon(item) && <span className={styles.comingSoonBadge}>Coming soon</span>}
+          {isRow && (
+            <span className={styles.rowLabel}>
+              <span className={styles.rowTitle}>{title}</span>
+              <span className={styles.rowMeta}>{[year, rating ? `★ ${rating}` : '', isTV ? 'TV Series' : 'Movie'].filter(Boolean).join(' · ')}</span>
+            </span>
+          )}
         </div>
         {!isRow && (
           <div className={styles.info}>
@@ -84,6 +93,28 @@ export default function MediaCard({
           </div>
         )}
       </button>
+      {isRow && (
+        <span className={styles.hoverActions}>
+          <button
+            type="button"
+            className={styles.playButton}
+            onClick={() => (onPlay ? onPlay(item) : onClick(item))}
+            aria-label={`Play ${title}`}
+            title="Play"
+          >
+            <span aria-hidden="true">▶</span>
+          </button>
+          <button
+            type="button"
+            className={styles.infoButton}
+            onClick={() => onClick(item)}
+            aria-label={`More info about ${title}`}
+            title="More Info"
+          >
+            <span aria-hidden="true">ⓘ</span>
+          </button>
+        </span>
+      )}
       {onToggleList && (
         <button
           type="button"

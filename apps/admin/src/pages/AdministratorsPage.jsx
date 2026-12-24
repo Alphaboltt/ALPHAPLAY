@@ -54,7 +54,7 @@ function Dialog({ title, children, onClose, wide = false }) {
       >
         <div className="movie-dialog-heading">
           <div>
-            <span className="eyebrow">AFLIX ACCESS CONTROL</span>
+            <span className="eyebrow">ALPHAPLAY ACCESS CONTROL</span>
             <h2 id="admin-dialog-title">{title}</h2>
           </div>
           <button className="movie-icon-button" type="button" aria-label="Close dialog" onClick={onClose}>×</button>
@@ -260,7 +260,7 @@ export default function AdministratorsPage() {
           <h2>{error ? 'Administrators unavailable' : 'No administrators found'}</h2>
           <p>{error
             ? 'The administrator list could not be loaded. Check your administrator session and try again.'
-            : 'No AFLIX account currently holds the administrator role.'}</p>
+            : 'No ALPHAPLAY account currently holds the administrator role.'}</p>
         </div>
       ) : (
         <>
@@ -344,7 +344,7 @@ export default function AdministratorsPage() {
       <div className="user-picker">
         <div className="user-picker-heading">
           <h2>Promote a member</h2>
-          <p>Search existing AFLIX accounts by email and grant administrator access.</p>
+          <p>Search existing ALPHAPLAY accounts by email and grant administrator access.</p>
         </div>
         <label className="movies-search">
           <span aria-hidden="true">⌕</span>
@@ -360,7 +360,7 @@ export default function AdministratorsPage() {
         {pickerLoading ? (
           <p className="user-picker-empty">Searching members…</p>
         ) : pickerSearched && pickerResults.length === 0 ? (
-          <p className="user-picker-empty">No matching members. Only existing AFLIX accounts can be promoted.</p>
+          <p className="user-picker-empty">No matching members. Only existing ALPHAPLAY accounts can be promoted.</p>
         ) : pickerResults.length > 0 ? (
           <div className="user-picker-results">
             {pickerResults.map(member => (
@@ -428,7 +428,7 @@ export default function AdministratorsPage() {
         <Dialog title="Demote to user?" onClose={() => busyId === null && setDialog(null)}>
           <div className="movie-archive-copy">
             <p><strong>{dialog.user.email}</strong> will lose administrator access to this console immediately.</p>
-            <p>Their AFLIX account, profile, watchlist, and activity are kept. They can be promoted again at any time.</p>
+            <p>Their ALPHAPLAY account, profile, watchlist, and activity are kept. They can be promoted again at any time.</p>
           </div>
           <div className="movie-dialog-actions">
             <button className="admin-secondary-button" type="button" disabled={busyId === dialog.user.id} onClick={() => setDialog(null)}>Cancel</button>
@@ -452,7 +452,7 @@ export default function AdministratorsPage() {
         <Dialog title="Promote to administrator?" onClose={() => busyId === null && setDialog(null)}>
           <div className="movie-archive-copy">
             <p><strong>{dialog.user.email}</strong> will gain full administrator access to this console.</p>
-            <p>Administrators can manage the catalogue and every AFLIX account. Only promote people you trust.</p>
+            <p>Administrators can manage the catalogue and every ALPHAPLAY account. Only promote people you trust.</p>
           </div>
           <div className="movie-dialog-actions">
             <button className="admin-secondary-button" type="button" disabled={busyId === dialog.user.id} onClick={() => setDialog(null)}>Cancel</button>

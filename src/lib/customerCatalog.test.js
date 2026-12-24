@@ -61,7 +61,7 @@ test('lists and featured helpers retain the public catalogue response shape and 
   assert.equal(customerCatalogSortOptions.movies.some(item => ['rating', 'popularity'].includes(item.value)), false)
 })
 
-test('lists recently added published titles from the dedicated AFLIX catalogue endpoint', async () => {
+test('lists recently added published titles from the dedicated ALPHAPLAY catalogue endpoint', async () => {
   const calls = []
   globalThis.fetch = async (url, options) => {
     calls.push({ url: new URL(url, 'http://localhost'), options })

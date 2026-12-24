@@ -26,7 +26,7 @@ test('offers iOS installation guidance only in Safari and prompt support elsewhe
 })
 
 test('allows caching only same-origin safe GET requests outside API and admin paths', () => {
-  const origin = 'https://aflix.example'
+  const origin = 'https://alphaplay.example'
   assert.equal(canCachePwaRequest({ url: `${origin}/assets/app.js`, origin }), true)
   assert.equal(canCachePwaRequest({ url: `${origin}/api/auth/me`, origin }), false)
   assert.equal(canCachePwaRequest({ url: `${origin}/api/library`, origin }), false)
@@ -35,16 +35,16 @@ test('allows caching only same-origin safe GET requests outside API and admin pa
   assert.equal(canCachePwaRequest({ method: 'POST', url: `${origin}/api/auth/logout`, origin }), false)
 })
 
-test('manifest declares a standalone AFLIX app and real correctly-sized PNG icons', async () => {
+test('manifest declares a standalone ALPHAPLAY app and real correctly-sized PNG icons', async () => {
   const manifest = JSON.parse(await readFile(resolve(projectRoot, 'public', 'manifest.webmanifest'), 'utf8'))
-  assert.equal(manifest.name, 'AFLIX')
-  assert.equal(manifest.short_name, 'AFLIX')
+  assert.equal(manifest.name, 'ALPHAPLAY')
+  assert.equal(manifest.short_name, 'ALPHAPLAY')
   assert.equal(manifest.description, 'Every Story. One Destination.')
   assert.equal(manifest.start_url, '/')
   assert.equal(manifest.scope, '/')
   assert.equal(manifest.display, 'standalone')
   assert.equal(manifest.background_color, '#090909')
-  assert.equal(manifest.theme_color, '#E50914')
+  assert.equal(manifest.theme_color, '#7C3AED')
   assert.equal(manifest.orientation, 'any')
 
   for (const icon of manifest.icons) {

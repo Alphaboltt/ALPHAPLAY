@@ -11,7 +11,7 @@
   --admin-panel: #111;
   --admin-panel-raised: #151515;
   --admin-border: rgba(255, 255, 255, 0.075);
-  --admin-red: #e50914;
+  --admin-red: #7C3AED;
   --admin-text: #fff;
   --admin-muted: #a3a3a3;
   --admin-dim: #686868;
@@ -28,7 +28,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 2px solid var(--admin-red);
   outline-offset: 3px;
 }
-::selection { color: #fff; background: rgba(229, 9, 20, .4); }
+::selection { color: #fff; background: rgba(124, 58, 237, .4); }
 
 .admin-app { min-height: 100vh; color: var(--admin-text); }
 .sidebar {
@@ -52,7 +52,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   place-items: center;
   border-radius: 11px;
   background: var(--admin-red);
-  box-shadow: 0 6px 20px rgba(229, 9, 20, .23);
+  box-shadow: 0 6px 20px rgba(124, 58, 237, .23);
   font: 800 24px/1 Manrope, sans-serif;
 }
 .brand-copy { display: flex; flex-direction: column; gap: 1px; }
@@ -298,7 +298,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .growth-point { fill: #171111; stroke: #ef4a52; stroke-width: 1.7; }
 .chart-x-labels { grid-column: 2; display: flex; justify-content: space-between; color: #606060; font-size: 7px; }
 .engagement-content { display: flex; align-items: center; justify-content: space-around; gap: 15px; padding: 22px 4px 15px; }
-.engagement-donut { display: grid; width: 116px; height: 116px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: conic-gradient(#e50914 0 64%, #642126 64% 100%); }
+.engagement-donut { display: grid; width: 116px; height: 116px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: conic-gradient(#7C3AED 0 64%, #642126 64% 100%); }
 .engagement-donut > div { display: flex; width: 82px; height: 82px; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: #101010; }
 .engagement-donut strong { font: 700 18px Manrope, sans-serif; }
 .engagement-donut span { margin-top: 2px; color: #777; font-size: 7px; }
@@ -306,7 +306,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .engagement-legend > div { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 6px; color: #929292; font-size: 8px; }
 .engagement-legend strong { color: #ddd; font-size: 9px; }
 .legend-swatch { width: 6px; height: 6px; border-radius: 2px; }
-.movie-swatch { background: #e50914; }
+.movie-swatch { background: #7C3AED; }
 .tv-swatch { background: #642126; }
 .engagement-footnote { padding-top: 10px; border-top: 1px solid var(--admin-border); color: #686868; font-size: 7px; text-align: center; }
 .activity-heading { margin-top: 28px; }
@@ -390,7 +390,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   cursor: pointer;
   transition: background 160ms ease, border-color 160ms ease, transform 160ms ease, opacity 160ms ease;
 }
-.admin-primary-button { border-color: #e50914; background: #e50914; color: #fff; }
+.admin-primary-button { border-color: #7C3AED; background: #7C3AED; color: #fff; }
 .admin-primary-button:hover:not(:disabled) { transform: translateY(-1px); border-color: #ff2933; background: #f2141f; }
 .admin-secondary-button { border-color: #333; background: #151515; color: #c9c9c9; }
 .admin-secondary-button:hover:not(:disabled) { border-color: #555; background: #1b1b1b; color: #fff; }
@@ -662,7 +662,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .user-self-note { padding: 6px 8px; color: #777; font-size: 8px; line-height: 1.5; }
 .user-solo-note { margin-bottom: 13px; }
 .user-confirm-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; color: #a5a5a5; font-size: 9px; line-height: 1.55; cursor: pointer; }
-.user-confirm-check input { margin-top: 1px; accent-color: #e50914; }
+.user-confirm-check input { margin-top: 1px; accent-color: #7C3AED; }
 .user-detail-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
 .user-detail-title { display: grid; min-width: 0; gap: 6px; }
 .user-detail-title strong { color: #ececec; font: 600 14px Manrope, sans-serif; overflow-wrap: anywhere; }

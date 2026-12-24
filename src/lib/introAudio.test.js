@@ -63,9 +63,9 @@ function createAudioContextClass({ allowResume = false } = {}) {
   return { AudioContextClass: MockAudioContext, state }
 }
 
-describe('AFLIX intro audio', () => {
+describe('ALPHAPLAY intro audio', () => {
   it('ships a compact, valid stereo PCM WAV asset', async () => {
-    const audioUrl = new URL('../../public/audio/aflix-intro.wav', import.meta.url)
+    const audioUrl = new URL('../../public/audio/alphaplay-intro.wav', import.meta.url)
     const audioFile = await readFile(fileURLToPath(audioUrl))
 
     assert.equal(audioFile.toString('ascii', 0, 4), 'RIFF')

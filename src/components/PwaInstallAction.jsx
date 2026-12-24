@@ -63,7 +63,7 @@ export default function PwaInstallAction() {
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 15v4h14v-4" />
         </svg>
-        <span>Install AFLIX</span>
+        <span>Install ALPHAPLAY</span>
       </button>
       {showIosGuide && (
         <div className={styles.guideBackdrop} onMouseDown={event => {
@@ -78,12 +78,12 @@ export default function PwaInstallAction() {
             >
               ×
             </button>
-            <p className={styles.eyebrow}>AFLIX for iPhone and iPad</p>
-            <h2 id="ios-install-title">Add AFLIX to your Home Screen</h2>
+            <p className={styles.eyebrow}>ALPHAPLAY for iPhone and iPad</p>
+            <h2 id="ios-install-title">Add ALPHAPLAY to your Home Screen</h2>
             <ol>
               <li>Tap the Share button <span aria-label="Share">↑</span> in Safari.</li>
               <li>Scroll down and choose <strong>Add to Home Screen</strong>.</li>
-              <li>Tap <strong>Add</strong> to install AFLIX.</li>
+              <li>Tap <strong>Add</strong> to install ALPHAPLAY.</li>
             </ol>
             <p className={styles.note}>This option is available in Safari. Other iOS browsers may not offer Home Screen installation.</p>
           </section>

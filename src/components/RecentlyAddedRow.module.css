@@ -1,5 +1,5 @@
 .section {
-  margin: 2.8rem 0 3.2rem;
+  margin: 0 0 1.35rem;
 }
 
 .heading {
@@ -12,7 +12,7 @@
 
 .heading h2 {
   color: #fff;
-  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  font-size: 1.06rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -21,8 +21,10 @@
   max-width: 720px;
   padding: 1rem 1.1rem;
   border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 6px;
-  background: rgba(12, 18, 32, 0.72);
+  border-radius: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
   color: var(--text-muted);
   font-size: 0.86rem;
   line-height: 1.6;
@@ -40,7 +42,7 @@
 
 .state button:hover {
   border-color: var(--accent);
-  background: rgba(229, 9, 20, 0.18);
+  background: rgba(124, 58, 237, 0.18);
 }
 
 @media (max-width: 700px) {

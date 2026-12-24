@@ -67,7 +67,7 @@ function Dialog({ title, children, onClose, wide = false }) {
       >
         <div className="movie-dialog-heading">
           <div>
-            <span className="eyebrow">AFLIX CATALOGUE</span>
+            <span className="eyebrow">ALPHAPLAY CATALOGUE</span>
             <h2 id="tv-dialog-title">{title}</h2>
           </div>
           <button className="movie-icon-button" type="button" aria-label="Close dialog" onClick={onClose}>×</button>
@@ -315,7 +315,7 @@ export default function TVSeriesPage() {
         <div>
           <div className="eyebrow">CATALOG MANAGEMENT</div>
           <h1>TV Series</h1>
-          <p>Manage AFLIX series visibility and featured selections.</p>
+          <p>Manage ALPHAPLAY series visibility and featured selections.</p>
         </div>
         <button className="admin-primary-button" type="button" onClick={() => {
           setError('')
@@ -333,7 +333,7 @@ export default function TVSeriesPage() {
           <span className="movies-total-mark" aria-hidden="true">TV</span>
           <span><strong>{loading && pagination.total === 0 ? '—' : pagination.total.toLocaleString()}</strong><small>catalogue series</small></span>
         </div>
-        <span className="movies-source-note"><span /> TMDB metadata · AFLIX-managed settings</span>
+        <span className="movies-source-note"><span /> TMDB metadata · ALPHAPLAY-managed settings</span>
       </div>
 
       {error && <div className="admin-feedback admin-feedback-error" role="alert">{error}</div>}
@@ -406,7 +406,7 @@ export default function TVSeriesPage() {
             ? 'The catalogue could not be loaded. Check your administrator session and try again.'
             : (hasFilters
               ? 'Try adjusting your search or filters.'
-              : 'Import a TV series from TMDB to create its AFLIX catalogue entry.')}</p>
+              : 'Import a TV series from TMDB to create its ALPHAPLAY catalogue entry.')}</p>
           {!error && hasFilters
             ? <button className="admin-secondary-button" type="button" onClick={clearFilters}>Clear filters</button>
             : !error && <button className="admin-primary-button" type="button" onClick={() => setDialog({ type: 'import' })}>＋ Import TV series</button>}

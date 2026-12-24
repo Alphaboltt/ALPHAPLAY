@@ -1,12 +1,12 @@
-const CACHE_PREFIX = 'aflix-shell-'
-const CACHE_NAME = `${CACHE_PREFIX}__AFLIX_BUILD_ID__`
+const CACHE_PREFIX = 'alphaplay-shell-'
+const CACHE_NAME = `${CACHE_PREFIX}__ALPHAPLAY_BUILD_ID__`
 const OFFLINE_URL = '/offline.html'
 const CORE_URLS = [
   '/',
   OFFLINE_URL,
   '/manifest.webmanifest',
   '/favicon.svg',
-  '/audio/aflix-intro.wav',
+  '/audio/alphaplay-intro.wav',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-192.png',
@@ -23,7 +23,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME)
     const shellResponse = await fetch('/', { cache: 'reload' })
-    if (!shellResponse.ok) throw new Error('Unable to precache the AFLIX application shell.')
+    if (!shellResponse.ok) throw new Error('Unable to precache the ALPHAPLAY application shell.')
     await cache.put('/', shellResponse.clone())
     const html = await shellResponse.text()
     const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)]

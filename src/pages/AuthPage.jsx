@@ -84,8 +84,8 @@ export default function AuthPage({ initialMode = 'login', onBrowse, onForgotPass
         <h1 id="auth-title">{registering ? 'Create your account' : 'Welcome back'}</h1>
         <p className={styles.description}>
           {registering
-            ? 'Join AFLIX and make your next story easier to find.'
-            : 'Sign in to your AFLIX account.'}
+            ? 'Join ALPHAPLAY and make your next story easier to find.'
+            : 'Sign in to your ALPHAPLAY account.'}
         </p>
 
         {success && <p className={styles.success} role="status">{success}</p>}
@@ -167,7 +167,7 @@ export default function AuthPage({ initialMode = 'login', onBrowse, onForgotPass
         </form>
 
         <p className={styles.switchMode}>
-          {registering ? 'Already have an account?' : 'New to AFLIX?'}{' '}
+          {registering ? 'Already have an account?' : 'New to ALPHAPLAY?'}{' '}
           <button
             type="button"
             onClick={() => changeMode(registering ? 'login' : 'register')}

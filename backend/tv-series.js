@@ -364,7 +364,7 @@ export function createTVSeriesRouter({
       const result = await prisma.$transaction(async tx => {
         const existing = await tx.tVCatalogEntry.findUnique({ where: { tmdbId } })
         if (existing && existing.status !== 'ARCHIVED') {
-          throw new RequestError(409, 'This TV series is already in the AFLIX catalogue.')
+          throw new RequestError(409, 'This TV series is already in the ALPHAPLAY catalogue.')
         }
 
         const beforeSettings = existing ? snapshotSettings(existing) : null
@@ -406,7 +406,7 @@ export function createTVSeriesRouter({
       response.status(result.restored ? 200 : 201).json(result)
     } catch (error) {
       if (error?.code === 'P2002') {
-        return response.status(409).json({ error: 'This TV series is already in the AFLIX catalogue.' })
+        return response.status(409).json({ error: 'This TV series is already in the ALPHAPLAY catalogue.' })
       }
       next(error)
     }

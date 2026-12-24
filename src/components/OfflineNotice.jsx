@@ -19,7 +19,7 @@ export default function OfflineNotice() {
   return (
     <div className={styles.notice} role="status" aria-live="polite">
       <span className={styles.dot} aria-hidden="true" />
-      <span>You’re offline. AFLIX needs an internet connection to browse and stream.</span>
+      <span>You’re offline. ALPHAPLAY needs an internet connection to browse and stream.</span>
     </div>
   )
 }

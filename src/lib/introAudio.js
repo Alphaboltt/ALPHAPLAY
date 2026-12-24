@@ -1,9 +1,9 @@
-export const INTRO_SOUND_URL = '/audio/aflix-intro.wav'
-export const INTRO_SOUND_PREFERENCE_KEY = 'aflix-intro-muted'
+export const INTRO_SOUND_URL = '/audio/alphaplay-intro.wav'
+export const INTRO_SOUND_PREFERENCE_KEY = 'alphaplay-intro-muted'
 const INTRO_SOUND_GAIN = 0.68
 
 function reportStorageFailure(error) {
-  console.warn('AFLIX intro sound preference could not be saved.', error)
+  console.warn('ALPHAPLAY intro sound preference could not be saved.', error)
 }
 
 export function readIntroSoundMuted(storage) {
@@ -47,7 +47,7 @@ export function createIntroAudioController({
         credentials: 'same-origin',
         cache: 'force-cache',
       }).then(response => {
-        if (!response.ok) throw new Error('The AFLIX intro sound could not be loaded.')
+        if (!response.ok) throw new Error('The ALPHAPLAY intro sound could not be loaded.')
         return response.arrayBuffer()
       }).then(audioData => context.decodeAudioData(audioData))
     }
@@ -55,7 +55,7 @@ export function createIntroAudioController({
   }
 
   function play(buffer, offsetSeconds) {
-    if (disposed) throw new Error('The AFLIX intro sound is no longer available.')
+    if (disposed) throw new Error('The ALPHAPLAY intro sound is no longer available.')
     if (source) return true
     const offset = Math.max(0, Math.min(offsetSeconds, buffer.duration))
     if (offset >= buffer.duration) return false
@@ -96,7 +96,7 @@ export function createIntroAudioController({
   }
 
   async function unlockAndPlay(getOffsetSeconds = () => 0) {
-    if (disposed) throw new Error('The AFLIX intro sound is no longer available.')
+    if (disposed) throw new Error('The ALPHAPLAY intro sound is no longer available.')
     const resume = context.resume()
     const buffer = await load()
     await resume

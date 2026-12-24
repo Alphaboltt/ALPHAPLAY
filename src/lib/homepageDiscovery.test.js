@@ -14,6 +14,17 @@ function fixture(overrides = {}) {
         ],
       }
     },
+    async topRatedMovies(page) {
+      calls.push(['topRatedMovies', page])
+      return { results: [
+        { id: 12, title: 'Higher-rated movie', vote_average: 8.4 },
+        { id: 11, title: 'Trending movie', vote_average: 7.1 },
+      ] }
+    },
+    async discoverMovies(params) {
+      calls.push(['discoverMovies', params.genre])
+      return { results: [{ id: 1000 + params.genre, title: `Genre ${params.genre}` }] }
+    },
     async trendingTV(page) {
       calls.push(['trendingTV', page])
       return { results: [{ id: 22, name: 'Trending series', media_type: 'tv' }] }
@@ -23,7 +34,7 @@ function fixture(overrides = {}) {
   const catalogApi = {
     async listRecentlyAdded(limit) {
       calls.push(['listRecentlyAdded', limit])
-      return [{ id: 33, title: 'Newest AFLIX catalogue title' }]
+      return [{ id: 33, title: 'Newest ALPHAPLAY catalogue title' }]
     },
     async getFeaturedMovies(limit) {
       calls.push(['getFeaturedMovies', limit])
@@ -34,7 +45,7 @@ function fixture(overrides = {}) {
   return { calls, discoveryApi, catalogApi }
 }
 
-test('loads the original TMDB trending homepage rows and ranks top-rated from fetched movies', async () => {
+test('loads TMDB trending, real top-rated and genre homepage rows', async () => {
   const { calls, discoveryApi, catalogApi } = fixture()
   const result = await loadHomepageDiscovery({ discoveryApi, catalogApi })
 
@@ -44,11 +55,13 @@ test('loads the original TMDB trending homepage rows and ranks top-rated from fe
   assert.deepEqual(result.trendingTV.map(item => item.id), [22])
   assert.deepEqual(result.recentlyAdded.map(item => item.id), [33])
   assert.deepEqual(result.errors, { movies: '', tvSeries: '', recentlyAdded: '', featured: '' })
-  assert.deepEqual(calls, [
+  assert.equal(result.genreRows.length, 8)
+  assert.deepEqual(calls.slice(0, 5), [
     ['trendingMovies', 1],
     ['trendingTV', 1],
     ['listRecentlyAdded', 20],
     ['getFeaturedMovies', 5],
+    ['topRatedMovies', 1],
   ])
 })
 
@@ -62,7 +75,7 @@ test('keeps successful homepage rows available when one TMDB request fails', asy
 
   assert.deepEqual(result.heroMovies, [])
   assert.deepEqual(result.trendingMovies, [])
-  assert.deepEqual(result.topRatedMovies, [])
+  assert.deepEqual(result.topRatedMovies.map(item => item.id), [12, 11])
   assert.equal(result.errors.movies, 'Movies unavailable')
   assert.deepEqual(result.trendingTV.map(item => item.id), [22])
   assert.deepEqual(result.recentlyAdded.map(item => item.id), [33])
@@ -79,7 +92,7 @@ test('returns empty rows when TMDB has no trending titles', async () => {
 
   assert.deepEqual(result.heroMovies, [])
   assert.deepEqual(result.trendingMovies, [])
-  assert.deepEqual(result.topRatedMovies, [])
+  assert.deepEqual(result.topRatedMovies.map(item => item.id), [12, 11])
   assert.deepEqual(result.trendingTV, [])
   assert.deepEqual(result.recentlyAdded.map(item => item.id), [33])
   assert.deepEqual(result.errors, { movies: '', tvSeries: '', recentlyAdded: '', featured: '' })

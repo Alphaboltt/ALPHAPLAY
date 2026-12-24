@@ -163,12 +163,12 @@ describe('Automated re-engagement cron endpoint', () => {
       assert.equal(message.siteUrl, CLIENT_ORIGIN)
     }
     const first = sent.find(message => message.to === 'first@example.com')
-    assert.equal(first.subject, 'We miss you on AFLIX')
+    assert.equal(first.subject, 'We miss you on ALPHAPLAY')
     assert.equal(first.name, 'First Window')
     const never = sent.find(message => message.to === 'never@example.com')
-    assert.equal(never.subject, 'We miss you on AFLIX')
+    assert.equal(never.subject, 'We miss you on ALPHAPLAY')
     const followUp = sent.find(message => message.to === 'followup@example.com')
-    assert.equal(followUp.subject, 'A friendly hello from AFLIX')
+    assert.equal(followUp.subject, 'A friendly hello from ALPHAPLAY')
     assert.equal(followUp.name, null)
   })
 

@@ -8,10 +8,10 @@ export const MAX_REENGAGEMENT_RECIPIENTS = 200
 export const FIRST_WINDOW = { startDays: 3, endDays: 4 }
 export const FOLLOW_UP_WINDOW = { startDays: 10, endDays: 11 }
 
-export const DEFAULT_REENGAGEMENT_SUBJECT = 'We miss you on AFLIX'
-export const DEFAULT_REENGAGEMENT_MESSAGE = "It's been a few days since you last stopped by AFLIX. We've been adding new movies and series, and your next watch is waiting whenever you're ready. Come by and say hello — we'd love to see you."
-export const DEFAULT_REENGAGEMENT_FOLLOWUP_SUBJECT = 'A friendly hello from AFLIX'
-export const DEFAULT_REENGAGEMENT_FOLLOWUP_MESSAGE = "Just a quick hello — it's been a little while since your last visit to AFLIX. Everything is right where you left it, and there are some new additions we think you'll enjoy. Drop in whenever you have a moment."
+export const DEFAULT_REENGAGEMENT_SUBJECT = 'We miss you on ALPHAPLAY'
+export const DEFAULT_REENGAGEMENT_MESSAGE = "It's been a few days since you last stopped by ALPHAPLAY. We've been adding new movies and series, and your next watch is waiting whenever you're ready. Come by and say hello — we'd love to see you."
+export const DEFAULT_REENGAGEMENT_FOLLOWUP_SUBJECT = 'A friendly hello from ALPHAPLAY'
+export const DEFAULT_REENGAGEMENT_FOLLOWUP_MESSAGE = "Just a quick hello — it's been a little while since your last visit to ALPHAPLAY. Everything is right where you left it, and there are some new additions we think you'll enjoy. Drop in whenever you have a moment."
 
 const INACTIVE_USER_SELECT = {
   id: true,

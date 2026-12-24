@@ -10,7 +10,7 @@ import {
 const MEDIA_TYPES = new Set(['MOVIE', 'TV'])
 const MAX_RECENT_ACTIVITY = 100
 const MAX_TMDB_ID = 2_147_483_647
-const LIBRARY_CSRF_COOKIE_NAME = 'aflix_library_csrf'
+const LIBRARY_CSRF_COOKIE_NAME = 'alphaplay_library_csrf'
 const ALLOWED_WATCHLIST_FIELDS = new Set(['mediaType', 'tmdbId', 'title', 'posterPath'])
 const ALLOWED_ACTIVITY_FIELDS = new Set([
   ...ALLOWED_WATCHLIST_FIELDS,

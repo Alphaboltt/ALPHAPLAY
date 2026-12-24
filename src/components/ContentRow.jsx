@@ -7,6 +7,7 @@ export default function ContentRow({
   items,
   selectedId,
   onSelect,
+  onPlay,
   type = 'movie',
   savedItems,
   onToggleList,
@@ -44,6 +45,7 @@ export default function ContentRow({
             type={item.media_type === 'tv' ? 'tv' : type}
             variant="row"
             onClick={onSelect}
+            onPlay={onPlay}
             selected={item.id === selectedId}
             isSaved={savedItems?.has(`${item.media_type === 'tv' ? 'TV' : 'MOVIE'}:${item.id}`)}
             onToggleList={onToggleList}

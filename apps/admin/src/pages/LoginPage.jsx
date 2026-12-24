@@ -38,9 +38,9 @@ export default function LoginPage({ restoreError = '' }) {
 
   return (
     <main className="login-screen">
-      <Link className="login-brand" to="/overview" aria-label="AFLIX Admin">
+      <Link className="login-brand" to="/overview" aria-label="ALPHAPLAY Admin">
         <span className="brand-mark">A</span>
-        <span className="brand-name">AFLIX</span>
+        <span className="brand-name">ALPHAPLAY</span>
         <span className="login-brand-divider" />
         <span className="login-brand-caption">ADMIN</span>
       </Link>
@@ -48,7 +48,7 @@ export default function LoginPage({ restoreError = '' }) {
         <div className="login-emblem" aria-hidden="true">A</div>
         <span className="eyebrow">RESTRICTED ACCESS</span>
         <h1>Admin sign in</h1>
-        <p className="login-description">Sign in to access the AFLIX administration workspace.</p>
+        <p className="login-description">Sign in to access the ALPHAPLAY administration workspace.</p>
         <form className="login-form" onSubmit={handleSubmit}>
           <label htmlFor="admin-email">Email address</label>
           <input
@@ -81,7 +81,7 @@ export default function LoginPage({ restoreError = '' }) {
         )}
         <div className="login-security"><span className="secure-dot" /> Secure administrator access</div>
       </section>
-      <p className="login-footer">AFLIX ADMIN <span>·</span> EVERY STORY. ONE DESTINATION.</p>
+      <p className="login-footer">ALPHAPLAY ADMIN <span>·</span> EVERY STORY. ONE DESTINATION.</p>
     </main>
   )
 }

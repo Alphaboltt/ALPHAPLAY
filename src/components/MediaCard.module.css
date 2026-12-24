@@ -2,10 +2,11 @@
   position: relative;
   display: block;
   min-width: 0;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
   overflow: hidden;
-  background: var(--bg-card);
+  background: var(--glass-bg-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   color: inherit;
   transition: border-color var(--transition-standard), transform var(--transition-standard), box-shadow var(--transition-standard);
   animation: fadeIn 0.35s ease both;
@@ -17,15 +18,15 @@
 }
 
 .card:hover {
-  z-index: 1;
-  border-color: rgba(229, 9, 20, 0.65);
-  transform: translateY(-4px) scale(1.025);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(229, 9, 20, 0.12);
+  z-index: 2;
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: var(--glass-highlight), 0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
 .card.selected {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(229, 9, 20, 0.3);
+  border-color: var(--accent-hover);
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.4);
 }
 
 .cardMain {
@@ -42,33 +43,38 @@
 
 .listButton {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: 8px;
   right: 8px;
   display: grid;
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--glass-border);
   border-radius: 50%;
-  background: rgba(9, 9, 9, 0.82);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
   color: white;
-  font-size: 1.2rem;
-  font-weight: 750;
+  font-size: 1.15rem;
+  font-weight: 700;
   opacity: 0;
-  transition: opacity var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+  transform: scale(0.9);
+  transition: opacity var(--transition-fast), transform var(--transition-fast), background var(--transition-fast);
 }
 
 .card:hover .listButton,
+.card:focus-within .listButton,
 .listButton:focus-visible,
 .listButton.saved {
   opacity: 1;
+  transform: scale(1);
 }
 
 .listButton:hover,
 .listButton.saved {
-  border-color: var(--accent);
-  background: var(--accent);
+  background: rgba(124, 58, 237, 0.85);
 }
 
 .listButton:disabled {
@@ -87,26 +93,12 @@
   justify-content: center;
 }
 
-.poster::after {
-  position: absolute;
-  inset: 45% 0 0;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.5), transparent);
-  content: "";
-  pointer-events: none;
-  opacity: 0.35;
-  transition: opacity var(--transition-standard);
-}
-
-.card:hover .poster::after {
-  opacity: 0.8;
-}
-
 .poster img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.35s ease;
+  transition: transform 0.4s ease;
 }
 
 .card:hover .poster img {
@@ -120,15 +112,17 @@
 }
 
 .info {
-  min-height: 59px;
-  padding: 9px 10px 10px;
+  min-height: 56px;
+  padding: 9px 11px 10px;
   position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
 }
 
 .rating {
   float: right;
   margin-left: 0.3rem;
   font-size: 0.68rem;
+  font-weight: 700;
   color: var(--amber);
   margin-top: 1px;
 }
@@ -136,10 +130,11 @@
 .mediaTypeBadge {
   display: inline-block;
   margin: 0 0 0.3rem;
-  padding: 0.16rem 0.38rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 3px;
-  color: #c9c9c9;
+  padding: 0.16rem 0.42rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg-soft);
+  color: #e4e4ea;
   font-size: 0.58rem;
   font-weight: 750;
   letter-spacing: 0.06em;
@@ -148,9 +143,9 @@
 }
 
 .title {
-  font-size: 0.79rem;
+  font-size: 0.8rem;
   font-weight: 650;
-  color: #eee;
+  color: #f2f2f5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -163,23 +158,20 @@
   margin-top: 3px;
 }
 
+/* Dense landscape rail cards, 1Flow style. */
 .rowCard {
-  flex: 0 0 clamp(230px, 24vw, 292px);
+  flex: 0 0 clamp(208px, 18.6vw, 282px);
   scroll-snap-align: start;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
   overflow: visible;
+  box-shadow: none;
 }
 
 .rowCard:hover {
-  border-color: transparent;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
-}
-
-.rowCard .listButton {
-  top: 7px;
-  right: 7px;
+  transform: none;
+  box-shadow: none;
 }
 
 .landscape {
@@ -187,11 +179,14 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
   background: var(--bg-raised);
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.25, 1.15), box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .landscape img {
@@ -199,20 +194,136 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.35s ease;
 }
 
-.card:hover .landscape img {
-  transform: scale(1.05);
+@media (hover: hover) and (min-width: 701px) {
+  .rowCard:hover .landscape,
+  .rowCard:focus-within .landscape {
+    transform: scale(1.09) translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.32);
+    box-shadow: var(--glass-highlight), 0 24px 48px rgba(0, 0, 0, 0.65);
+  }
+
+  .rowCard:hover,
+  .rowCard:focus-within {
+    z-index: 6;
+  }
+}
+
+.rowCard.previewing {
+  z-index: 6;
+}
+
+.rowCard.previewing .landscape {
+  transform: scale(1.09) translateY(-3px);
+  box-shadow: var(--glass-highlight), 0 24px 48px rgba(0, 0, 0, 0.65);
+}
+
+.rowCard.previewing .topBadge,
+.rowCard.previewing .recentBadge {
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.rowLabel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 2px;
+  padding: 36px 12px 10px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+  pointer-events: none;
+  transition: padding-bottom 0.25s ease;
+}
+
+.rowTitle {
+  font-weight: 750;
+  font-size: 0.92rem;
+  line-height: 1.25;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rowMeta {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* Glass play/info actions revealed on hover, over the artwork. */
+.hoverActions {
+  position: absolute;
+  z-index: 3;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 0.45rem;
+  opacity: 0;
+  transform: translateY(6px) scale(0.94);
+  pointer-events: none;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.card:hover .hoverActions,
+.card:focus-within .hoverActions {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.card:hover .rowLabel,
+.card:focus-within .rowLabel {
+  padding-bottom: 52px;
+}
+
+.playButton,
+.infoButton {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.82rem;
+  line-height: 1;
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.playButton {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.95);
+  color: #0a0a0a;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.infoButton {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+  color: #fff;
+  font-size: 1rem;
+}
+
+.playButton:hover,
+.infoButton:hover {
+  transform: scale(1.1);
 }
 
 .topBadge {
   position: absolute;
   top: 8px;
   left: 8px;
-  padding: 0.22rem 0.45rem;
-  border-radius: 4px;
-  background: var(--accent);
+  padding: 0.22rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 7px;
+  background: rgba(124, 58, 237, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   color: #fff;
   font-size: 0.6rem;
   font-weight: 800;
@@ -222,63 +333,69 @@
 
 .recentBadge {
   position: absolute;
-  bottom: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.22rem 0.55rem;
+  top: 8px;
+  left: 8px;
+  padding: 0.24rem 0.55rem;
+  border: 1px solid var(--glass-border);
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
   color: #fff;
-  font-size: 0.6rem;
+  font-size: 0.62rem;
   font-weight: 750;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   line-height: 1.2;
   white-space: nowrap;
 }
 
-.rowCard:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* While a hover trailer preview plays, the card lifts and grows a little
-   more than a plain hover, Netflix-style. */
-.rowCard.previewing {
-  z-index: 6;
-  transform: translateY(-6px) scale(1.08);
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.62);
-}
-
-.rowCard.previewing .topBadge,
-.rowCard.previewing .recentBadge {
-  opacity: 0;
-  transition: opacity var(--transition-fast);
+.comingSoonBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 0.26rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(245, 197, 24, 0.94);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: #111;
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .cardMain:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+  border-radius: 12px;
 }
 
 @media (hover: none) {
   .listButton {
     opacity: 1;
+    transform: none;
+    width: 40px;
+    height: 40px;
   }
 
-  .listButton {
-    width: 44px;
-    height: 44px;
+  .hoverActions {
+    display: none;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .rowCard {
-    flex-basis: clamp(210px, 68vw, 260px);
+    flex-basis: clamp(196px, 62vw, 248px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .landscape,
+  .hoverActions,
+  .listButton {
     animation: none;
+    transition: none;
   }
 }

@@ -7,9 +7,10 @@ const MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 const MAX_PAGE = 500
 const MAX_ID = 2_147_483_647
 const SORTS = {
-  movies: new Set(['popularity.desc', 'vote_average.desc', 'primary_release_date.desc', 'primary_release_date.asc']),
-  tv: new Set(['popularity.desc', 'vote_average.desc', 'first_air_date.desc', 'first_air_date.asc']),
+  movies: new Set(['popularity.desc', 'vote_average.desc', 'primary_release_date.desc', 'primary_release_date.asc', 'original_title.asc', 'original_title.desc']),
+  tv: new Set(['popularity.desc', 'vote_average.desc', 'first_air_date.desc', 'first_air_date.asc', 'name.asc', 'name.desc']),
 }
+const LANGUAGES = new Set(['en','hi','es','fr','de','ja','ko','zh','it','pt','ru','ar','tr','th','id','vi','pl','nl','sv','da','yo','ha','ig'])
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -39,7 +40,7 @@ function parsePage(query) {
 }
 
 function parseDiscoverQuery(query, type) {
-  onlyFields(query, new Set(['page', 'genre', 'year', 'sort', 'query', 'rating']))
+  onlyFields(query, new Set(['page', 'genre', 'year', 'sort', 'query', 'rating', 'language']))
   const page = query.page === undefined ? 1 : integer(query.page, { max: MAX_PAGE })
   if (page === null) throw new RequestError(400, 'Page must be an integer between 1 and 500.')
 
@@ -68,6 +69,12 @@ function parseDiscoverQuery(query, type) {
       throw new RequestError(400, 'Minimum rating must be a number between 0 and 10.')
     }
     params.set('vote_average.gte', query.rating)
+  }
+  if (query.language !== undefined && query.language !== '') {
+    if (typeof query.language !== 'string' || !LANGUAGES.has(query.language)) {
+      throw new RequestError(400, 'Language is not supported.')
+    }
+    params.set('with_original_language', query.language)
   }
   if (query.sort !== undefined) {
     if (typeof query.sort !== 'string' || !SORTS[type].has(query.sort)) {
@@ -334,6 +341,18 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
         }, payload => Number.isSafeInteger(payload.id) && typeof payload.title === 'string')
       })
     } else {
+      router.get('/tv/:tmdbId/recommendations', (request, response, next) => {
+        send(request, response, next, async () => {
+          onlyFields(request.query, new Set())
+          return fetchPayload({
+            path: `/tv/${parseTmdbId(request.params.tmdbId)}/recommendations`,
+            params: new URLSearchParams(),
+            apiKey: tmdbApiKey,
+            fetchImpl,
+          })
+        }, listValidator)
+      })
+
       router.get('/tv/:tmdbId/videos', (request, response, next) => {
         send(request, response, next, async () => {
           onlyFields(request.query, new Set())
