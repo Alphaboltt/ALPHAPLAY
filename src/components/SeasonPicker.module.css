@@ -516,3 +516,12 @@
 .relatedCard{flex:0 0 240px;background:#141414;border:1px solid #262626;border-radius:14px;padding:0 0 12px;color:#fff;text-align:left;cursor:pointer;overflow:hidden}
 .relatedCard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .relatedCard span{display:block;padding:10px 12px 0;font-weight:800}
+
+/* 1Flow detail modal */
+.modalBackdrop{position:fixed;z-index:500;inset:0;display:grid;place-items:start center;overflow-y:auto;padding:1.2rem 1rem;background:rgba(0,0,0,.72)}
+.wrap{position:relative;width:min(100%,900px);border-radius:10px;background:#181818;overflow:hidden;box-shadow:0 32px 100px rgba(0,0,0,.75)}
+.modalClose{position:absolute;z-index:8;top:.9rem;right:.9rem;width:40px;height:40px;border:0;border-radius:50%;background:#181818;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+.titleLogo{max-width:min(420px,72%);max-height:130px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 8px 24px rgba(0,0,0,.7))}
+.circleBtn{display:grid;width:42px;height:42px;place-items:center;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(20,20,20,.65);color:#fff;font-size:1.25rem;cursor:pointer}
+.circleBtn:hover{border-color:#fff}
+.circleBtn.reacted{border-color:#a855f7;color:#d8b4fe}

@@ -18,6 +18,7 @@ export default function SeasonPicker({
   onToggleList,
   libraryBusy,
   onSelectRelated,
+  onClose,
 }) {
   const [detailState, setDetailState] = useState({ id: null, details: null, loading: true, error: '' })
   const [activeSeason, setActiveSeason] = useState(() => initialSeason || 1)
@@ -87,6 +88,7 @@ export default function SeasonPicker({
     return () => controller.abort()
   }, [show?.id, activeSeason, detailLoaded, onEpisodesChange])
 
+  useEffect(()=>{const h=e=>{if(e.key==='Escape') onClose?.()};window.addEventListener('keydown',h);return ()=>window.removeEventListener('keydown',h)},[onClose])
   if (!show) return null
 
   const series = details || show
@@ -98,9 +100,15 @@ export default function SeasonPicker({
   const firstAirYear = getYear(series.first_air_date)
   const lastAirYear = getYear(series.last_air_date)
   const seasonEpisode = episodes[0]
+  const logos = details?.images?.logos || []
+  const logo = logos.find(l => l.iso_639_1 === 'en') || logos[0]
+  const logoUrl = logo?.file_path ? `https://image.tmdb.org/t/p/w500${logo.file_path}` : null
+  const [reaction, setReaction] = useState(null)
 
   return (
-    <div className={styles.wrap}>
+    <div className={styles.modalBackdrop} onMouseDown={e=>{if(e.target===e.currentTarget) onClose?.()}}>
+    <div className={styles.wrap} role="dialog" aria-modal="true" aria-label={`${title} details`}>
+      <button type="button" className={styles.modalClose} onClick={onClose} aria-label="Close details">×</button>
       <section
         ref={heroRef}
         className={styles.showHero}
@@ -120,14 +128,8 @@ export default function SeasonPicker({
           />
         )}
         <div className={styles.heroContent}>
-          <div className={styles.posterFrame}>
-            {poster
-              ? <img src={poster} alt={`${title} poster`} className={styles.showPoster} />
-              : <div className={styles.posterFallback}>ALPHAPLAY</div>}
-          </div>
           <div className={styles.showMeta}>
-            <p className={styles.eyebrow}>ALPHAPLAY series</p>
-            <h2 className={styles.showName} id="selected-series-title">{title}</h2>
+            {logoUrl ? <img className={styles.titleLogo} src={logoUrl} alt={title} /> : <h2 className={styles.showName} id="selected-series-title">{title}</h2>}
             <div className={styles.seriesMetadata}>
               {firstAirYear && <span>{firstAirYear}{lastAirYear && lastAirYear !== firstAirYear ? `–${lastAirYear}` : ''}</span>}
               {certification && <span className={styles.certification}>{certification}</span>}
@@ -146,36 +148,16 @@ export default function SeasonPicker({
               </p>
             )}
             <div className={styles.heroActions}>
-              {onToggleList && (
-                <button
-                  type="button"
-                  className={styles.showListButton}
-                  onClick={onToggleList}
-                  disabled={libraryBusy}
-                  aria-pressed={isSaved}
-                >
-                  {isSaved ? '✓ In My List' : '+ My List'}
-                </button>
-              )}
-              {trailer && (
-                <button
-                  type="button"
-                  className={styles.trailerButton}
-                  onClick={() => setTrailerOpen(open => !open)}
-                  aria-pressed={trailerOpen}
-                >
-                  {trailerOpen ? 'Close trailer' : '▶ Play trailer'}
-                </button>
-              )}
               {seasonEpisode && (
-                <button
-                  type="button"
-                  className={styles.firstEpisodeButton}
-                  onClick={() => onPlay(activeSeason, seasonEpisode.episode_number)}
-                  disabled={epLoading}
-                >
-                  ▶ Watch season {activeSeason}
-                </button>
+                <button type="button" className={styles.firstEpisodeButton} onClick={() => onPlay(activeSeason, seasonEpisode.episode_number)} disabled={epLoading}>▶ Play</button>
+              )}
+              {onToggleList && (
+                <button type="button" className={styles.circleBtn} onClick={onToggleList} disabled={libraryBusy} aria-pressed={isSaved} aria-label={`${isSaved ? 'Remove from' : 'Add to'} My List`}>{isSaved ? '✓' : '+'}</button>
+              )}
+              <button type="button" className={`${styles.circleBtn} ${reaction==='like'?styles.reacted:''}`} onClick={() => setReaction(r=>r==='like'?null:'like')} aria-label="I like this" aria-pressed={reaction==='like'}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M7 22V11M3 13v8a1 1 0 0 0 1 1h3V11H4a1 1 0 0 0-1 1Zm4-2 4.2-7.2c1.6 0 2.8 1.2 2.8 2.8L13.4 11H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 21H7"/></svg></button>
+              <button type="button" className={`${styles.circleBtn} ${reaction==='dislike'?styles.reacted:''}`} onClick={() => setReaction(r=>r==='dislike'?null:'dislike')} aria-label="Not for me" aria-pressed={reaction==='dislike'}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" style={{transform:'rotate(180deg)'}} aria-hidden="true"><path d="M7 22V11M3 13v8a1 1 0 0 0 1 1h3V11H4a1 1 0 0 0-1 1Zm4-2 4.2-7.2c1.6 0 2.8 1.2 2.8 2.8L13.4 11H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 21H7"/></svg></button>
+              {trailer && (
+                <button type="button" className={styles.trailerButton} onClick={() => setTrailerOpen(open => !open)} aria-pressed={trailerOpen}>{trailerOpen ? 'Close trailer' : 'Trailer'}</button>
               )}
             </div>
             {detailState.error && detailState.id === show.id && (
@@ -289,6 +271,7 @@ export default function SeasonPicker({
           </div>
         </section>
       )}
+    </div>
     </div>
   )
 }

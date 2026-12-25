@@ -24,7 +24,7 @@ export default function ContentRow({
       <div className={styles.heading}>
         <div className={styles.headingLeft}>
           <h2>{title}</h2>
-          <button type="button" className={styles.explore} onClick={() => scroll(1)}>Explore All</button>
+          <button type="button" className={styles.explore} onClick={() => scroll(1)}>Explore All <span aria-hidden="true">›</span></button>
         </div>
         <div className={styles.dashes} aria-hidden="true">
           {Array.from({ length: pages }).map((_, i) => (
@@ -34,7 +34,7 @@ export default function ContentRow({
       </div>
       <div className={styles.rowWrap}>
         <button type="button" className={`${styles.arrow} ${styles.arrowLeft}`} onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`}>‹</button>
-        <div className={styles.row} ref={rowRef} onScroll={onScroll} tabIndex={0} aria-label={`${title} titles`}>
+        <div className={styles.row} data-row-scroll ref={rowRef} onScroll={onScroll} tabIndex={0} aria-label={`${title} titles`}>
           {items.map(item => (
             <MediaCard
               key={`${item.media_type || type}-${item.id}`}

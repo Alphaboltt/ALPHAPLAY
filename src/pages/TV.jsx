@@ -61,7 +61,6 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
 
   function selectShow(item) {
     setSelected(item); persist('tv_selected', item); setShowPicker(true)
-    setTimeout(() => document.getElementById('season-picker-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
   }
   function handlePlay(season, episode, show = selected) {
     if (show) onWatchEpisode?.(show.id, season, episode, show)
@@ -87,7 +86,7 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
       {selected && showPicker && (
         <div id="season-picker-anchor">
           <SeasonPicker show={selected} onPlay={handlePlay} isSaved={savedItems.has(`TV:${selected.id}`)}
-            onToggleList={() => toggleList(selected)} libraryBusy={libraryBusy} onSelectRelated={selectShow} />
+            onToggleList={() => toggleList(selected)} libraryBusy={libraryBusy} onSelectRelated={selectShow} onClose={() => setShowPicker(false)} />
         </div>
       )}
       <div className={styles.rows}>

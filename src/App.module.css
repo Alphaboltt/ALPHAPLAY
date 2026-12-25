@@ -26,7 +26,7 @@
 }
 
 .headerSolid {
-  background: var(--glass-bg);
+  background: rgba(8,8,10,.86);
   border-bottom-color: rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 36px rgba(0, 0, 0, 0.35);
   backdrop-filter: var(--glass-blur);
@@ -628,3 +628,8 @@
 .moreItem{display:block;width:100%;min-height:44px;padding:.65rem .8rem;border:0;border-radius:12px;background:transparent;color:#e2e2e8;font-size:.88rem;font-weight:600;text-align:left}
 .moreItem:hover,.moreItem[aria-current="page"]{background:rgba(255,255,255,.1);color:#fff}
 @media (max-width:1020px){.moreWrap{grid-column:span 1}.moreMenu{position:static;width:100%;margin-top:.35rem;box-shadow:none}}
+
+.header{background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,0))}
+.headerSolid{background:rgba(8,8,10,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+.mainTheatre{flex:1;width:100%;padding:0}

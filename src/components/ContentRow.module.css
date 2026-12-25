@@ -15,3 +15,14 @@
 .rowWrap:hover .arrow,.rowWrap:focus-within .arrow{opacity:1}
 .arrowLeft{left:-8px}.arrowRight{right:-8px}
 @media(max-width:700px){.section{margin-bottom:1.5rem}.arrow{display:none}.heading h2{font-size:1.08rem}}
+
+/* 1Flow carousel chrome */
+.explore{color:#54b9c5;font-size:.82rem;font-weight:700;opacity:1}
+.explore:hover{color:#7dd3e0;text-decoration:underline}
+.arrow{top:clamp(64px,6.6vw,124px);left:0;right:auto;width:52px;height:min(72%,150px);border:0;border-radius:0 8px 8px 0;background:rgba(8,8,10,.55);backdrop-filter:blur(4px);font-size:2.2rem;font-weight:300}
+.arrowRight{left:auto;right:0;border-radius:8px 0 0 8px}
+.arrow:hover{background:rgba(8,8,10,.82)}
+.row{padding-top:.4rem;padding-bottom:1.1rem}
+@media(hover:none){.arrow{display:none}}
+@media(hover:hover){.arrow{opacity:.88}.arrow:hover{opacity:1}}
+@media(min-width:701px){.arrow{display:block;opacity:.88}}

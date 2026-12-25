@@ -427,3 +427,25 @@
 @media(max-width:1100px){.rowCard.expanded{flex-basis:calc((100% - 2.3*.55rem)/3.3*1.5)}}
 @media(max-width:700px){.rowCard.expanded{flex-basis:88vw}}
 @media(prefers-reduced-motion:reduce){.rowCard{transition:none}.expandPanel{animation:none}}
+
+/* 1Flow unified hover card: one panel, attached, clamped */
+.rowCard.expanded{flex-basis:min(calc((100% - 3.3*.55rem)/4.3*1.5),calc(100vw - 2rem));background:#141414;border-radius:8px;box-shadow:0 24px 54px rgba(0,0,0,.72);overflow:hidden}
+.rowCard.expanded .landscape{border:0;border-radius:8px 8px 0 0;transform:none!important;box-shadow:none}
+.rowCard:hover .landscape,.rowCard:focus-within .landscape{transform:none}
+.expandPanel{margin:0;padding:.8rem .9rem .95rem;border:0;border-radius:0 0 8px 8px;background:#141414;backdrop-filter:none;box-shadow:none;animation:none}
+.expandActions{display:flex;align-items:center;justify-content:space-between;margin:0}
+.expandLeft{display:flex;gap:.45rem}
+.circleBtn{display:grid;width:38px;height:38px;place-items:center;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(20,20,20,.65);color:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.circleBtn:hover{border-color:#fff;background:rgba(50,50,50,.8)}
+.circlePlay{background:#fff;border-color:#fff;color:#000}
+.circlePlay:hover{background:rgba(255,255,255,.82)}
+.circleBtn.reacted{border-color:#a855f7;color:#d8b4fe}
+.expandMeta{margin-top:.75rem;gap:.65rem;font-size:.8rem}
+.match{color:#46d369;font-weight:800}
+.expandGenres{display:flex;flex-wrap:wrap;gap:.35rem .7rem;margin-top:.55rem;color:rgba(255,255,255,.88);font-size:.78rem}
+.expandGenres span+span::before{content:"•";margin-right:.7rem;color:rgba(255,255,255,.35)}
+.topBadge{background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
+.recentBadge{background:rgba(10,10,12,.72);color:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);font-weight:700}
+.comingSoonBadge{background:rgba(10,10,12,.78);color:#f5c518;border:1px solid rgba(245,197,24,.35)}
+@media(max-width:1100px){.rowCard.expanded{flex-basis:min(calc((100% - 2.3*.55rem)/3.3*1.5),calc(100vw - 2rem))}}
+@media(max-width:700px){.rowCard.expanded{flex-basis:min(88vw,calc(100vw - 1.5rem))}}

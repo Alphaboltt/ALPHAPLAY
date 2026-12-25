@@ -437,7 +437,7 @@ function AppShell() {
   return (
     <>
       <div className={styles.app}>
-        <header className={`${styles.header}${scrolled || !isHomeBrowse ? ` ${styles.headerSolid}` : ''}`}>
+        {!watchRoute && <header className={`${styles.header}${scrolled || !isHomeBrowse ? ` ${styles.headerSolid}` : ''}`}>
           <button className={styles.logo} onClick={goHome} aria-label="ALPHAPLAY home">
             ALPHA<span>PLAY</span>
           </button>
@@ -604,19 +604,19 @@ function AppShell() {
           >
             <span aria-hidden="true">{mobileMenuOpen ? '×' : '☰'}</span>
           </button>
-        </header>
+        </header>}
 
         <OfflineNotice />
 
-        <main className={isHomeBrowse ? styles.mainFlush : styles.main}>
-          {sessionError && (
+        <main className={watchRoute ? styles.mainTheatre : isHomeBrowse ? styles.mainFlush : styles.main}>
+          {!watchRoute && sessionError && (
             <div className={`${styles.sessionNotice}${isHomeBrowse ? ` ${styles.noticeOverlay}` : ''}`} role="status">
               <span>We couldn’t verify your account. You can continue browsing as a guest.</span>
               <button type="button" onClick={retrySessionCheck}>Retry</button>
             </div>
           )}
-          {logoutError && <p className={styles.logoutError} role="alert">{logoutError}</p>}
-          {libraryError && page !== 'my-list' && page !== 'recent' && (
+          {!watchRoute && logoutError && <p className={styles.logoutError} role="alert">{logoutError}</p>}
+          {!watchRoute && libraryError && page !== 'my-list' && page !== 'recent' && (
             <div className={`${styles.libraryNotice}${isHomeBrowse ? ` ${styles.noticeOverlay}` : ''}`} role="status">
               <span>{libraryError}</span>
               <button type="button" onClick={clearError} aria-label="Dismiss library message">×</button>
@@ -745,7 +745,7 @@ function AppShell() {
           }
         </main>
 
-        <nav className={styles.bottomNav} aria-label="Mobile navigation">
+        {!watchRoute && <nav className={styles.bottomNav} aria-label="Mobile navigation">
           {[['home', 'Home'], ['tv', 'TV Shows'], ['movies', 'Movies'], ['anime', 'Anime']].map(([value, label]) => (
             <button
               key={value}
@@ -764,9 +764,9 @@ function AppShell() {
           >
             My List
           </button>
-        </nav>
+        </nav>}
 
-        <footer className={styles.footer}>
+        {!watchRoute && <footer className={styles.footer}>
           <p className={styles.footerLine}>
             Powered by TMDB <span aria-hidden="true">·</span> ALPHAPLAY &copy; 2026
           </p>
@@ -775,7 +775,7 @@ function AppShell() {
             availability can vary and playback is provided by third parties.
           </p>
           <PwaInstallAction />
-        </footer>
+        </footer>}
       </div>
       {showIntro && (
         <Intro

@@ -382,3 +382,16 @@
 }
 
 .collectionArt{width:100%;max-height:240px;object-fit:cover;border-radius:14px}
+
+/* 1Flow detail modal */
+.dialog{width:min(100%,900px);border-radius:10px;background:#181818;backdrop-filter:none}
+.backdrop{background:rgba(0,0,0,.72);backdrop-filter:none;padding:1rem}
+.art{min-height:0;aspect-ratio:16/9;max-height:56vh}
+.titleLogo{max-width:min(420px,72%);max-height:130px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 8px 24px rgba(0,0,0,.7))}
+.circleBtn{display:grid;width:42px;height:42px;place-items:center;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(20,20,20,.65);color:#fff;font-size:1.25rem;cursor:pointer}
+.circleBtn:hover{border-color:#fff}
+.circleBtn.reacted{border-color:#a855f7;color:#d8b4fe}
+.match{color:#46d369;font-weight:800}
+.hdBadge{padding:.08rem .4rem;border:1px solid rgba(255,255,255,.45);border-radius:4px;font-size:.66rem;font-weight:800}
+.recommendationRow{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;overflow:visible}
+@media(max-width:700px){.recommendationRow{grid-template-columns:repeat(2,1fr)}.art{aspect-ratio:4/3}}

@@ -196,10 +196,8 @@ export default function WatchPage({ route, onNavigate, onBack }) {
 
   return (
     <div className={styles.page}>
-      {backdrop && <div className={styles.glow} style={{ backgroundImage: `url(${backdrop})` }} aria-hidden="true" />}
-      <button className={styles.backButton} type="button" onClick={onBack}>‹ Back</button>
-
       <div className={styles.playerShell}>
+        <button className={styles.backButton} type="button" onClick={onBack} aria-label="Back">‹</button>
         {playbackSrc ? (
           <Player src={playbackSrc} title={title} episodeNavigation={episodeNavigation} watchPage hideMeta />
         ) : (
@@ -207,12 +205,13 @@ export default function WatchPage({ route, onNavigate, onBack }) {
             {backdrop && <img className={styles.noProviderArt} src={backdrop} alt="" />}
             <div className={styles.noProviderCopy}>
               <h1>{title}</h1>
-              <p>Full playback is unavailable for this title right now. Watch the trailer below.</p>
+              <p>Playback unavailable right now.</p>
             </div>
           </div>
         )}
       </div>
 
+      <div className={styles.below}>
       <section className={styles.infoGrid}>
         <div className={styles.mainInfo}>
           {logoUrl
@@ -364,6 +363,7 @@ export default function WatchPage({ route, onNavigate, onBack }) {
           </div>
         </section>
       )}
+      </div>
     </div>
   )
 }
