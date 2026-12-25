@@ -16,6 +16,9 @@ export function createApp({
   clientOrigin = process.env.CLIENT_ORIGIN,
   adminOrigin = process.env.ADMIN_ORIGIN,
   tmdbApiKey = process.env.TMDB_API_KEY,
+  vidyEnabled = ['true', '1', 'yes', 'on'].includes(
+    String(process.env.VIDY_ENABLED || '').trim().toLowerCase(),
+  ),
   fetchImpl = globalThis.fetch,
   passwordResetEmailSender,
   cronSecret = process.env.CRON_SECRET,
@@ -69,6 +72,9 @@ export function createApp({
 
   app.get('/api/health', (_request, response) => {
     response.json({ status: 'ok' })
+  })
+  app.get('/api/config', (_request, response) => {
+    response.json({ vidyEnabled })
   })
   app.use('/api/catalog', createCatalogRouter({ prisma }))
   app.use('/api/tmdb', createTmdbRouter({ tmdbApiKey, fetchImpl }))

@@ -6,13 +6,14 @@ import { createApp } from './app.js'
 const API_KEY = 'test-only-tmdb-key'
 const CSRF_SECRET = 'test-secret-that-is-long-enough-123456'
 
-function setup(fetchImpl, tmdbApiKey = API_KEY) {
+function setup(fetchImpl, tmdbApiKey = API_KEY, vidyEnabled) {
   const app = createApp({
     prisma: {},
     csrfSecret: CSRF_SECRET,
     clientOrigin: 'http://localhost:5173',
     adminOrigin: 'http://localhost:5174',
     tmdbApiKey,
+    vidyEnabled,
     fetchImpl,
   })
   return request(app)
@@ -33,6 +34,21 @@ const listPayload = {
 }
 
 describe('public TMDB discovery proxy', () => {
+  it('fails closed for Vidy unless the server flag is explicitly enabled', async () => {
+    const previous = process.env.VIDY_ENABLED
+    delete process.env.VIDY_ENABLED
+    try {
+      const disabledApp = setup(async () => upstream(listPayload))
+      const enabledApp = setup(async () => upstream(listPayload), API_KEY, true)
+
+      await disabledApp.get('/api/config').expect(200).expect({ vidyEnabled: false })
+      await enabledApp.get('/api/config').expect(200).expect({ vidyEnabled: true })
+    } finally {
+      if (previous === undefined) delete process.env.VIDY_ENABLED
+      else process.env.VIDY_ENABLED = previous
+    }
+  })
+
   it('proxies movie and TV discovery with server-only credentials and keeps TMDB response shape', async () => {
     const calls = []
     const app = setup(async url => {

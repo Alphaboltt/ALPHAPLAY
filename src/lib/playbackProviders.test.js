@@ -31,3 +31,7 @@ test('an authorised provider adapter resolves movie and episode URLs', () => {
     'https://provider.example/tv/1399/2/3',
   )
 })
+
+test('Vidy playback fails closed when no provider set is enabled', () => {
+  assert.equal(resolvePlayback({ type: 'movie', tmdbId: 550 }, []), null)
+})

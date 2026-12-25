@@ -128,3 +128,18 @@ test('maps cross-media release sorting to the TMDB TV date field', async () => {
   assert.equal(url.searchParams.get('sort'), 'first_air_date.asc')
 })
 
+test('runtime config uses the same-origin configuration endpoint', async () => {
+  let requestUrl
+  let requestOptions
+  globalThis.fetch = async (url, options) => {
+    requestUrl = new URL(url, 'http://localhost')
+    requestOptions = options
+    return jsonResponse({ vidyEnabled: false })
+  }
+
+  assert.deepEqual(await api.runtimeConfig(), { vidyEnabled: false })
+  assert.equal(requestUrl.pathname, '/api/config')
+  assert.equal(requestOptions.credentials, 'same-origin')
+  assert.equal(requestOptions.cache, 'no-store')
+})
+

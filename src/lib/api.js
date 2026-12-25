@@ -3,6 +3,37 @@ export const IMG_BASE_LG = 'https://image.tmdb.org/t/p/w780'
 
 const TMDB_API_PATH = '/api/tmdb'
 
+async function requestJson(path, { signal } = {}) {
+  let response
+  try {
+    response = await fetch(path, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+      signal,
+    })
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
+    throw new Error('Unable to reach the ALPHAPLAY configuration service.')
+  }
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new Error('ALPHAPLAY returned an unexpected configuration response.')
+  }
+  let payload
+  try {
+    payload = await response.json()
+  } catch {
+    throw new Error('ALPHAPLAY returned invalid configuration.')
+  }
+  if (!response.ok) {
+    throw new Error(typeof payload?.error === 'string'
+      ? payload.error
+      : 'Unable to load ALPHAPLAY configuration.')
+  }
+  return payload
+}
+
 export class TmdbApiError extends Error {
   constructor(message, status = 0) {
     super(message)
@@ -49,6 +80,7 @@ async function tmdbFetch(path, params = {}, { signal } = {}) {
 }
 
 export const api = {
+  runtimeConfig: (options) => requestJson('/api/config', options),
   trendingMovies: (page = 1, options) => tmdbFetch('/movies/trending', { page, window: 'week' }, options),
   popularMovies: (page = 1, options) => tmdbFetch('/movies/popular', { page }, options),
   discoverMovies: (params = {}, options) => tmdbFetch('/movies/discover', {

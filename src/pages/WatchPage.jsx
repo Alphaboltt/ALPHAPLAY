@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { api, formatRating, getYear } from '../lib/api.js'
-import { resolvePlayback } from '../lib/playbackProviders.js'
+import { authorisedProviders, resolvePlayback } from '../lib/playbackProviders.js'
 import { preferredYouTubeTrailer } from '../lib/trailers.js'
 import TrailerPlayer from '../components/TrailerPlayer.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
@@ -19,6 +19,23 @@ export default function WatchPage({ route, onNavigate, onBack }) {
   const [trailer, setTrailer] = useState(null)
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
+  const [vidyEnabled, setVidyEnabled] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    const controller = new AbortController()
+    api.runtimeConfig({ signal: controller.signal })
+      .then(config => {
+        if (active) setVidyEnabled(config?.vidyEnabled === true)
+      })
+      .catch(error => {
+        if (active && error?.name !== 'AbortError') setVidyEnabled(false)
+      })
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -146,14 +163,20 @@ export default function WatchPage({ route, onNavigate, onBack }) {
   } : null
   const playerProps = route.type === 'movie'
     ? {
-      src: resolvePlayback({ type: 'movie', tmdbId: route.tmdbId })?.url || null,
+      src: resolvePlayback(
+        { type: 'movie', tmdbId: route.tmdbId },
+        vidyEnabled ? authorisedProviders : [],
+      )?.url || null,
       title,
       year,
       rating,
       overview: overview?.slice(0, 220),
     }
     : {
-      src: resolvePlayback({ type: 'tv', tmdbId: route.tmdbId, season: route.season, episode: route.episode })?.url || null,
+      src: resolvePlayback(
+        { type: 'tv', tmdbId: route.tmdbId, season: route.season, episode: route.episode },
+        vidyEnabled ? authorisedProviders : [],
+      )?.url || null,
       title,
       year,
       rating,

@@ -21,6 +21,16 @@ The unified development command serves the customer app at `http://localhost:300
 
 For isolated development, `npm run customer:dev` starts the customer Vite server and `npm run admin:dev` starts the admin Vite server. The API can be started separately with `npm run server` (or `npm run server:dev` for Node watch mode). The unified app is the supported path for verifying same-origin cookies and CSRF.
 
+## Vidy playback feature flag
+
+Vidy playback is disabled by default. Enable it only after commercial embedding rights have been verified:
+
+```env
+VIDY_ENABLED=true
+```
+
+Set `VIDY_ENABLED=false` or remove the variable to disable playback again. The server publishes this setting through `/api/config`; the watch page fails closed and continues to use trailers when the flag is off or the configuration request fails. Restart the API after changing the environment variable. Do not use a `VITE_` variable because this setting must remain server-side.
+
 ## Intro sound
 
 The cinematic intro uses an original 7.6-second stereo WAV at `public/audio/aflix-intro.wav`; the PWA shell caches it with the other local assets. AFLIX attempts autoplay when the intro begins, but browsers can require a visitor gesture. If blocked, the first pointer or keyboard interaction unlocks playback and the intro offers a “Tap to enable sound” control. Muting is remembered in `localStorage` under `aflix-intro-muted`. Reduced-motion preference suppresses automatic sound and shortens the intro; explicit sound controls remain available.
