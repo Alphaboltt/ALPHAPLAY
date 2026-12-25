@@ -15,7 +15,7 @@ export const authorisedProviders = [{
   serverLabel: 'BOLTPLAY 2',
   kind: 'iframe',
   enabled: true,
-  movieUrl: () => `https://www.viduki.net/1/movie/${encodeURIComponent(id)}`,
+  movieUrl: (id) => `https://www.viduki.net/1/movie/${encodeURIComponent(id)}`,
    tvUrl: (id, season, episode, progressSeconds) =>
     `https://www.viduki.net/1/tv/${encodeURIComponent(id)}/${encodeURIComponent(season)}/${encodeURIComponent(episode)}`,
 }, {
@@ -25,7 +25,7 @@ export const authorisedProviders = [{
   serverLabel: 'BOLTPLAY 3',
   kind: 'iframe',
   enabled: true,
-  movieUrl: () => `https://player.vidfast.vc/movie/${encodeURIComponent(id)}`,
+  movieUrl: (id) => `https://player.vidfast.vc/movie/${encodeURIComponent(id)}`,
    tvUrl: (id, season, episode, progressSeconds) =>
     `https://player.vidfast.vc/tv/${encodeURIComponent(id)}/${encodeURIComponent(season)}/${encodeURIComponent(episode)}`,
 },]
