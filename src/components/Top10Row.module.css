@@ -312,3 +312,7 @@
 .cardWrap{width:173px;height:260px;align-self:flex-start}
 .numeral{flex:0 0 160px;height:243px;font-size:260px;line-height:.935;margin:0 -36px 0 0;padding:0;text-align:right;transform:none;color:transparent;-webkit-text-stroke:3px rgba(255,255,255,.55)}
 }
+
+/* Luxurious scale pass */
+.heading{align-items:center}
+@media(max-width:700px){.heading h2{font-size:1.18rem}}

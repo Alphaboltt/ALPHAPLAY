@@ -15,3 +15,7 @@
   .actions{flex-direction:column}
   .primary,.secondary{width:100%}
 }
+
+/* Luxurious scale pass */
+.page,.card,.empty{width:min(760px,calc(100vw - 32px));margin-inline:auto;text-align:center;justify-items:center}
+p{max-width:52ch;margin-inline:auto;text-align:center}

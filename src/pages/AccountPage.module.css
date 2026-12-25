@@ -376,3 +376,8 @@
     transition: none;
   }
 }
+
+/* Luxurious scale pass */
+.accountPage{width:min(1040px,100%);margin-inline:auto}
+.heading,.empty{text-align:center}
+.empty{display:grid;justify-items:center}

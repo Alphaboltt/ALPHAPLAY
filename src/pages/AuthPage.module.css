@@ -219,3 +219,8 @@
     min-height: 48px;
   }
 }
+
+/* Luxurious scale pass */
+.authPage{display:grid;place-items:center}
+.authCard{width:min(460px,calc(100vw - 32px));margin-inline:auto}
+.authCard h1,.brandMark{text-align:center}

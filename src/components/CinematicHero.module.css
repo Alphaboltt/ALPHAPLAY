@@ -502,3 +502,16 @@
 .rankBadge{background:rgba(8,8,10,.72)}
 .readMore{display:inline-block;margin-top:.35rem;color:#fff;font-size:.92rem;pointer-events:auto}
 .content .readMore{position:relative;z-index:4}
+
+/* Luxurious scale pass */
+.hero{isolation:isolate}
+.content{max-width:760px}
+.title,.titleLogo{max-width:min(620px,100%)}
+.metadata{display:flex;flex-wrap:wrap;align-items:center;row-gap:.45rem}
+.overview{max-width:58ch}
+.actions,.heroActions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}
+.watchButton,.infoButton{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1;white-space:nowrap}
+.heroBadges{max-width:calc(100% - 2.4rem);flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){.hero{height:min(66svh,620px);min-height:500px;margin-inline:12px}.content{padding:0 20px 76px;width:100%}.titleLogo{max-width:min(82vw,420px);max-height:118px}.metadata{font-size:.8rem;column-gap:.55rem}.overview{font-size:.94rem;line-height:1.55}.watchButton,.infoButton{min-height:46px;padding-inline:1.25rem}.heroBadges{left:20px;right:20px;bottom:16px;justify-content:flex-start}.recentBadge,.rankBadge{white-space:nowrap}}
+.overview{margin-left:0;text-align:left}
+.shade{background:linear-gradient(90deg,rgba(5,5,8,.82),rgba(5,5,8,.28) 52%,transparent 76%),linear-gradient(0deg,rgba(5,5,8,.94),rgba(5,5,8,.28) 34%,transparent 58%)}

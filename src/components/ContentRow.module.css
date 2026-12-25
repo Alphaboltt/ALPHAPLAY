@@ -37,3 +37,10 @@
 .heading{margin-bottom:.5rem}
 .row{gap:.5rem;padding:.35rem .2rem .7rem;margin:-.35rem -.2rem -.35rem}
 .row{gap:12px}
+
+/* Luxurious scale pass */
+.heading{align-items:center;gap:1rem}
+.headingLeft{align-items:center;min-width:0}
+.heading h2{line-height:1.15;text-wrap:balance}
+.dashes{flex:0 0 auto;align-items:center}
+@media(max-width:700px){.heading{margin-bottom:.7rem}.heading h2{font-size:1.18rem}}

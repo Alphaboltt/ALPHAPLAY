@@ -5,3 +5,7 @@
 .blurb{margin:1rem auto 0;color:var(--text-muted);line-height:1.65}
 .cta{margin-top:1.8rem;min-height:50px;padding:0 1.7rem;border:1px solid rgba(255,255,255,.65);border-radius:999px;background:rgba(255,255,255,.94);color:#0a0a0a;font-size:.92rem;font-weight:750;box-shadow:inset 0 1px 0 #fff,0 12px 30px rgba(0,0,0,.42);transition:transform var(--transition-standard),background var(--transition-standard)}
 .cta:hover{background:#fff;transform:translateY(-1px)}
+
+/* Luxurious scale pass */
+.card,.panel,.empty{width:min(760px,calc(100vw - 32px));margin-inline:auto;text-align:center;justify-items:center}
+.card p,.panel p{max-width:52ch;margin-inline:auto;text-align:center}

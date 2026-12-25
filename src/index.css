@@ -172,3 +172,14 @@ a {
 
 /* 1Flow exact page padding 64px desktop */
 @media(min-width:1101px){:root{--page-gutter:64px}}
+
+/* Luxurious scale pass: balanced measure, centred status wording, no sideways spill */
+:root{--page-gutter:clamp(1rem,4vw,4rem);--lux-radius:18px;--lux-shadow:0 24px 70px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.08)}
+@media(min-width:1101px){:root{--page-gutter:64px}}
+@media(max-width:700px){:root{--page-gutter:16px}}
+html,body,#root{max-width:100%;overflow-x:clip}
+img,video,iframe{max-width:100%}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+button,a,input,select,textarea{font:inherit}
+button{text-align:center}

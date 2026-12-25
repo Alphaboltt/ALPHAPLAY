@@ -444,3 +444,10 @@
 .expander{display:grid;width:44px;height:44px;margin:1rem auto 0;place-items:center;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:transparent;color:#fff;font-size:1.4rem}
 .expander:hover{border-color:var(--flow-red);color:#fff}
 @media(max-width:700px){.backdrop{padding:0}.dialog{width:100%}.trailerGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.art{aspect-ratio:16/10}.heroContent{padding:2.5rem 1rem 1.1rem}.body{padding:1rem 1rem 1.5rem}}
+
+/* Luxurious scale pass */
+.dialog{width:min(1065px,calc(100vw - 32px));margin-inline:auto}
+.body{min-width:0}
+.recommendation,.trailerCard,.relatedCard{min-width:0}
+.expander{display:grid;place-items:center;margin-inline:auto;text-align:center}
+@media(max-width:700px){.dialog{width:100%;max-width:100%}.body{padding-inline:18px}.recommendationRow,.trailerGrid,.relatedGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}

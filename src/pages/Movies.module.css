@@ -146,3 +146,6 @@
 
 .rows{margin-top:0;padding-top:1.4rem}
 @media(max-width:700px){.rows{padding-right:var(--page-gutter)}}
+
+/* Luxurious scale pass */
+.empty,.status{max-width:760px;margin-inline:auto;text-align:center;justify-items:center}

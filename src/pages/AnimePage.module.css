@@ -177,3 +177,9 @@
 .heroPlay,.heroInfo{border:0;border-radius:8px;padding:.75rem 1.6rem;font-weight:800;cursor:pointer}
 .heroPlay{background:#fff;color:#000}.heroInfo{background:rgba(109,109,110,.7);color:#fff}
 @media(max-width:700px){.hero{margin:0 14px 1.4rem;aspect-ratio:4/3}.heroCopy{padding:1.2rem}}
+
+/* Luxurious scale pass */
+.hero,.heading,.controls{max-width:100%}
+.controls{flex-wrap:wrap;align-items:center}
+.empty,.status{text-align:center;justify-items:center}
+@media(max-width:700px){.controls{gap:.6rem}.controls select{max-width:100%}}

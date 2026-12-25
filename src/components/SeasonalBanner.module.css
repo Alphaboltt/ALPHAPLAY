@@ -43,3 +43,14 @@
 .banner .snow{border-radius:18px}
 
 .wish{background:#e50914!important;color:#fff!important;border-color:#e50914!important}
+
+/* Luxurious scale pass */
+.banner{isolation:isolate}
+.copy{min-width:0}
+.bannerActions{flex-wrap:wrap;align-items:center}
+.bannerActions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-align:center;line-height:1.1;white-space:nowrap}
+.collection{min-width:0}
+.collectionCopy{min-width:0}
+.posters{min-width:0}
+@media(max-width:900px){.banner{gap:1.4rem;padding:2.4rem 1.6rem}.poster{width:clamp(82px,15vw,120px)}}
+@media(max-width:700px){.banner{margin-inline:0;padding:2rem 1.15rem 1.5rem;align-items:stretch}.copy{max-width:none;text-align:left}.banner h2{font-size:clamp(2rem,11vw,2.7rem)}.collection{width:100%}.bannerActions{display:grid;grid-template-columns:1fr 1fr}.bannerActions .wish{grid-column:1/-1}.posters{justify-content:center;padding:0 .4rem;overflow:hidden}.poster{width:min(24vw,96px);margin-left:-16px}.poster:first-child{margin-left:0}.popover{width:min(264px,calc(100vw - 48px))}}

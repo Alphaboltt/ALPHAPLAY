@@ -216,3 +216,6 @@
     padding: 0 0.65rem;
   }
 }
+
+/* Luxurious scale pass */
+.empty,.status{max-width:760px;margin-inline:auto;text-align:center;justify-items:center}
