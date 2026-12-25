@@ -55,6 +55,13 @@ export default function TrailerPlayer({
   // the trailer ends. Default mode keeps the original audible behaviour
   // used by the details and TV pages.
   mutedAutoplay = false,
+  // Hero mode: try to autoplay WITH sound like 1Flow. Browsers may block
+  // audible autoplay; then we start muted and unmute on the first user
+  // interaction anywhere on the page (unless the viewer muted it).
+  audibleAutoplay = false,
+  // Pause when scrolled out of view / tab hidden, resume when back,
+  // without destroying the player (so playback continues, not restarts).
+  visible = true,
   muted: mutedPreference,
   onMutedChange,
   chrome = false,
@@ -71,7 +78,13 @@ export default function TrailerPlayer({
   onUnavailableRef.current = onUnavailable
   onPlayingChangeRef.current = onPlayingChange
   const [status, setStatus] = useState('loading')
-  const [muted, setMuted] = useState(mutedAutoplay)
+  const [muted, setMuted] = useState(mutedAutoplay && !audibleAutoplay)
+  const visibleRef = useRef(visible)
+  const wasVisibleRef = useRef(visible)
+  const userMutedRef = useRef(mutedPreference === true)
+  const soundBlockedRef = useRef(false)
+  const audibleAutoplayRef = useRef(audibleAutoplay)
+  audibleAutoplayRef.current = audibleAutoplay
   const [soundBlocked, setSoundBlocked] = useState(false)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
 
@@ -90,6 +103,8 @@ export default function TrailerPlayer({
   function toggleMute() {
     const player = playerRef.current
     const nextMuted = !(player ? player.isMuted?.() : muted)
+    userMutedRef.current = nextMuted
+    if (!nextMuted) { soundBlockedRef.current = false; setSoundBlocked(false) }
     onMutedChange?.(nextMuted)
     if (!player) {
       setMuted(nextMuted)
@@ -110,16 +125,57 @@ export default function TrailerPlayer({
   // Honour a mute preference set on the hero before the trailer started.
   useEffect(() => {
     if (mutedPreference === undefined) return
+    userMutedRef.current = mutedPreference
     const player = playerRef.current
-    setMuted(mutedPreference)
     if (!player) return
     try {
-      if (mutedPreference) player.mute()
-      else player.unMute()
+      if (mutedPreference) { player.mute(); setMuted(true) }
+      else if (!soundBlockedRef.current) { player.unMute(); setMuted(false) }
     } catch {
       // Player may not be ready yet; the preference reapplies on start.
     }
-  }, [mutedPreference, status])
+  }, [mutedPreference])
+
+  // First interaction anywhere unmutes a sound-blocked audible autoplay.
+  useEffect(() => {
+    if (!audibleAutoplay || !soundBlocked) return undefined
+    const unlock = event => {
+      if (event.target?.closest?.('[data-trailer-mute-toggle]')) return
+      if (userMutedRef.current) return
+      const player = playerRef.current
+      soundBlockedRef.current = false
+      setSoundBlocked(false)
+      if (!player) return
+      try {
+        player.unMute()
+        player.setVolume?.(100)
+        if (visibleRef.current && !endedRef.current) player.playVideo()
+        setMuted(false)
+      } catch { /* keep muted state honest via isMuted on next state change */ }
+    }
+    const events = ['pointerdown', 'keydown', 'touchstart']
+    events.forEach(name => window.addEventListener(name, unlock, { capture: true }))
+    return () => events.forEach(name => window.removeEventListener(name, unlock, { capture: true }))
+  }, [audibleAutoplay, soundBlocked])
+
+  // Scroll/tab visibility: pause out of view, resume back in view.
+  useEffect(() => {
+    const nowVisible = visible && pageVisible
+    const becameVisible = nowVisible && !wasVisibleRef.current
+    const becameHidden = !nowVisible && wasVisibleRef.current
+    visibleRef.current = nowVisible
+    wasVisibleRef.current = nowVisible
+    const player = playerRef.current
+    if (!player || endedRef.current) return
+    try {
+      if (becameHidden) {
+        player.pauseVideo()
+      } else if (becameVisible) {
+        if (audibleAutoplay && !userMutedRef.current && !soundBlockedRef.current) player.unMute()
+        player.playVideo()
+      }
+    } catch { /* player not ready; onReady honours visibleRef */ }
+  }, [visible, pageVisible, audibleAutoplay])
 
   function replay() {
     const player = playerRef.current
@@ -149,13 +205,14 @@ export default function TrailerPlayer({
   }, [])
 
   useEffect(() => {
-    if (!active || !pageVisible) return undefined
+    if (!active) return undefined
     let mounted = true
     let startupTimer
     let failed = false
     endedRef.current = false
     setStatus('loading')
-    setMuted(mutedAutoplay)
+    setMuted(mutedAutoplay && !audibleAutoplay)
+    soundBlockedRef.current = false
     setSoundBlocked(false)
     onPlayingChangeRef.current?.(false)
 
@@ -172,7 +229,17 @@ export default function TrailerPlayer({
 
     function handleAutoplayBlocked() {
       if (!mounted) return
-      if (!mutedAutoplay) setSoundBlocked(true)
+      if (audibleAutoplay && !userMutedRef.current) {
+        // Audible autoplay blocked: fall back to muted so the trailer
+        // still plays, then unmute on first interaction.
+        try { requestMutedTrailerPlayback(playerRef.current) } catch { /* ignore */ }
+        setMuted(true)
+        soundBlockedRef.current = true
+        setSoundBlocked(true)
+      } else if (!mutedAutoplay) {
+        soundBlockedRef.current = true
+        setSoundBlocked(true)
+      }
     }
 
     function handlePauseForNotice() {
@@ -197,6 +264,7 @@ export default function TrailerPlayer({
           videoId,
           playerVars: {
             autoplay: 1,
+            mute: audibleAutoplay || !mutedAutoplay ? 0 : 1,
             controls: 0,
             enablejsapi: 1,
             fs: 0,
@@ -213,15 +281,49 @@ export default function TrailerPlayer({
               startupTimer = window.setTimeout(fail, PLAYER_TIMEOUT_MS)
               requestBestAvailableQuality(event.target)
               try {
-                if (mutedAutoplay) {
+                if (!visibleRef.current) {
+                  window.clearTimeout(startupTimer)
+                  event.target.pauseVideo()
+                } else if (userMutedRef.current || (mutedAutoplay && !audibleAutoplay)) {
                   requestMutedTrailerPlayback(event.target)
                   setMuted(true)
                 } else {
-                  setSoundBlocked(requestAudibleTrailerPlayback(event.target))
+                  // Try WITH sound first.
+                  event.target.setVolume?.(100)
+                  const stillMuted = requestAudibleTrailerPlayback(event.target)
+                  setMuted(stillMuted)
+                  if (audibleAutoplay) {
+                    // YouTube may silently keep it muted or pause it;
+                    // verify shortly after and fall back to muted play.
+                    window.setTimeout(() => {
+                      if (!mounted || failed || userMutedRef.current) return
+                      const player = playerRef.current
+                      if (!player) return
+                      const state = player.getPlayerState?.()
+                      const playing = state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING
+                      if (!playing || player.isMuted?.()) {
+                        try { requestMutedTrailerPlayback(player) } catch { /* ignore */ }
+                        setMuted(true)
+                        soundBlockedRef.current = true
+                        setSoundBlocked(true)
+                      }
+                    }, 900)
+                  } else if (stillMuted) {
+                    soundBlockedRef.current = true
+                    setSoundBlocked(true)
+                  }
                 }
               } catch (error) {
                 console.warn('ALPHAPLAY trailer autoplay was blocked by the browser.', error)
-                if (!mutedAutoplay) setSoundBlocked(true)
+                if (audibleAutoplay && !userMutedRef.current) {
+                  try { requestMutedTrailerPlayback(event.target) } catch { /* ignore */ }
+                  setMuted(true)
+                  soundBlockedRef.current = true
+                  setSoundBlocked(true)
+                } else if (!mutedAutoplay) {
+                  soundBlockedRef.current = true
+                  setSoundBlocked(true)
+                }
               }
             },
             onStateChange(event) {
@@ -267,7 +369,7 @@ export default function TrailerPlayer({
       playerRef.current = null
       onPlayingChangeRef.current?.(false)
     }
-  }, [active, mutedAutoplay, pageVisible, pauseForNotice, videoId])
+  }, [active, audibleAutoplay, mutedAutoplay, pauseForNotice, videoId])
 
   if (status === 'unavailable') return null
 
@@ -284,7 +386,7 @@ export default function TrailerPlayer({
       <div className={`${styles.frame}${playing ? ` ${styles.framePlaying}` : ''}${ended ? ` ${styles.frameEnded}` : ''}`}>
         <div className={styles.player} ref={containerRef} />
       </div>
-      {!mutedAutoplay && soundBlocked && !ended && (
+      {!mutedAutoplay && !audibleAutoplay && soundBlocked && !ended && (
         <button
           type="button"
           className={styles.soundPrompt}
@@ -308,6 +410,7 @@ export default function TrailerPlayer({
       {chrome && !ended && (playing || status === 'paused') && (
         <button
           type="button"
+          data-trailer-mute-toggle="true"
           className={styles.controlButton}
           onClick={toggleMute}
           aria-label={muted ? `Unmute ${title} trailer` : `Mute ${title} trailer`}

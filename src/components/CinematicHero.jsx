@@ -27,7 +27,7 @@ export default function CinematicHero({
   const [previewReady, setPreviewReady] = useState(false)
   const [trailerPlaying, setTrailerPlaying] = useState(false)
   const [sectionVisible, setSectionVisible] = useState(true)
-  const [muted, setMuted] = useState(true)
+  const [muted, setMuted] = useState(false) // sound ON by default, like 1Flow
   const [heroHovered, setHeroHovered] = useState(false)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const trailerCache = useRef(new Map())
@@ -37,8 +37,8 @@ export default function CinematicHero({
     const section = heroRef.current
     if (!section || !('IntersectionObserver' in window)) return undefined
     const observer = new IntersectionObserver(([entry]) => {
-      setSectionVisible(entry.isIntersecting)
-    })
+      setSectionVisible(entry.isIntersecting && entry.intersectionRatio >= 0.2)
+    }, { threshold: [0, 0.2, 0.5] })
     observer.observe(section)
     return () => observer.disconnect()
   }, [])
@@ -103,18 +103,17 @@ export default function CinematicHero({
   const trailerVideo = trailer && trailer.movieId === item?.id ? trailer.video : null
 
   // Netflix billboard cycle: show the backdrop first, then after a short
-  // delay crossfade into the muted trailer. The cycle resets for every
+  // delay crossfade into the trailer (with sound; see TrailerPlayer). The cycle resets for every
   // featured title and only runs while the hero is on screen, the tab is
   // visible, and the viewer has not asked for reduced motion.
   useEffect(() => {
     setPreviewReady(false)
     setTrailerPlaying(false)
     if (!item?.id || !trailerVideo || !previewEnabled) return undefined
-    if (!sectionVisible || !pageVisible) return undefined
     if (prefersReducedMotion()) return undefined
     const timer = window.setTimeout(() => setPreviewReady(true), HERO_TRAILER_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [item?.id, pageVisible, previewEnabled, sectionVisible, trailerVideo])
+  }, [item?.id, previewEnabled, trailerVideo])
 
   // Gentle billboard rotation; pauses on hover, while a trailer plays,
   // off-screen, or when the viewer prefers reduced motion.
@@ -170,12 +169,13 @@ export default function CinematicHero({
         role="img"
         aria-label={item.backdrop_path ? `${title} backdrop` : ''}
       />
-      {previewReady && previewEnabled && sectionVisible && pageVisible && trailerVideo && (
+      {previewReady && previewEnabled && trailerVideo && (
         <TrailerPlayer
           key={`${item.id}-${trailerVideo.key}`}
           videoId={trailerVideo.key}
           title={title}
-          mutedAutoplay
+          audibleAutoplay
+          visible={sectionVisible && pageVisible}
           muted={muted}
           onMutedChange={setMuted}
           chrome
@@ -217,7 +217,7 @@ export default function CinematicHero({
         #{index + 1} in Movies Today
       </span>
 
-      {!trailerPlaying && (
+      {!trailerPlaying && !previewReady && (
         <button
           type="button"
           className={styles.muteButton}
