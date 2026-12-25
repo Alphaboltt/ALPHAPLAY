@@ -7,7 +7,7 @@
 .explore:hover{color:#c4b5fd}
 .dashes{display:flex;gap:4px;flex:0 0 auto}
 .dashes span{width:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.22)}
-.dashes .dashActive{background:#fff;width:22px}
+.dashes .dashActive{background:#e50914;width:22px}
 .rowWrap{position:relative}
 .row{display:flex;gap:.55rem;overflow-x:auto;overflow-y:hidden;padding:.7rem .2rem .9rem;margin:-.7rem -.2rem -.5rem;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .row::-webkit-scrollbar{display:none}

@@ -526,3 +526,5 @@
 .circleBtn:hover{border-color:#fff}
 .circleBtn.reacted{border-color:#a855f7;color:#d8b4fe}
 @media(max-width:700px){.modalBackdrop{padding:0;place-items:stretch}.wrap{width:100%;min-height:100dvh;border-radius:0}.titleLogo{max-width:78%}}
+
+.wrap{width:min(96vw,1180px)!important}.showHero{width:100%}.circleBtn.reacted{border-color:#e50914!important;background:rgba(229,9,20,.25)!important}.relatedRow{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible!important}@media(max-width:700px){.wrap{width:100%!important}.relatedRow{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -94,3 +94,5 @@
 .below{width:min(100%,1320px);margin:0 auto;padding:0 clamp(.75rem,3vw,2rem)}
 .skeletonPlayer{height:100svh;aspect-ratio:auto;max-height:none;border-radius:0}
 @media(max-width:600px){.playerShell{height:100svh;min-height:320px}.below{padding:0 .7rem}}
+
+.sideTab{position:absolute;z-index:6;right:0;top:42%;writing-mode:vertical-rl;padding:.8rem .45rem;border-radius:8px 0 0 8px;background:#e50914;color:#fff;font-size:.72rem;font-weight:900;letter-spacing:.18em;box-shadow:0 10px 30px rgba(0,0,0,.5)}

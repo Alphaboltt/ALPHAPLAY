@@ -266,3 +266,5 @@
 .entry:hover .portrait{transform:translateY(-5px) scale(1.03)}
 .topBadge{top:0;left:6px;border-radius:0 0 5px 5px;text-align:center;line-height:1.15;font-size:.55rem}
 @media(max-width:700px){.numeral{font-size:8.5rem}.cardWrap{width:128px}.row{gap:.7rem}}
+
+.topBadge{background:#e50914!important;color:#fff!important}

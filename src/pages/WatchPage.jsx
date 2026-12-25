@@ -196,6 +196,7 @@ export default function WatchPage({ route, onNavigate, onBack }) {
     <div className={styles.page}>
       <div className={styles.playerShell}>
         <button className={styles.backButton} type="button" onClick={onBack} aria-label="Back">‹</button>
+        <span className={styles.sideTab}>{isTv ? 'TV' : 'MOVIE'}</span>
         {playbackSrc ? (
           <Player src={playbackSrc} title={title} episodeNavigation={episodeNavigation} watchPage hideMeta />
         ) : (

@@ -21,3 +21,5 @@
 .snow span{position:absolute;top:-8px;left:var(--x);width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.85);animation:snowfall var(--d) linear var(--delay) infinite}
 @keyframes snowfall{to{transform:translateY(460px) translateX(24px);opacity:.15}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}}
+
+.collection{display:flex;align-items:center;gap:.9rem;width:min(100%,430px);text-align:left;cursor:pointer}.collection img{width:46px;height:64px;object-fit:cover;border-radius:7px}.collectionCopy{display:grid;gap:.15rem;flex:1}.collectionCopy small{color:rgba(255,255,255,.72)}.collectionArrow{font-size:2rem;line-height:1}.eyebrow{background:#e50914;color:#fff}

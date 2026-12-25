@@ -459,3 +459,5 @@
 .newEpBadge{position:absolute;left:0;bottom:0;padding:.24rem .55rem;border-radius:0 6px 0 0;background:#e50914;color:#fff;font-size:.62rem;font-weight:800;z-index:3}
 @media(max-width:1100px){.rowCard{flex-basis:calc((100% - 3.3*.55rem)/4.3)}.rowCard.expanded{flex-basis:min(calc((100% - 3.3*.55rem)/4.3*1.5),calc(100vw - 2rem))}}
 @media(max-width:700px){.rowCard{flex-basis:42vw}.rowCard.expanded{flex-basis:min(86vw,calc(100vw - 1.25rem))}}
+
+.topBadge,.recentBadge,.newBadge{background:#e50914!important;color:#fff!important}

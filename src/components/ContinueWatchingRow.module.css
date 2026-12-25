@@ -385,5 +385,5 @@
 .cardDetails{padding:.5rem .1rem 0}
 .continueButton{display:none}
 .progressTrack{height:4px;background:rgba(255,255,255,.22)}
-.progressTrack span{background:#a855f7}
+.progressTrack span{background:#e50914}
 @media(max-width:700px){.card,.skeletonCard{flex-basis:68vw}}

@@ -3,6 +3,7 @@ import { api, formatRating, getYear, posterUrl } from '../lib/api.js'
 import { featuredCast, tvCertification } from '../lib/detailMetadata.js'
 import { preferredYouTubeTrailer } from '../lib/trailers.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
+import { stopAllTrailers } from '../lib/trailerAudio.js'
 import styles from './SeasonPicker.module.css'
 
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w1280'
@@ -150,7 +151,7 @@ export default function SeasonPicker({
             )}
             <div className={styles.heroActions}>
               {seasonEpisode && (
-                <button type="button" className={styles.firstEpisodeButton} onClick={() => onPlay(activeSeason, seasonEpisode.episode_number)} disabled={epLoading}>▶ Play</button>
+                <button type="button" className={styles.firstEpisodeButton} onClick={() => { stopAllTrailers(); setTrailerOpen(false); onPlay(activeSeason, seasonEpisode.episode_number) }} disabled={epLoading}>▶ Play</button>
               )}
               {onToggleList && (
                 <button type="button" className={styles.circleBtn} onClick={onToggleList} disabled={libraryBusy} aria-pressed={isSaved} aria-label={`${isSaved ? 'Remove from' : 'Add to'} My List`}>{isSaved ? '✓' : '+'}</button>
@@ -215,7 +216,7 @@ export default function SeasonPicker({
                   <button
                     type="button"
                     className={styles.epThumbnailButton}
-                    onClick={() => onPlay(activeSeason, episode.episode_number)}
+                    onClick={() => { stopAllTrailers(); setTrailerOpen(false); onPlay(activeSeason, episode.episode_number) }}
                     aria-label={`Watch season ${activeSeason}, episode ${episode.episode_number}: ${episode.name}`}
                   >
                     <div className={styles.epThumb}>
@@ -238,7 +239,7 @@ export default function SeasonPicker({
                     <button
                       type="button"
                       className={styles.watchEpisodeButton}
-                      onClick={() => onPlay(activeSeason, episode.episode_number)}
+                      onClick={() => { stopAllTrailers(); setTrailerOpen(false); onPlay(activeSeason, episode.episode_number) }}
                     >
                       Watch episode
                     </button>

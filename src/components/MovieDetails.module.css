@@ -402,3 +402,45 @@
 .body>section{min-width:0}
 .body .recommendations,.body>section:last-child{grid-column:1/-1}
 @media(max-width:760px){.body{grid-template-columns:1fr}}
+
+/* Fix: Trailers/More Like This squeezed first column.
+   Old horizontal-scroll rule left grid-auto-flow:column + implicit
+   180-240px columns, so the 3-col grid overflowed and column 1 collapsed. */
+.recommendationRow{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+.recommendation{min-width:0;overflow-wrap:break-word}
+.recommendation img{width:100%;height:auto;display:block}
+.recommendation span{display:block;min-width:0}
+.fullSection{grid-column:1/-1;min-width:0}
+@media(max-width:700px){.recommendationRow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Exact 1Flow study pass: wider modal, full-width hero, red functional accents */
+.dialog{width:min(96vw,1180px);max-height:94dvh;border-radius:12px}
+.backdrop{padding:1rem}
+.art{width:100%;aspect-ratio:16/9;max-height:62vh}
+.heroContent{padding:3rem clamp(1.25rem,4vw,3rem) 2rem}
+.watchButton{text-transform:none;font-size:1rem;letter-spacing:0;border-radius:6px;padding:0 1.9rem}
+.circleBtn.reacted{border-color:var(--flow-red);color:#fff;background:rgba(229,9,20,.25)}
+.downloading{font-size:.68rem;font-weight:850;background:conic-gradient(var(--flow-red) var(--download),rgba(20,20,20,.65) 0)}
+.body{padding-top:1.4rem}
+.bodyMetadata{display:flex;flex-wrap:wrap;gap:.55rem .8rem;align-items:center;margin-bottom:1rem;color:#ddd;font-size:.88rem;font-weight:650}
+.trailerGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.trailerCard{min-width:0;padding:0;border:0;background:transparent;color:#eee;text-align:left;cursor:pointer}
+.trailerArt{position:relative;display:block;overflow:hidden;border-radius:8px;background:#222}
+.trailerArt img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.trailerBadge{position:absolute;top:.55rem;left:.55rem;padding:.22rem .5rem;border-radius:4px;background:var(--flow-red);color:#fff;font-size:.68rem;font-weight:850;text-transform:uppercase}
+.centrePlay{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:2rem;text-shadow:0 4px 24px #000}
+.trailerName{display:block;padding:.55rem .1rem;font-size:.85rem;font-weight:700;overflow-wrap:break-word}
+.trailerActive .trailerArt{outline:2px solid var(--flow-red)}
+.trailerStage{position:relative;margin-bottom:1rem;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.trailerClose{position:absolute;z-index:5;top:.7rem;right:.7rem;width:42px;height:42px;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:1.5rem}
+.relatedCard{position:relative;min-width:0;border-radius:8px;background:#242424;overflow:hidden}
+.relatedMain{display:block;width:100%;padding:0;border:0;background:transparent;color:#eee;text-align:left;cursor:pointer}
+.relatedMain img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.relatedMeta{display:grid;gap:.45rem;padding:.8rem .9rem 1rem}
+.relatedTop{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;color:#ccc;font-size:.78rem}
+.relatedTitle{color:#fff;font-size:.95rem}
+.relatedOverview{display:-webkit-box;overflow:hidden;color:#bcbcbc;font-size:.8rem;line-height:1.5;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.relatedAdd{position:absolute;right:.75rem;bottom:.75rem;width:38px;height:38px;border:2px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(20,20,20,.72);color:#fff;font-size:1.25rem}
+.expander{display:grid;width:44px;height:44px;margin:1rem auto 0;place-items:center;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:transparent;color:#fff;font-size:1.4rem}
+.expander:hover{border-color:var(--flow-red);color:#fff}
+@media(max-width:700px){.backdrop{padding:0}.dialog{width:100%}.trailerGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.art{aspect-ratio:16/10}.heroContent{padding:2.5rem 1rem 1.1rem}.body{padding:1rem 1rem 1.5rem}}

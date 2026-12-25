@@ -17,13 +17,14 @@ export default function SeasonalBanner({ now = new Date(), items = [], onSelect,
         {Array.from({ length: 28 }).map((_, i) => <span key={i} style={{ '--i': i }} />)}
       </div>
       <div className={styles.copy}>
-        <p className={styles.eyebrow}>{days > 0 ? `${days} ${days === 1 ? 'day' : 'days'} to Christmas` : 'Merry Christmas'}</p>
+        <p className={styles.eyebrow}>{days > 0 ? `${days} ${days === 1 ? 'day' : 'days'} to Christmas` : 'Merry Christmas!'}</p>
         <h2>Cozy up for the holidays.</h2>
         <p className={styles.text}>Warm family films, classics, and new favorites to share.</p>
-        <div className={styles.collection}>
-          <strong>Holiday Picks collection</strong>
-          <span>Family favourites below in Animation &amp; Family and Comedy</span>
-        </div>
+        <button type="button" className={styles.collection} onClick={() => (onOpenAll ? onOpenAll() : posters[0] && onSelect?.(posters[0]))}>
+          {posters[0] && <img src={posterUrl(posters[0].poster_path, true)} alt="" loading="lazy" />}
+          <span className={styles.collectionCopy}><strong>Holiday Picks</strong><small>{pool.length >= 40 ? '40+ festive titles' : `${pool.length} festive titles`} · Tap to browse</small></span>
+          <span className={styles.collectionArrow} aria-hidden="true">›</span>
+        </button>
         <div className={styles.bannerActions}>
           <button type="button" onClick={() => setOffset(o => o + 5)}>Shuffle picks</button>
           <button type="button" onClick={() => (onOpenAll ? onOpenAll() : posters[0] && onSelect?.(posters[0]))}>Open all</button>

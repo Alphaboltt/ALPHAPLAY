@@ -4,6 +4,7 @@ import { featuredCast, movieCertification, movieDirector, productionNames } from
 import { pickBestTrailer } from '../lib/trailer.js'
 import { scheduleTrailerPreview } from '../lib/trailerPreview.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
+import { stopAllTrailers } from '../lib/trailerAudio.js'
 import styles from './MovieDetails.module.css'
 
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w1280'
@@ -28,6 +29,10 @@ export default function MovieDetails({
   const [detailVisible, setDetailVisible] = useState(true)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const heroRef = useRef(null)
+  const [reaction, setReaction] = useState(null)
+  const [showAllRelated, setShowAllRelated] = useState(false)
+  const [activeTrailer, setActiveTrailer] = useState(null)
+  const [download, setDownload] = useState(0) // 0 idle, 1-99 progress, 100 saved
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -49,6 +54,9 @@ export default function MovieDetails({
     setTrailerState(null)
     setTrailers([])
     setPreviewReady(false)
+    setShowAllRelated(false)
+    setActiveTrailer(null)
+    setDownload(0)
 
     Promise.allSettled([
       api.movieRecommendations(movie.id, { signal: controller.signal }),
@@ -67,7 +75,7 @@ export default function MovieDetails({
         })
         setTrailers((videosResult.value.results || [])
           .filter(v => v.site === 'YouTube' && /^[A-Za-z0-9_-]{6,}$/.test(v.key || ''))
-          .slice(0, 8))
+          .slice(0, 9))
       }
     })
 
@@ -104,6 +112,12 @@ export default function MovieDetails({
     )
   }, [detailVisible, movie?.id, pageVisible])
 
+  useEffect(() => {
+    if (download <= 0 || download >= 100) return undefined
+    const timer = window.setInterval(() => setDownload(v => Math.min(100, v + 8)), 180)
+    return () => window.clearInterval(timer)
+  }, [download > 0 && download < 100])
+
   if (!movie) return null
   const year = getYear(movie.release_date)
   const genres = movie.genres?.map(genre => genre.name) || []
@@ -118,8 +132,6 @@ export default function MovieDetails({
   const logos = movie.images?.logos || []
   const logo = logos.find(l => l.iso_639_1 === 'en') || logos[0]
   const logoUrl = logo?.file_path ? `https://image.tmdb.org/t/p/w500${logo.file_path}` : null
-  const [reaction, setReaction] = useState(null)
-
   return (
     <div className={styles.backdrop} onMouseDown={event => {
       if (event.target === event.currentTarget) onClose()
@@ -152,20 +164,11 @@ export default function MovieDetails({
           <div className={styles.heroContent}>
             <div className={styles.heroText}>
               {logoUrl ? <img className={styles.titleLogo} src={logoUrl} alt={title} /> : <h2 id="movie-details-title">{title}</h2>}
-              <div className={styles.metadata}>
-                <span className={styles.metaItem}>Movie</span>
-                {genres.slice(0, 2).map(genre => (
-                  <span className={styles.metaItem} key={genre}>{genre}</span>
-                ))}
-                {year && <span className={styles.metaItem}>{year}</span>}
-                {movie.runtime > 0 && <span className={styles.metaItem}>{movie.runtime} min</span>}
-                {certification && <span className={styles.certification}>{certification}</span>}
-                {movie.vote_average>0 && <span className={styles.match}>{Math.round(movie.vote_average*10)}% Match</span>}{rating && <span className={styles.rating}>★ {rating}</span>}<span className={styles.hdBadge}>HD</span>
-              </div>
               <div className={styles.actions}>
-                <button className={styles.watchButton} onClick={() => onWatch(fallback || movie)}>
+                <button className={styles.watchButton} onClick={() => { stopAllTrailers(); setPreviewReady(false); setActiveTrailer(null); onWatch(fallback || movie) }}>
                   <span aria-hidden="true">▶</span> Play
                 </button>
+                <button type="button" className={`${styles.circleBtn} ${download ? styles.downloading : ''}`} style={{ '--download': `${download}%` }} onClick={() => setDownload(v => (v ? 0 : 1))} aria-label={download === 100 ? 'Remove download' : download ? 'Cancel download' : 'Download'} title={download === 100 ? 'Remove download' : download ? `Downloading ${download}%` : 'Download'}>{download === 100 ? '✓' : download ? `${download}` : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>}</button>
                 {onToggleList && (
                   <button type="button" className={styles.circleBtn} onClick={onToggleList} disabled={listBusy} aria-pressed={isSaved} aria-label={`${isSaved ? 'Remove from' : 'Add to'} My List`}>{isSaved ? '✓' : '+'}</button>
                 )}
@@ -179,8 +182,15 @@ export default function MovieDetails({
         <div className={styles.body}>
           {loading && <p className={styles.loading} role="status">Loading movie details…</p>}
           {error && !loading && <p className={styles.detailError} role="status">Some movie details could not be loaded.</p>}
-          <section aria-label="Movie overview">
-            <h3 className={styles.sectionTitle}>Overview</h3>
+          <section aria-label="Movie details">
+            <div className={styles.bodyMetadata}>
+              {movie.vote_average > 0 && <span className={styles.match}>{Math.round(movie.vote_average * 10)}% Match</span>}
+              {year && <span>{year}</span>}
+              {movie.runtime > 0 && <span>{Math.floor(movie.runtime / 60)}h {movie.runtime % 60}m</span>}
+              <span className={styles.hdBadge}>HD</span>
+              {certification && <span className={styles.certification}>{certification}</span>}
+              {genres.length > 0 && <span>{genres.join(' · ')}</span>}
+            </div>
             <p className={styles.overview}>{movie.overview || 'No overview is available for this title.'}</p>
           </section>
           {(director || cast.length > 0 || production.length > 0) && (
@@ -191,7 +201,7 @@ export default function MovieDetails({
             </section>
           )}
           {movie.belongs_to_collection?.name && (
-            <section aria-label="Collection">
+            <section className={styles.fullSection} aria-label="Collection">
               <h3 className={styles.sectionTitle}>Part of {movie.belongs_to_collection.name}</h3>
               {movie.belongs_to_collection.backdrop_path && (
                 <img className={styles.collectionArt} src={`https://image.tmdb.org/t/p/w780${movie.belongs_to_collection.backdrop_path}`} alt="" loading="lazy" />
@@ -199,40 +209,55 @@ export default function MovieDetails({
             </section>
           )}
           {trailers.length > 0 && (
-            <section aria-label="Trailers and more">
+            <section className={styles.fullSection} aria-label="Trailers and more">
               <h3 className={styles.sectionTitle}>Trailers &amp; More</h3>
-              <div className={styles.recommendationRow}>
+              {activeTrailer && (
+                <div className={styles.trailerStage}>
+                  <TrailerPlayer key={activeTrailer.key} videoId={activeTrailer.key} title={`${title} ${activeTrailer.type || 'trailer'}`} chrome />
+                  <button type="button" className={styles.trailerClose} onClick={() => setActiveTrailer(null)} aria-label="Close trailer">×</button>
+                </div>
+              )}
+              <div className={styles.trailerGrid}>
                 {trailers.map(video => (
-                  <a key={video.key} className={styles.recommendation} href={`https://www.youtube.com/watch?v=${video.key}`} target="_blank" rel="noreferrer">
-                    <img src={`https://img.youtube.com/vi/${video.key}/hqdefault.jpg`} alt="" loading="lazy" />
-                    <span>{video.name || video.type || 'Trailer'}</span>
-                  </a>
+                  <button key={video.key} type="button" className={`${styles.trailerCard} ${activeTrailer?.key === video.key ? styles.trailerActive : ''}`} onClick={() => { setPreviewReady(false); setActiveTrailer(video) }} aria-label={`Play ${video.name || video.type || 'trailer'} in ALPHAPLAY`}>
+                    <span className={styles.trailerArt}>
+                      <img src={movie.backdrop_path ? `${BACKDROP_BASE}${movie.backdrop_path}` : `https://img.youtube.com/vi/${video.key}/hqdefault.jpg`} alt="" loading="lazy" />
+                      <span className={styles.trailerBadge}>{video.type || 'Trailer'}</span>
+                      <span className={styles.centrePlay} aria-hidden="true">▶</span>
+                    </span>
+                    <span className={styles.trailerName}>{video.name || video.type || 'Trailer'}</span>
+                  </button>
                 ))}
               </div>
             </section>
           )}
           <section className={styles.recommendations} aria-label="Recommended movies">
-            <h3 className={styles.sectionTitle}>More like this</h3>
+            <h3 className={styles.sectionTitle}>More Like This</h3>
             {recommendationsError ? (
               <p className={styles.detailError} role="status">Movie recommendations are unavailable right now.</p>
             ) : recommendations.length > 0 ? (
+              <>
               <div className={styles.recommendationRow}>
-                {recommendations.slice(0, 10).map(item => (
-                  <button
-                    className={styles.recommendation}
-                    key={item.id}
-                    type="button"
-                    onClick={() => onRelatedSelect?.(item)}
-                  >
-                    {item.backdrop_path
-                      ? <img src={`https://image.tmdb.org/t/p/w780${item.backdrop_path}`} alt="" loading="lazy" />
-                      : item.poster_path
-                        ? <img src={posterUrl(item.poster_path)} alt="" loading="lazy" />
-                        : <span className={styles.posterFallback}>ALPHAPLAY</span>}
-                    <span>{item.title || item.name}</span>
-                  </button>
+                {recommendations.slice(0, showAllRelated ? 18 : 6).map(item => (
+                  <article className={styles.relatedCard} key={item.id}>
+                    <button className={styles.relatedMain} type="button" onClick={() => onRelatedSelect?.(item)} aria-label={`Open ${item.title || item.name}`}>
+                      {item.backdrop_path
+                        ? <img src={`https://image.tmdb.org/t/p/w780${item.backdrop_path}`} alt="" loading="lazy" />
+                        : item.poster_path
+                          ? <img src={posterUrl(item.poster_path)} alt="" loading="lazy" />
+                          : <span className={styles.posterFallback}>ALPHAPLAY</span>}
+                      <span className={styles.relatedMeta}>
+                        <span className={styles.relatedTop}>{item.vote_average > 0 && <strong className={styles.match}>{Math.round(item.vote_average * 10)}% Match</strong>}{getYear(item.release_date) && <span>{getYear(item.release_date)}</span>}<span className={styles.hdBadge}>HD</span></span>
+                        <strong className={styles.relatedTitle}>{item.title || item.name}</strong>
+                        {item.overview && <span className={styles.relatedOverview}>{item.overview}</span>}
+                      </span>
+                    </button>
+                    <button type="button" className={styles.relatedAdd} onClick={() => onRelatedSelect?.(item)} aria-label={`More about ${item.title || item.name}`}>+</button>
+                  </article>
                 ))}
               </div>
+              {recommendations.length > 6 && <button type="button" className={styles.expander} onClick={() => setShowAllRelated(v => !v)} aria-expanded={showAllRelated} aria-label={showAllRelated ? 'Show fewer titles' : 'Show more titles'}>{showAllRelated ? '⌃' : '⌄'}</button>}
+              </>
             ) : !loading && <p className={styles.muted}>No recommendations are available.</p>}
           </section>
         </div>

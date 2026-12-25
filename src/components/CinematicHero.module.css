@@ -493,3 +493,5 @@
 .overview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .overviewOpen{-webkit-line-clamp:unset;max-height:none}
 .readMore{border:0;background:none;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:0}
+
+.rankMark{background:#e50914!important;color:#fff!important}.metaItem + .metaItem::before{background:#e50914!important}

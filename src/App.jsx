@@ -12,6 +12,7 @@ import AccountPage from './pages/AccountPage.jsx'
 import LibraryPage from './pages/LibraryPage.jsx'
 import WatchPage from './pages/WatchPage.jsx'
 import OfflineNotice from './components/OfflineNotice.jsx'
+import Snowfall from './components/Snowfall.jsx'
 import PwaInstallAction from './components/PwaInstallAction.jsx'
 import { CustomerAuthProvider, useCustomerAuth } from './context/CustomerAuthContext.jsx'
 import { CustomerLibraryProvider, useCustomerLibrary } from './context/CustomerLibraryContext.jsx'
@@ -611,6 +612,7 @@ function AppShell() {
         </header>}
 
         <OfflineNotice />
+        {!watchRoute && <Snowfall />}
 
         <main className={watchRoute ? styles.mainTheatre : isHomeBrowse ? styles.mainFlush : styles.main}>
           {!watchRoute && sessionError && (

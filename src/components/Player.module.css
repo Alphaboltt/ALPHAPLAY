@@ -266,7 +266,7 @@
   width: 28px;
   height: 28px;
   border: 2px solid rgba(255, 255, 255, 0.18);
-  border-top-color: var(--accent);
+  border-top-color: var(--flow-red);
   border-radius: 50%;
   animation: spin 850ms linear infinite;
 }
