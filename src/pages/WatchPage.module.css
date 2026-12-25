@@ -1,8 +1,30 @@
-/* 1Flow play page: black, full viewport, player only. */
+/* 1Flow play page: black, full viewport, floating tab + drawer. */
 .page{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:#000}
 .player{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#000}
-.backButton{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 10px);left:14px;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))}
+.backButton{position:absolute;z-index:8;top:calc(env(safe-area-inset-top) + 10px);left:14px;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))}
 .backButton:hover{background:rgba(0,0,0,.45)}
-.sideTab{position:absolute;z-index:6;right:0;top:42%;display:flex;align-items:center;gap:.35rem;writing-mode:vertical-rl;padding:.85rem .45rem;border-radius:8px 0 0 8px;background:rgba(12,12,14,.82);color:#fff;font-size:.72rem;font-weight:900;letter-spacing:.18em;box-shadow:inset 3px 0 0 #e50914,0 10px 30px rgba(0,0,0,.5);pointer-events:none}
+.sideTab{position:absolute;z-index:10;right:0;top:42%;display:flex;align-items:center;gap:.3rem;min-width:34px;padding:.8rem .45rem;border:0;border-radius:10px 0 0 10px;background:rgba(12,12,14,.88);color:#fff;font-size:.72rem;font-weight:900;letter-spacing:.18em;box-shadow:inset 3px 0 0 #e50914,0 10px 30px rgba(0,0,0,.5);cursor:pointer;writing-mode:vertical-rl;transition:right .25s ease,background .2s ease}
+.sideTab:hover{background:rgba(28,28,32,.95)}
+.sideTabOpen{right:min(340px,86vw)}
 .sideTabChevron{color:#e50914;font-size:1rem;line-height:1;letter-spacing:0}
+.drawerBackdrop{position:absolute;z-index:8;inset:0;border:0;background:rgba(0,0,0,.35);cursor:pointer}
+.drawer{position:absolute;z-index:9;top:0;right:0;width:min(340px,86vw);height:100dvh;overflow-y:auto;padding:1rem;background:rgba(10,10,13,.96);color:#fff;box-shadow:-18px 0 50px rgba(0,0,0,.6);animation:drawerIn .25s ease}
+@keyframes drawerIn{from{transform:translateX(100%)}to{transform:none}}
+.drawerHead{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+.drawerHead strong{display:block;font-size:1.05rem;line-height:1.25}
+.drawerHead span{display:block;margin-top:.25rem;color:#a3a3a3;font-size:.8rem}
+.drawerHead button{flex:0 0 auto;width:38px;height:38px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:transparent;color:#fff;font-size:1.25rem;cursor:pointer}
+.drawer section{margin-bottom:1.4rem}
+.drawer h2{margin:0 0 .65rem;color:#a3a3a3;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.serverActive{display:flex;align-items:center;gap:.55rem;width:100%;padding:.8rem .9rem;border:1px solid rgba(229,9,20,.65);border-radius:10px;background:rgba(229,9,20,.14);color:#fff;font-weight:750;text-align:left;cursor:pointer}
+.serverDot{width:8px;height:8px;border-radius:50%;background:#e50914;box-shadow:0 0 0 4px rgba(229,9,20,.18)}
+.parts{display:grid;gap:.5rem}
+.part,.partActive{display:flex;align-items:center;gap:.75rem;width:100%;padding:.55rem;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.04);color:#fff;text-align:left;cursor:pointer}
+.part:hover{border-color:rgba(255,255,255,.3)}
+.partActive{border-color:rgba(229,9,20,.7);background:rgba(229,9,20,.12);cursor:default}
+.part img,.partActive img,.partFallback{flex:0 0 auto;width:42px;height:63px;border-radius:6px;object-fit:cover;background:#222}
+.partFallback{display:grid;place-items:center;color:#888;font-weight:800}
+.part strong,.partActive strong{display:block;font-size:.88rem;line-height:1.3}
+.part small,.partActive small{color:#a3a3a3}
 .message{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:2rem;color:rgba(255,255,255,.75);font-size:.95rem;text-align:center}
+@media(prefers-reduced-motion:reduce){.drawer{animation:none}.sideTab{transition:none}}

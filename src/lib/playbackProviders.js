@@ -11,18 +11,18 @@ export const authorisedProviders = [{
   label: 'Vidy',
   kind: 'iframe',
   enabled: true,
-  movieUrl: id => `https://vidy.st/movie/${encodeURIComponent(id)}`,
-  tvUrl: (id, season, episode) =>
-    `https://vidy.st/tv/${encodeURIComponent(id)}/${encodeURIComponent(season)}/${encodeURIComponent(episode)}`,
+  movieUrl: (id, progressSeconds) => `https://vidy.st/movie/${encodeURIComponent(id)}${progressSeconds > 0 ? `?progress=${Math.floor(progressSeconds)}` : ''}`,
+  tvUrl: (id, season, episode, progressSeconds) =>
+    `https://vidy.st/tv/${encodeURIComponent(id)}/${encodeURIComponent(season)}/${encodeURIComponent(episode)}${progressSeconds > 0 ? `?progress=${Math.floor(progressSeconds)}` : ''}`,
 }]
 
-export function resolvePlayback({ type, tmdbId, season, episode }, providers = authorisedProviders) {
+export function resolvePlayback({ type, tmdbId, season, episode, progressSeconds = 0 }, providers = authorisedProviders) {
   if (!tmdbId) return null
   for (const provider of providers) {
     if (provider.enabled === false) continue
     const url = type === 'tv'
-      ? (season && episode ? provider.tvUrl?.(tmdbId, season, episode) : null)
-      : provider.movieUrl?.(tmdbId)
+      ? (season && episode ? provider.tvUrl?.(tmdbId, season, episode, progressSeconds) : null)
+      : provider.movieUrl?.(tmdbId, progressSeconds)
     if (url) return { providerId: provider.id, label: provider.label, kind: provider.kind || 'iframe', url }
   }
   return null

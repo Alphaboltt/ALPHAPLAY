@@ -353,6 +353,18 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
           )))
       })
 
+      router.get('/movies/collection/:collectionId', (request, response, next) => {
+        send(request, response, next, async () => {
+          onlyFields(request.query, new Set())
+          return (await cachedFetch({
+            path: `/collection/${parseTmdbId(request.params.collectionId)}`,
+            params: new URLSearchParams(),
+            apiKey,
+            fetchImpl,
+          })).payload
+        }, payload => Number.isSafeInteger(payload.id) && Array.isArray(payload.parts))
+      })
+
       router.get('/movies/:tmdbId', (request, response, next) => {
         send(request, response, next, async () => {
           return (await cachedFetch({

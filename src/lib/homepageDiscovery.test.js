@@ -64,7 +64,7 @@ test('loads TMDB trending, real top-rated and genre homepage rows', async () => 
   assert.equal(result.genreRows.length, 8)
   assert.equal(result.tvGenreRows.length, 4)
   assert.deepEqual(result.popularMovies.map(i=>i.id),[41])
-  assert.equal(result.becauseRows.length, 3)
+  assert.equal(result.becauseRows.length, 0)
   assert.deepEqual(calls.slice(0, 5), [
     ['trendingMovies', 1],
     ['trendingTV', 1],

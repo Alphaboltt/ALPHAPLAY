@@ -9,6 +9,8 @@ import MovieDetails from '../components/MovieDetails.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
 import SeasonalBanner from '../components/SeasonalBanner.jsx'
+import { finishedWatchProgress } from '../lib/watchProgress.js'
+import { cleanRow } from '../lib/catalogQuality.js'
 import styles from './Movies.module.css'
 
 export default function Movies({
@@ -36,6 +38,7 @@ export default function Movies({
   const [heroIndex, setHeroIndex] = useState(0)
   const [heroDetails, setHeroDetails] = useState(null)
   const [infoMovie, setInfoMovie] = useState(null)
+  const [becauseRows, setBecauseRows] = useState([])
   const presentationDetailsCache = useRef(new Map())
   const presentationDetailsRequests = useRef(new Map())
   const infoRequestId = useRef(0)
@@ -58,6 +61,26 @@ export default function Movies({
     select(initialMovie)
     onInitialMovieHandled?.()
   }, [initialMovie])
+
+  // Because you watched: only titles finished (>=90%) on this device.
+  useEffect(() => {
+    if (!isHome) return undefined
+    let active = true
+    const seeds = finishedWatchProgress().slice(0, 3)
+    if (!seeds.length) { setBecauseRows([]); return undefined }
+    Promise.allSettled(seeds.map(seed => seed.mediaType === 'TV'
+      ? api.tvRecommendations(seed.tmdbId)
+      : api.movieRecommendations(seed.tmdbId))).then(results => {
+      if (!active) return
+      setBecauseRows(seeds.map((seed, i) => ({
+        id: `because-${seed.mediaType}-${seed.tmdbId}`,
+        label: `Because you watched ${seed.title}`,
+        type: seed.mediaType === 'TV' ? 'tv' : 'movie',
+        items: cleanRow(results[i]?.status === 'fulfilled' ? results[i].value.results || [] : [], seed.mediaType === 'TV' ? 'tv' : 'movie'),
+      })).filter(row => row.items.length))
+    })
+    return () => { active = false }
+  }, [isHome])
 
   useEffect(() => {
     if (!heroMovie) {
@@ -237,7 +260,7 @@ export default function Movies({
               onSelect={select} onPlay={item => (item.media_type === 'tv' ? onSelectTV?.(item) : onWatchMovie?.(item))}
               savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} top10Ids={movieTop10Ids} />
           </div>
-          {isHome && (home.becauseRows || []).map(row => (
+          {isHome && becauseRows.map(row => (
             <ContentRow key={row.id} title={row.label} items={row.items} type={row.type}
               onSelect={row.type === 'tv' ? (item => onSelectTV?.(item)) : select}
               onPlay={item => (row.type === 'tv' ? onSelectTV?.(item) : onWatchMovie?.(item))}

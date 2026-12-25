@@ -99,22 +99,9 @@ export async function loadHomepageDiscovery({
   const featuredMovies = featured.status === 'fulfilled' ? heroFromFeatured(featured.value) : []
   const list = (r, type) => cleanRow(r.status === 'fulfilled' ? r.value.results || [] : [], type)
 
-  // Because-you-watched rails from real TMDB recommendations seeded by
-  // trending titles. Honest labelling: seed title is in the heading.
-  const seeds = [
-    trendingMovies[0] && { seed: trendingMovies[0], type: 'movie' },
-    trendingTV[0] && { seed: trendingTV[0], type: 'tv' },
-    trendingMovies[1] && { seed: trendingMovies[1], type: 'movie' },
-  ].filter(Boolean)
-  const recResults = await Promise.allSettled(seeds.map(({ seed, type }) => (
-    type === 'tv' ? discoveryApi.tvRecommendations(seed.id) : discoveryApi.movieRecommendations(seed.id)
-  )))
-  const becauseRows = seeds.map(({ seed, type }, i) => ({
-    id: `because-${type}-${seed.id}`,
-    label: `Because you watched ${seed.title || seed.name}`,
-    type,
-    items: cleanRow(recResults[i]?.status === 'fulfilled' ? recResults[i].value.results || [] : [], type),
-  })).filter(row => row.items.length)
+  // Because-you-watched is built in Movies from titles actually
+  // finished (>=90%), never seeded from trending.
+  const becauseRows = []
 
   return {
     heroMovies: featuredMovies.length ? featuredMovies : trendingMovies.slice(0, HERO_MOVIE_LIMIT),

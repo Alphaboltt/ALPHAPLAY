@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { posterUrl } from '../lib/api.js'
+import { IMG_BASE_LG, posterUrl } from '../lib/api.js'
+import { readWatchProgress, removeWatchProgress } from '../lib/watchProgress.js'
 import { getContinueWatchingItems } from '../lib/continueWatching.js'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
 import styles from './ContinueWatchingRow.module.css'
@@ -10,7 +11,8 @@ function activityKey(item) {
 
 function ContinueCard({ item, onResume, onRemove, removing }) {
   const title = item.title || 'Untitled'
-  const poster = posterUrl(item.posterPath)
+  const poster = item.backdropPath ? `${IMG_BASE_LG}${item.backdropPath}` : posterUrl(item.posterPath)
+  const minutesLeft = item.durationSeconds > 0 ? Math.max(1, Math.ceil((item.durationSeconds - item.positionSeconds) / 60)) : null
   const episode = item.mediaType === 'TV'
     ? `Season ${item.seasonNumber} · Episode ${item.episodeNumber}`
     : 'Movie'
@@ -33,7 +35,7 @@ function ContinueCard({ item, onResume, onRemove, removing }) {
       <div className={styles.cardDetails}>
         <div className={styles.copy}>
           <strong title={title}>{title}</strong>
-          <span>{episode}</span>
+          <span>{episode}{minutesLeft ? ` · ${minutesLeft}m left` : ''}</span>
         </div>
         {Number.isFinite(item.progress) && item.progress >= 0 && item.progress <= 100 && (
           <div
@@ -94,16 +96,21 @@ export default function ContinueWatchingRow({
   } = useCustomerLibrary()
   const [removingKey, setRemovingKey] = useState('')
   const [removeError, setRemoveError] = useState('')
-  const items = useMemo(() => getContinueWatchingItems(recent), [recent])
+  const [localProgress, setLocalProgress] = useState(() => readWatchProgress())
+  useEffect(() => {
+    const refresh = () => setLocalProgress(readWatchProgress())
+    window.addEventListener('alphaplay:watch-progress', refresh)
+    window.addEventListener('focus', refresh)
+    return () => { window.removeEventListener('alphaplay:watch-progress', refresh); window.removeEventListener('focus', refresh) }
+  }, [])
+  const items = useMemo(() => getContinueWatchingItems(recent, localProgress), [recent, localProgress])
 
   useEffect(() => {
     if (isAuthenticated && recentStatus === 'idle') refreshRecent().catch(() => {})
   }, [isAuthenticated, recentStatus, refreshRecent])
 
-  // Guests get dense rails straight away; sign-in lives on the profile icon.
-  if (!isAuthenticated) return null
 
-  if (recentStatus === 'idle' || recentStatus === 'loading') {
+  if (isAuthenticated && (recentStatus === 'idle' || recentStatus === 'loading') && items.length === 0) {
     return (
       <section className={styles.section} aria-labelledby="continue-watching-title">
         <div className={styles.heading}>
@@ -116,7 +123,7 @@ export default function ContinueWatchingRow({
     )
   }
 
-  if (recentStatus === 'error') {
+  if (isAuthenticated && recentStatus === 'error' && items.length === 0) {
     return (
       <section className={styles.section} aria-labelledby="continue-watching-title">
         <div className={styles.heading}>
@@ -137,7 +144,9 @@ export default function ContinueWatchingRow({
     setRemovingKey(key)
     setRemoveError('')
     try {
-      await removeRecent(item.mediaType, item.tmdbId)
+      removeWatchProgress(item.mediaType, item.tmdbId)
+      setLocalProgress(readWatchProgress())
+      if (isAuthenticated) await removeRecent(item.mediaType, item.tmdbId)
     } catch (requestError) {
       setRemoveError(requestError.message || 'This title could not be removed.')
     } finally {

@@ -108,6 +108,7 @@ export const api = {
     {},
     options,
   ),
+  movieCollection: (id, options) => tmdbFetch(`/movies/collection/${encodeURIComponent(id)}`, {}, options),
   movieVideos: (id, options) => tmdbFetch(`/movies/${encodeURIComponent(id)}/videos`, {}, options),
   trendingTV: (page = 1, options) => tmdbFetch('/tv/trending', { page, window: 'week' }, options),
   popularTV: (page = 1, options) => tmdbFetch('/tv/popular', { page }, options),
