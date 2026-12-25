@@ -33,3 +33,11 @@ test('an authorised provider adapter resolves movie and episode URLs', () => {
 test('Vidy playback fails closed when no provider set is enabled', () => {
   assert.equal(resolvePlayback({ type: 'movie', tmdbId: 550 }, []), null)
 })
+
+test('Vidy resolves when the server flag activates a provider copy', () => {
+  const enabledProviders = authorisedProviders.map(provider => ({ ...provider, enabled: true }))
+  assert.equal(
+    resolvePlayback({ type: 'movie', tmdbId: 550 }, enabledProviders).url,
+    'https://vidy.st/movie/550',
+  )
+})

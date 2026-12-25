@@ -161,11 +161,14 @@ export default function WatchPage({ route, onNavigate, onBack }) {
     onPrevious: () => onNavigate(tvWatchPath(route.tmdbId, route.season, episodes[currentEpisodeIndex - 1].episode_number)),
     onNext: () => onNavigate(tvWatchPath(route.tmdbId, route.season, episodes[currentEpisodeIndex + 1].episode_number)),
   } : null
+  const activePlaybackProviders = vidyEnabled
+    ? authorisedProviders.map(provider => ({ ...provider, enabled: true }))
+    : []
   const playerProps = route.type === 'movie'
     ? {
       src: resolvePlayback(
         { type: 'movie', tmdbId: route.tmdbId },
-        vidyEnabled ? authorisedProviders : [],
+        activePlaybackProviders,
       )?.url || null,
       title,
       year,
@@ -175,7 +178,7 @@ export default function WatchPage({ route, onNavigate, onBack }) {
     : {
       src: resolvePlayback(
         { type: 'tv', tmdbId: route.tmdbId, season: route.season, episode: route.episode },
-        vidyEnabled ? authorisedProviders : [],
+        activePlaybackProviders,
       )?.url || null,
       title,
       year,
