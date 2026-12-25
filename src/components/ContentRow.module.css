@@ -31,3 +31,9 @@
 .arrowRight{background:linear-gradient(-90deg,rgba(8,8,10,.55),transparent)}
 .rowWrap:hover .arrow,.rowWrap:focus-within .arrow{opacity:.85}
 @media(hover:hover){.arrow{opacity:0}.rowWrap:hover .arrow{opacity:.85}}
+
+/* Bigger cards, tight gaps (1Flow) */
+.section{margin:0 0 1.35rem}
+.heading{margin-bottom:.5rem}
+.row{gap:.5rem;padding:.35rem .2rem .7rem;margin:-.35rem -.2rem -.35rem}
+.row{gap:12px}

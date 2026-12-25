@@ -35,7 +35,7 @@ export default function ContentRow({
       <div className={styles.rowWrap}>
         <button type="button" className={`${styles.arrow} ${styles.arrowLeft}`} onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`}>‹</button>
         <div className={styles.row} data-row-scroll ref={rowRef} onScroll={onScroll} tabIndex={0} aria-label={`${title} titles`}>
-          {items.map(item => (
+          {items.map((item, index) => (
             <MediaCard
               key={`${item.media_type || type}-${item.id}`}
               item={item}
@@ -47,7 +47,7 @@ export default function ContentRow({
               isSaved={savedItems?.has(`${item.media_type === 'tv' ? 'TV' : 'MOVIE'}:${item.id}`)}
               onToggleList={onToggleList}
               libraryBusy={libraryBusy}
-              badge={badge}
+              badge={badge === 'top10' && index >= 10 ? null : badge}
             />
           ))}
         </div>

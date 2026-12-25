@@ -28,3 +28,15 @@
 
 .ghost{padding:.65rem 1.2rem;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.3);color:#fff;font-weight:750;cursor:pointer}
 .actions{flex-wrap:wrap}
+
+/* 1Flow-style dark panel, no purple banner */
+.card{margin:0 0 1.35rem;padding:1.4rem 1.6rem;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#141414;box-shadow:none}
+.glow{display:none}
+.eyebrow{color:#e50914;letter-spacing:.14em}
+.copy h2{font-size:clamp(1.35rem,2.2vw,1.8rem)}
+.copy p{color:rgba(255,255,255,.72)}
+.primary{border-radius:6px;background:#fff;color:#000;padding:.6rem 1.3rem}
+.ghost{border-radius:6px;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
+.posters img{width:84px;border-radius:8px;border-color:rgba(255,255,255,.14)}
+.yearMark{color:rgba(255,255,255,.14);font-size:4rem}
+@media(max-width:760px){.card{margin:0 0 1.2rem;padding:1.15rem}}

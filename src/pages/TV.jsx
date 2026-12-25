@@ -100,9 +100,9 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
       <div className={styles.rows}>
         {error && <p className={styles.discoveryError} role="alert">{error}<button type="button" onClick={load}>Retry</button></p>}
         <ContinueWatchingRow isAuthenticated={isAuthenticated} onResume={onContinueWatching} onSignIn={onSignIn} />
-        <ContentRow title="Trending TV Shows" items={rows.trending || []} badge="top10" {...rowProps} />
+        <ContentRow title="Trending TV Shows" items={rows.trending || []} {...rowProps} />
         <ContentRow title="Popular TV Shows" items={rows.popular || []} {...rowProps} />
-        <Top10Row title="Top 10 TV Shows Today" items={rows.trending || []} type="tv" onSelect={selectShow} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+        <Top10Row title="Top 10 TV Shows Today" items={rows.trending || []} type="tv" onSelect={selectShow} onPlay={selectShow} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
         <ContentRow title="Top Rated TV Shows" items={rows.topRated || []} {...rowProps} />
         <ContentRow title="Airing Today" items={rows.airing || []} {...rowProps} />
         <ContentRow title="On Air" items={rows.onAir || []} {...rowProps} />

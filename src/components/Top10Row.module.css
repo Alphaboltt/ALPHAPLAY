@@ -268,3 +268,31 @@
 @media(max-width:700px){.numeral{font-size:8.5rem}.cardWrap{width:128px}.row{gap:.7rem}}
 
 .topBadge{background:#e50914!important;color:#fff!important}
+
+/* Exact spacing/headings/dashes/arrows like other 1Flow rows */
+.section{margin:0 0 1.35rem}
+.heading{margin-bottom:.5rem}
+.headingLeft{display:flex;align-items:baseline;gap:.9rem;min-width:0}
+.explore{border:0;background:none;color:#54b9c5;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.explore:hover{color:#7dd3e0;text-decoration:underline}
+.dashes{display:flex;gap:4px;flex:0 0 auto}
+.dashes span{width:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.22)}
+.dashes .dashActive{background:#e50914;width:22px}
+.rowWrap{position:relative}
+.row{gap:1.4rem;padding:.35rem .2rem .7rem;margin:-.35rem -.2rem -.35rem;align-items:flex-end}
+.numeral{font-size:clamp(11rem,16vw,16rem);line-height:.72;margin-right:-.3em;-webkit-text-stroke:3px rgba(255,255,255,.55)}
+.cardWrap{width:clamp(150px,13.5vw,205px)}
+.arrow{position:absolute;z-index:8;top:50%;transform:translateY(-50%);width:38px;height:min(72%,150px);border:0;color:#fff;font-size:1.9rem;font-weight:300;opacity:0;transition:opacity 160ms ease;cursor:pointer}
+.arrowLeft{left:0;border-radius:0 8px 8px 0;background:linear-gradient(90deg,rgba(8,8,10,.55),transparent)}
+.arrowRight{right:0;border-radius:8px 0 0 8px;background:linear-gradient(-90deg,rgba(8,8,10,.55),transparent)}
+.rowWrap:hover .arrow,.rowWrap:focus-within .arrow{opacity:.85}
+@media(hover:none){.arrow{display:none}}
+@media(max-width:700px){.numeral{font-size:8.5rem}.cardWrap{width:128px}.row{gap:.9rem}.arrow{display:none}}
+
+/* 1Flow exact: portrait 180x270, numeral pitch 312 */
+.row{gap:0}
+.entry{flex:0 0 312px;justify-content:flex-end}
+.cardWrap{width:180px}
+.numeral{font-size:320px}
+@media(max-width:1100px){.entry{flex-basis:272px}.cardWrap{width:156px}.numeral{font-size:280px}}
+@media(max-width:700px){.entry{flex-basis:218px}.cardWrap{width:128px}.numeral{font-size:220px}}

@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { snowMode } from './Snowfall.jsx'
 import { posterUrl } from '../lib/api.js'
 import styles from './SeasonalBanner.module.css'
 
@@ -6,6 +7,22 @@ import styles from './SeasonalBanner.module.css'
 // TMDB artwork passed from the homepage rows, no fake collection claims.
 export default function SeasonalBanner({ now = new Date(), items = [], onSelect, onOpenAll }) {
   const [offset, setOffset] = useState(0)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [mode, setModeState] = useState(snowMode)
+  const settingsRef = useRef(null)
+  useEffect(() => {
+    if (!settingsOpen) return
+    const onDown = e => { if (!settingsRef.current?.contains(e.target)) setSettingsOpen(false) }
+    const onKey = e => { if (e.key === 'Escape') setSettingsOpen(false) }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [settingsOpen])
+  function setMode(v) {
+    setModeState(v)
+    try { localStorage.setItem('alphaplay-snow', String(v)) } catch {}
+    window.dispatchEvent(new CustomEvent('alphaplay-snow-mode', { detail: v }))
+  }
   if (now.getMonth() !== 11) return null
   const christmas = new Date(now.getFullYear(), 11, 25)
   const days = Math.ceil((christmas - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000)
@@ -40,6 +57,25 @@ export default function SeasonalBanner({ now = new Date(), items = [], onSelect,
         ))}
       </div>
       <div className={styles.trees} aria-hidden="true">▲ ▲ ▲</div>
+      <div className={styles.settings} ref={settingsRef}>
+        <button type="button" className={styles.settingsTrigger} onClick={() => setSettingsOpen(o => !o)} aria-expanded={settingsOpen} aria-label="Christmas settings" title="Christmas">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="M12 3 7 10h3l-4 6h12l-4-6h3L12 3Z" /><path d="M12 16v5" /></svg>
+        </button>
+        {settingsOpen && <div className={styles.popover} role="dialog" aria-label="Christmas settings">
+          <div className={styles.popHead}><strong>Christmas</strong></div>
+          <div className={styles.segmented} role="group" aria-label="Snow mode">
+            {['Full', 'Calm', 'Off'].map(label => {
+              const v = ['Off', 'Calm', 'Full'].indexOf(label)
+              return <button key={label} type="button" className={mode === v ? styles.segActive : ''} aria-pressed={mode === v} onClick={() => setMode(v)}>{label}</button>
+            })}
+          </div>
+          <label className={`${styles.sliderRow} ${mode === 0 ? styles.sliderOff : ''}`}>
+            <span>Snow</span><span className={styles.sliderWord}>{mode === 2 ? 'Full' : mode === 1 ? 'Light' : 'Off'}</span>
+            <input aria-label="Snow amount" type="range" min="0" max="2" step="1" value={mode} disabled={mode === 0} onChange={e => setMode(Number(e.target.value))} />
+          </label>
+          <button type="button" className={styles.shakeBtn} onClick={() => window.dispatchEvent(new Event('alphaplay-snow-shake'))}>Shake the snow globe</button>
+        </div>}
+      </div>
     </section>
   )
 }

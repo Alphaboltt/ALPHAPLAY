@@ -9,7 +9,6 @@ import MovieDetails from '../components/MovieDetails.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
 import SeasonalBanner from '../components/SeasonalBanner.jsx'
-import YearRecap from '../components/YearRecap.jsx'
 import styles from './Movies.module.css'
 
 export default function Movies({
@@ -231,9 +230,8 @@ export default function Movies({
           <div id="row-continue-watching">
             <ContinueWatchingRow isAuthenticated={isAuthenticated} onResume={onContinueWatching} onSignIn={onSignIn} />
           </div>
-          {isHome && <YearRecap isAuthenticated={isAuthenticated} onSignIn={onSignIn} onPlayLatest={item => onContinueWatching?.(item)} />}
           <div id="row-trending-now">
-            <ContentRow title={isHome ? "Trending Now" : "Trending Movies"} items={isHome ? (home.trendingNow || trendingMovies) : trendingMovies} badge="top10"
+            <ContentRow title={isHome ? "Trending Now" : "Trending Movies"} items={isHome ? (home.trendingNow || trendingMovies) : trendingMovies}
               onSelect={select} onPlay={item => (item.media_type === 'tv' ? onSelectTV?.(item) : onWatchMovie?.(item))}
               savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           </div>
@@ -246,13 +244,13 @@ export default function Movies({
           <ContentRow title="Popular Movies" items={home.popularMovies || []}
             onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           <Top10Row title="Top 10 Movies Today" items={trendingMovies}
-            onSelect={select} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+            onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           <ContentRow title="Top Rated Movies" items={topRatedMovies}
             onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           {isHome && <><ContentRow title="Popular TV Shows" items={home.popularTV || []} type="tv"
             onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           <Top10Row title="Top 10 TV Shows Today" items={trendingTV} type="tv"
-            onSelect={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+            onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           <ContentRow title="Top Rated TV Shows" items={home.topRatedTV || []} type="tv"
             onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           </>}

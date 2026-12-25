@@ -461,3 +461,35 @@
 @media(max-width:700px){.rowCard{flex-basis:42vw}.rowCard.expanded{flex-basis:min(86vw,calc(100vw - 1.25rem))}}
 
 .topBadge,.recentBadge,.newBadge{background:#e50914!important;color:#fff!important}
+
+/* 1Flow floating hover card (screenshot): artwork top, dark panel below */
+.rowCard{flex:0 0 calc((100% - 3.3*.5rem)/4.3)}
+.rowCard.expanded{flex-basis:calc((100% - 3.3*.5rem)/4.3);background:transparent;box-shadow:none;overflow:visible}
+.hoverCard{position:fixed;z-index:500;border-radius:6px;background:#181818;box-shadow:0 30px 70px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06);overflow:hidden;animation:hoverIn .22s ease both}
+@keyframes hoverIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.hoverArt{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#000;cursor:pointer;overflow:hidden}
+.hoverArt img{width:100%;height:100%;object-fit:cover;display:block}
+.hoverCard .expandPanel{margin:0;padding:20px 22px 24px;border:0;border-radius:0;background:#181818;backdrop-filter:none;box-shadow:none;animation:none}
+.hoverCard .expandActions{display:flex;align-items:center;justify-content:space-between;margin:0}
+.hoverCard .expandLeft{display:flex;gap:10px}
+.hoverCard .circleBtn{display:grid;width:46px;height:46px;place-items:center;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:transparent;color:#fff;cursor:pointer;padding:0}
+.hoverCard .circleBtn:hover{border-color:#fff;background:rgba(255,255,255,.12)}
+.hoverCard .circlePlay{background:#fff;border-color:#fff;color:#000}
+.hoverCard .circlePlay:hover{background:rgba(255,255,255,.78)}
+.hoverCard .circleBtn.reacted{border-color:#e50914;color:#ff6b72}
+.hoverCard .expandMeta{display:flex;align-items:center;gap:12px;margin-top:20px;color:#e8e8e8;font-size:1rem;font-weight:600}
+.certPill{padding:3px 9px;border-radius:4px;background:#3a3a3a;color:#fff;font-size:.92rem;font-weight:700}
+.hoverCard .expandHd{padding:2px 7px;border:1.5px solid rgba(255,255,255,.6);border-radius:4px;font-size:.8rem;font-weight:700;color:#fff}
+.views{display:inline-flex;align-items:center;gap:6px;color:#e8e8e8}
+.hoverCard .expandGenres{display:flex;flex-wrap:wrap;gap:0;margin-top:16px;color:#d2d2d2;font-size:.98rem;font-weight:500}
+.hoverCard .expandGenres span+span::before{content:"•";margin:0 10px;color:rgba(255,255,255,.4)}
+@media(max-width:1100px){.rowCard,.rowCard.expanded{flex-basis:calc((100% - 2.3*.5rem)/3.3)}}
+@media(max-width:700px){.rowCard,.rowCard.expanded{flex-basis:66vw}.hoverCard .circleBtn{width:44px;height:44px}.hoverCard .expandPanel{padding:16px 18px 20px}}
+@media(prefers-reduced-motion:reduce){.hoverCard{animation:none}}
+
+/* Top10 portrait base, landscape hover floats over */
+.portraitBase{aspect-ratio:2/3;border-radius:10px}
+.rowCard:has(.portraitBase){flex:none;width:100%}
+
+/* 1Flow exact: cards 300x169 desktop */
+@media(min-width:1101px){.rowCard,.rowCard.expanded{flex:0 0 300px}.rowCard:has(.portraitBase){flex:none;width:100%}}
