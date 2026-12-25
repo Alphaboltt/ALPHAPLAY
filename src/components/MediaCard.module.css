@@ -408,3 +408,22 @@
 .card:hover .hoverActions,.card:focus-within .hoverActions{bottom:12px}
 @media(max-width:1100px){.rowCard{flex-basis:calc((100% - 2.3*.55rem)/3.3)}}
 @media(max-width:700px){.rowCard{flex-basis:68vw}}
+
+/* 1Flow hover expansion: card grows in-flow, neighbours shift */
+.rowCard{transition:flex-basis .38s cubic-bezier(.2,.8,.25,1)}
+.rowCard.expanded{flex-basis:calc((100% - 3.3*.55rem)/4.3*1.5);z-index:7}
+.expandPanel{margin-top:.5rem;padding:.85rem .95rem 1rem;border:1px solid rgba(168,85,247,.4);border-radius:14px;background:rgba(22,16,38,.82);backdrop-filter:blur(16px);box-shadow:0 22px 48px rgba(0,0,0,.55);animation:expandIn .3s ease both}
+@keyframes expandIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.expandTitle{color:#fff;font-weight:800;font-size:1rem;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.expandMeta{display:flex;align-items:center;gap:.6rem;margin-top:.45rem;color:rgba(255,255,255,.82);font-size:.78rem;font-weight:650}
+.expandRating{color:var(--amber);font-weight:850}
+.expandHd{padding:.08rem .4rem;border:1px solid rgba(255,255,255,.45);border-radius:4px;font-size:.66rem;font-weight:800}
+.expandOverview{display:-webkit-box;margin-top:.55rem;overflow:hidden;color:rgba(255,255,255,.68);font-size:.8rem;line-height:1.55;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.expandActions{display:flex;align-items:center;gap:.55rem;margin-top:.8rem}
+.expandPlay{min-height:40px;padding:0 1.15rem;border:0;border-radius:999px;background:#fff;color:#0a0a0a;font-weight:800;font-size:.85rem}
+.expandPlay:hover{background:#e9d5ff}
+.expandIcon{display:grid;width:40px;height:40px;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:1.05rem;font-weight:700}
+.expandIcon:hover{border-color:var(--accent-hover);background:rgba(124,58,237,.35)}
+@media(max-width:1100px){.rowCard.expanded{flex-basis:calc((100% - 2.3*.55rem)/3.3*1.5)}}
+@media(max-width:700px){.rowCard.expanded{flex-basis:88vw}}
+@media(prefers-reduced-motion:reduce){.rowCard{transition:none}.expandPanel{animation:none}}

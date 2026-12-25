@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { posterUrl, formatRating, getYear } from '../lib/api.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
 import { useHoverTrailerPreview } from './useHoverTrailerPreview.js'
@@ -45,21 +45,43 @@ export default function MediaCard({
   // the backdrop crossfades into the muted trailer; leaving stops it.
   const {
     previewVideo,
-    onMouseEnter,
-    onMouseLeave,
+    onMouseEnter: previewEnter,
+    onMouseLeave: previewLeave,
     onPreviewUnavailable,
   } = useHoverTrailerPreview({ mediaType: isTV ? 'tv' : 'movie', id: item.id, enabled: isRow })
 
+  // 1Flow hover expansion: dwell expands the card in-flow so neighbours
+  // shift smoothly; touch first tap expands, second tap opens.
+  const [expanded, setExpanded] = useState(false)
+  const expandTimer = useRef(null)
+  useEffect(() => () => clearTimeout(expandTimer.current), [])
+  function handleEnter() {
+    previewEnter?.()
+    clearTimeout(expandTimer.current)
+    expandTimer.current = setTimeout(() => setExpanded(true), 380)
+  }
+  function handleLeave() {
+    previewLeave?.()
+    clearTimeout(expandTimer.current)
+    setExpanded(false)
+  }
+  function handleMainClick() {
+    const touch = typeof window !== 'undefined'
+      && window.matchMedia?.('(hover: none)').matches
+    if (isRow && touch && !expanded) { setExpanded(true); return }
+    onClick(item)
+  }
+
   return (
     <article
-      className={`${styles.card} ${isRow ? styles.rowCard : ''} ${selected ? styles.selected : ''} ${previewVideo ? styles.previewing : ''}`}
-      onMouseEnter={isRow ? onMouseEnter : undefined}
-      onMouseLeave={isRow ? onMouseLeave : undefined}
+      className={`${styles.card} ${isRow ? styles.rowCard : ''} ${selected ? styles.selected : ''} ${previewVideo ? styles.previewing : ''} ${expanded ? styles.expanded : ''}`}
+      onMouseEnter={isRow ? handleEnter : undefined}
+      onMouseLeave={isRow ? handleLeave : undefined}
     >
       <button
         type="button"
         className={styles.cardMain}
-        onClick={() => onClick(item)}
+        onClick={handleMainClick}
         aria-pressed={selected}
         aria-label={`Open ${title}${year ? `, ${year}` : ''}${rating ? `, rated ${rating}` : ''}`}
       >
@@ -93,7 +115,33 @@ export default function MediaCard({
           </div>
         )}
       </button>
-      {isRow && (
+      {isRow && expanded && (
+        <div className={styles.expandPanel}>
+          <div className={styles.expandTitle}>{title}</div>
+          <div className={styles.expandMeta}>
+            {rating && <span className={styles.expandRating}>★ {rating}</span>}
+            {year && <span>{year}</span>}
+            <span className={styles.expandHd}>HD</span>
+            <span>{isTV ? 'Series' : 'Movie'}</span>
+          </div>
+          {item.overview && <p className={styles.expandOverview}>{item.overview}</p>}
+          <div className={styles.expandActions}>
+            <button type="button" className={styles.expandPlay}
+              onClick={() => (onPlay ? onPlay(item) : onClick(item))}
+              aria-label={`Play ${title}`}>▶ Play</button>
+            {onToggleList && (
+              <button type="button" className={styles.expandIcon}
+                onClick={() => onToggleList(item, type)} disabled={libraryBusy}
+                aria-label={`${isSaved ? 'Remove from' : 'Add to'} My List: ${title}`}
+                title="My List">{isSaved ? '✓' : '+'}</button>
+            )}
+            <button type="button" className={styles.expandIcon}
+              onClick={() => onClick(item)} aria-label={`More info about ${title}`}
+              title="More Info">ⓘ</button>
+          </div>
+        </div>
+      )}
+      {isRow && !expanded && (
         <span className={styles.hoverActions}>
           <button
             type="button"

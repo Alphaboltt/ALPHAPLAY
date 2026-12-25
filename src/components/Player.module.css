@@ -371,3 +371,8 @@
     animation-duration: 1.8s;
   }
 }
+
+.bareBar{display:flex;justify-content:flex-end;margin-bottom:.6rem}
+.watchPagePlayer .playerBox{border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(168,85,247,.14)}
+.watchPagePlayer{max-width:calc(72svh*16/9);margin:0 auto}
+.watchPagePlayer .loadedNotice{font-size:.72rem;color:rgba(255,255,255,.45);margin-top:.5rem}

@@ -11,6 +11,7 @@ export default function Player({
   onClose,
   episodeNavigation,
   watchPage = false,
+  hideMeta = false,
 }) {
   const playerShellRef = useRef(null)
   const [frameState, setFrameState] = useState('loading')
@@ -59,7 +60,7 @@ export default function Player({
       ref={playerShellRef}
       aria-label={`${title} player`}
     >
-      <div className={styles.meta}>
+      {!hideMeta && <div className={styles.meta}>
         <div className={styles.metaTop}>
           <div className={styles.heading}>
             <span className={styles.eyebrow}>Now watching</span>
@@ -95,7 +96,7 @@ export default function Player({
           {badge && <span className={`${styles.pill} ${styles.badge}`}>{badge}</span>}
         </div>
         {overview && <p className={styles.overview}>{overview}</p>}
-      </div>
+      </div>}
 
       {episodeNavigation && (
         <nav className={styles.episodeNavigation} aria-label="Episode navigation">
@@ -123,6 +124,14 @@ export default function Player({
 
       {fullscreenError && <p className={styles.controlError} role="status">{fullscreenError}</p>}
 
+      {hideMeta && canUseFullscreen && (
+        <div className={styles.bareBar}>
+          <button type="button" className={styles.controlButton} onClick={toggleFullscreen}
+            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}>
+            {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+          </button>
+        </div>
+      )}
       <div className={styles.playerBox}>
         {frameState === 'loading' && (
           <div className={styles.frameStatus} role="status" aria-live="polite">
@@ -144,7 +153,7 @@ export default function Player({
           className={frameState === 'error' ? styles.frameFailed : ''}
           src={src}
           allowFullScreen
-          allow="encrypted-media; autoplay *; fullscreen *; picture-in-picture"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
           title={`${title} streaming player`}
           onLoad={() => setFrameState('loaded')}
           onError={() => setFrameState('error')}
