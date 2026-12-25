@@ -10,7 +10,7 @@ export const authorisedProviders = [{
   id: 'vidy',
   label: 'Vidy',
   kind: 'iframe',
-  enabled: false,
+  enabled: true,
   movieUrl: id => `https://vidy.st/movie/${encodeURIComponent(id)}`,
   tvUrl: (id, season, episode) =>
     `https://vidy.st/tv/${encodeURIComponent(id)}/${encodeURIComponent(season)}/${encodeURIComponent(episode)}`,
