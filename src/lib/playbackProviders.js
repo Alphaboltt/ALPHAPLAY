@@ -27,12 +27,24 @@ export const authorisedProviders = [{
   enabled: false,
   movieUrl: () => null,
   tvUrl: () => null,
+}, {
+  // VidFast docs checked 25 Dec 2026 (https://docs.vidfast.vc): public
+  // TMDB/IMDb iframe player, no account/key for public embed, but no
+  // documentary commercial catalogue licence for Alphabolt/ALPHAPLAY shown.
+  // Registered as BOLTPLAY 3 fallback, disabled until rights verified.
+  id: 'vidfast',
+  label: 'BOLTPLAY 3',
+  serverLabel: 'BOLTPLAY 3',
+  kind: 'iframe',
+  enabled: false,
+  movieUrl: () => null,
+  tvUrl: () => null,
 }]
 
 export const serverOptions = [
   { id: 'vidy', label: 'BOLTPLAY 1', available: true },
   { id: 'viduki', label: 'BOLTPLAY 2', available: false, note: 'Rights unverified' },
-  { id: 'main-3', label: 'BOLTPLAY 3', available: false, note: 'Not connected' },
+  { id: 'vidfast', label: 'BOLTPLAY 3', available: false, note: 'Rights unverified' },
   { id: 'main-4', label: 'BOLTPLAY 4', available: false, note: 'Not connected' },
   { id: 'main-5', label: 'BOLTPLAY 5', available: false, note: 'Not connected' },
   { id: 'main-6', label: 'BOLTPLAY 6', available: false, note: 'Not connected' },

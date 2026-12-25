@@ -34,6 +34,7 @@ test('server menu labels Main 1-6, Multi-language and Premium; only Main 1 avail
   assert.deepEqual(serverOptions.map(o => o.label), ['BOLTPLAY 1','BOLTPLAY 2','BOLTPLAY 3','BOLTPLAY 4','BOLTPLAY 5','BOLTPLAY 6','BOLTPLAY Multi-language','BOLTPLAY Premium'])
   assert.deepEqual(serverOptions.filter(o => o.available).map(o => o.label), ['BOLTPLAY 1'])
   assert.equal(authorisedProviders.find(p => p.id === 'viduki').enabled, false)
+  assert.equal(authorisedProviders.find(p => p.id === 'vidfast').enabled, false)
 })
 
 test('fallback picks next available server only', () => {
