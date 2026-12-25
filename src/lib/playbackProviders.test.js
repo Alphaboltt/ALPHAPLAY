@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { authorisedProviders, resolvePlayback } from './playbackProviders.js'
+import { authorisedProviders, nextAvailableServer, resolvePlayback, serverOptions } from './playbackProviders.js'
 
 test('Vidy integration present and enabled by owner; server gate controls public activation', () => {
   const vidy = authorisedProviders.find(p => p.id === 'vidy')
@@ -28,4 +28,15 @@ test('an authorised provider adapter resolves movie and episode URLs', () => {
     resolvePlayback({ type: 'tv', tmdbId: 1399, season: 2, episode: 3 }, providers).url,
     'https://provider.example/tv/1399/2/3',
   )
+})
+
+test('server menu labels Main 1-6, Multi-language and Premium; only Main 1 available', () => {
+  assert.deepEqual(serverOptions.map(o => o.label), ['BOLTPLAY 1','BOLTPLAY 2','BOLTPLAY 3','BOLTPLAY 4','BOLTPLAY 5','BOLTPLAY 6','BOLTPLAY Multi-language','BOLTPLAY Premium'])
+  assert.deepEqual(serverOptions.filter(o => o.available).map(o => o.label), ['BOLTPLAY 1'])
+  assert.equal(authorisedProviders.find(p => p.id === 'viduki').enabled, false)
+})
+
+test('fallback picks next available server only', () => {
+  assert.equal(nextAvailableServer('vidy'), null)
+  assert.equal(nextAvailableServer('a', [{id:'a',available:true},{id:'b',available:false},{id:'c',available:true}]).id, 'c')
 })
