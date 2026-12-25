@@ -30,14 +30,15 @@ test('an authorised provider adapter resolves movie and episode URLs', () => {
   )
 })
 
-test('server menu labels Main 1-6, Multi-language and Premium; only Main 1 available', () => {
+test('server menu labels BOLTPLAY 1-6, Multi-language and Premium; owner-enabled 1-3 available', () => {
   assert.deepEqual(serverOptions.map(o => o.label), ['BOLTPLAY 1','BOLTPLAY 2','BOLTPLAY 3','BOLTPLAY 4','BOLTPLAY 5','BOLTPLAY 6','BOLTPLAY Multi-language','BOLTPLAY Premium'])
-  assert.deepEqual(serverOptions.filter(o => o.available).map(o => o.label), ['BOLTPLAY 1'])
-  assert.equal(authorisedProviders.find(p => p.id === 'viduki').enabled, false)
-  assert.equal(authorisedProviders.find(p => p.id === 'vidfast').enabled, false)
+  assert.deepEqual(serverOptions.filter(o => o.available).map(o => o.label), ['BOLTPLAY 1','BOLTPLAY 2','BOLTPLAY 3'])
+  assert.equal(authorisedProviders.find(p => p.id === 'viduki').enabled, true)
+  assert.equal(authorisedProviders.find(p => p.id === 'vidfast').enabled, true)
 })
 
 test('fallback picks next available server only', () => {
-  assert.equal(nextAvailableServer('vidy'), null)
+  assert.equal(nextAvailableServer('vidy').id, 'viduki')
+  assert.equal(nextAvailableServer('vidfast'), null)
   assert.equal(nextAvailableServer('a', [{id:'a',available:true},{id:'b',available:false},{id:'c',available:true}]).id, 'c')
 })

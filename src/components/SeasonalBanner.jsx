@@ -44,10 +44,9 @@ export default function SeasonalBanner({ now = new Date(), items = [], onSelect,
         </button>
         <div className={styles.bannerActions}>
           <button type="button" onClick={() => setOffset(o => o + 5)}>Shuffle picks</button>
-          <button type="button" onClick={() => (onOpenAll ? onOpenAll() : posters[0] && onSelect?.(posters[0]))}>Open all</button>
+          <button type="button" onClick={() => (onOpenAll ? onOpenAll() : posters[0] && onSelect?.(posters[0]))}>Open all</button><button type="button" className={styles.wish} onClick={() => window.dispatchEvent(new Event('alphaplay-snow-shake'))}>Send us a wish</button>
         </div>
       </div>
-      <div className={styles.snow} aria-hidden="true">{Array.from({length:36}).map((_,i)=><span key={i} style={{'--x':`${(i*37)%100}%`,'--d':`${6+(i%7)}s`,'--delay':`${-(i%9)}s`}} />)}</div>
       <div className={styles.posters} aria-hidden={!onSelect}>
         {posters.map((item, i) => (
           <button key={item.id} type="button" className={styles.poster} style={{ '--r': `${(i - 2) * 5}deg`, zIndex: i }}
@@ -59,7 +58,7 @@ export default function SeasonalBanner({ now = new Date(), items = [], onSelect,
       <div className={styles.trees} aria-hidden="true">▲ ▲ ▲</div>
       <div className={styles.settings} ref={settingsRef}>
         <button type="button" className={styles.settingsTrigger} onClick={() => setSettingsOpen(o => !o)} aria-expanded={settingsOpen} aria-label="Christmas settings" title="Christmas">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="M12 3 7 10h3l-4 6h12l-4-6h3L12 3Z" /><path d="M12 16v5" /></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><rect x="3" y="8" width="18" height="4" /><path d="M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z" /></svg>
         </button>
         {settingsOpen && <div className={styles.popover} role="dialog" aria-label="Christmas settings">
           <div className={styles.popHead}><strong>Christmas</strong></div>

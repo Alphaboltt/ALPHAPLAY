@@ -208,29 +208,6 @@ export default function MovieDetails({
               )}
             </section>
           )}
-          {trailers.length > 0 && (
-            <section className={styles.fullSection} aria-label="Trailers and more">
-              <h3 className={styles.sectionTitle}>Trailers &amp; More</h3>
-              {activeTrailer && (
-                <div className={styles.trailerStage}>
-                  <TrailerPlayer key={activeTrailer.key} videoId={activeTrailer.key} title={`${title} ${activeTrailer.type || 'trailer'}`} chrome />
-                  <button type="button" className={styles.trailerClose} onClick={() => setActiveTrailer(null)} aria-label="Close trailer">×</button>
-                </div>
-              )}
-              <div className={styles.trailerGrid}>
-                {trailers.map(video => (
-                  <button key={video.key} type="button" className={`${styles.trailerCard} ${activeTrailer?.key === video.key ? styles.trailerActive : ''}`} onClick={() => { setPreviewReady(false); setActiveTrailer(video) }} aria-label={`Play ${video.name || video.type || 'trailer'} in ALPHAPLAY`}>
-                    <span className={styles.trailerArt}>
-                      <img src={movie.backdrop_path ? `${BACKDROP_BASE}${movie.backdrop_path}` : `https://img.youtube.com/vi/${video.key}/hqdefault.jpg`} alt="" loading="lazy" />
-                      <span className={styles.trailerBadge}>{video.type || 'Trailer'}</span>
-                      <span className={styles.centrePlay} aria-hidden="true">▶</span>
-                    </span>
-                    <span className={styles.trailerName}>{video.name || video.type || 'Trailer'}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
           <section className={styles.recommendations} aria-label="Recommended movies">
             <h3 className={styles.sectionTitle}>More Like This</h3>
             {recommendationsError ? (
@@ -260,6 +237,29 @@ export default function MovieDetails({
               </>
             ) : !loading && <p className={styles.muted}>No recommendations are available.</p>}
           </section>
+          {trailers.length > 0 && (
+            <section className={styles.fullSection} aria-label="Trailers and more">
+              <h3 className={styles.sectionTitle}>Trailers &amp; More</h3>
+              {activeTrailer && (
+                <div className={styles.trailerStage}>
+                  <TrailerPlayer key={activeTrailer.key} videoId={activeTrailer.key} title={`${title} ${activeTrailer.type || 'trailer'}`} chrome />
+                  <button type="button" className={styles.trailerClose} onClick={() => setActiveTrailer(null)} aria-label="Close trailer">×</button>
+                </div>
+              )}
+              <div className={styles.trailerGrid}>
+                {trailers.map(video => (
+                  <button key={video.key} type="button" className={`${styles.trailerCard} ${activeTrailer?.key === video.key ? styles.trailerActive : ''}`} onClick={() => { setPreviewReady(false); setActiveTrailer(video) }} aria-label={`Play ${video.name || video.type || 'trailer'} in ALPHAPLAY`}>
+                    <span className={styles.trailerArt}>
+                      <img src={movie.backdrop_path ? `${BACKDROP_BASE}${movie.backdrop_path}` : `https://img.youtube.com/vi/${video.key}/hqdefault.jpg`} alt="" loading="lazy" />
+                      <span className={styles.trailerBadge}>{video.type || 'Trailer'}</span>
+                      <span className={styles.centrePlay} aria-hidden="true">▶</span>
+                    </span>
+                    <span className={styles.trailerName}>{video.name || video.type || 'Trailer'}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </section>
     </div>

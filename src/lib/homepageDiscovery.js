@@ -21,16 +21,16 @@ export const TV_GENRE_ROWS = [
 // TV Shows page: 17 rails like 1Flow = Continue, Trending, Popular,
 // Top 10, Top Rated, Airing Today, Currently On The Air + these 10.
 export const TV_PAGE_GENRE_ROWS = [
-  { id: 10759, label: 'Action & Adventure TV Shows' },
-  { id: 16, label: 'Animation TV Shows' },
-  { id: 35, label: 'Comedy TV Shows' },
-  { id: 80, label: 'Crime TV Shows' },
-  { id: 99, label: 'Documentary TV Shows' },
-  { id: 18, label: 'Drama TV Shows' },
-  { id: 10751, label: 'Family TV Shows' },
-  { id: 10762, label: 'Kids TV Shows' },
-  { id: 9648, label: 'Mystery TV Shows' },
-  { id: 10765, label: 'Sci-Fi & Fantasy TV Shows' },
+  { id: 10759, label: 'Action & Adventure Series' },
+  { id: 35, label: 'Comedy Series' },
+  { id: 18, label: 'Drama Series' },
+  { id: 80, label: 'Crime Series' },
+  { id: 10765, label: 'Sci-Fi & Fantasy' },
+  { id: 9648, label: 'Mystery Series' },
+  { id: 16, label: 'Animated Series' },
+  { id: 10751, label: 'Kids & Family Shows' },
+  { id: 10764, label: 'Reality TV' },
+  { id: 99, label: 'Documentary Series' },
 ]
 
 const HERO_MOVIE_LIMIT = 5

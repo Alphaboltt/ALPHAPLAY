@@ -4,6 +4,7 @@ import { dedupeMedia } from '../lib/catalogQuality.js'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
 import MediaGrid from '../components/MediaGrid.jsx'
+import ContentRow from '../components/ContentRow.jsx'
 import MovieDetails from '../components/MovieDetails.jsx'
 import styles from './AnimePage.module.css'
 
@@ -185,6 +186,22 @@ export default function AnimePage({ onSelectTV, onWatchMovie, onSignIn }) {
         </p>
       )}
 
+      {items[0]?.backdrop_path && (
+        <section className={styles.hero}>
+          <img src={`https://image.tmdb.org/t/p/w1280${items[0].backdrop_path}`} alt="" />
+          <div className={styles.heroShade} />
+          <div className={styles.heroCopy}>
+            <h2>{items[0].name || items[0].title}</h2>
+            <p>{items[0].overview}</p>
+            <div className={styles.heroActions}>
+              <button type="button" className={styles.heroPlay} onClick={() => select(items[0])}>▶ Play</button>
+              <button type="button" className={styles.heroInfo} onClick={() => select(items[0])}>More Info</button>
+            </div>
+          </div>
+        </section>
+      )}
+      <ContentRow title={mediaType === 'tv' ? 'Popular Anime Series' : 'Popular Anime Movies'} items={items} type={mediaType} onSelect={select} onPlay={select} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+      <ContentRow title="Top Rated Anime" items={[...items].sort((a,b)=>(b.vote_average||0)-(a.vote_average||0))} type={mediaType} onSelect={select} onPlay={select} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
       <MediaGrid
         items={items}
         type={mediaType}

@@ -22,7 +22,7 @@ import styles from './App.module.css'
 
 const TAB_STORAGE_KEY = 'cs_tab_v2'
 const VALID_TABS = new Set([
-  'home', 'tv', 'movies', 'games', 'livetv', 'sports', 'anime', 'language', 'search',
+  'home', 'tv', 'movies', 'games', 'livetv', 'sports', 'torrents', 'anime', 'language', 'search',
 ])
 
 const PLACEHOLDERS = {
@@ -38,8 +38,14 @@ const PLACEHOLDERS = {
     title: 'Sports',
     blurb: 'Sports is not on ALPHAPLAY yet.',
   },
+  torrents: {
+    title: 'Torrents',
+    blurb: 'Torrents are not on ALPHAPLAY yet.',
+  },
 }
 
+const TAB_ROUTES = { home: '/', tv: '/tv-shows', movies: '/movies', games: '/games', livetv: '/live-tv', sports: '/sports', torrents: '/torrents', anime: '/anime', language: '/language', search: '/search' }
+const ROUTE_TABS = Object.fromEntries(Object.entries(TAB_ROUTES).map(([tab, path]) => [path, tab]))
 function clearMovieSession() {
   sessionStorage.removeItem('mv_query')
   sessionStorage.removeItem('discover_query')
@@ -85,6 +91,8 @@ export default function App() {
 function AppShell() {
   const [locationPath, setLocationPath] = useState(() => window.location.pathname)
   const [tab, setTab] = useState(() => {
+    const routed = ROUTE_TABS[window.location.pathname]
+    if (routed) return routed
     const stored = sessionStorage.getItem(TAB_STORAGE_KEY)
     return VALID_TABS.has(stored) && stored !== 'search' ? stored : 'home'
   })
@@ -116,6 +124,7 @@ function AppShell() {
   const watchRoute = parseWatchPath(locationPath)
   useEffect(() => { if (watchRoute) stopAllTrailers() }, [locationPath])
   const [showIntro, setShowIntro] = useState(() => {
+    if (window.location.pathname.startsWith('/watch/')) return false
     try { return !window.sessionStorage.getItem('alphaplay-intro-seen') } catch { return true }
   })
 
@@ -192,6 +201,7 @@ function AppShell() {
     function syncLocation(event) {
       const pathname = window.location.pathname
       setLocationPath(pathname)
+      if (ROUTE_TABS[pathname]) { setTab(ROUTE_TABS[pathname]); setPage('browse') }
       if (pathname === '/reset-password') setPage('reset-password')
       else if (pathname === '/forgot-password') setPage('forgot-password')
       else {
@@ -276,7 +286,8 @@ function AppShell() {
   }
 
   function goTab(t) {
-    if (locationPath.startsWith('/watch/')) navigate('/', { replace: true })
+    const path = TAB_ROUTES[t] || '/'
+    if (window.location.pathname !== path) navigate(path)
     closeHeaderPopovers()
     setSearchOpen(false)
     setTvLaunchShow(null)
@@ -368,13 +379,7 @@ function AppShell() {
     setTab('home')
     sessionStorage.setItem(TAB_STORAGE_KEY, 'home')
     setHomeKey(k => k + 1)
-    if (
-      locationPath.startsWith('/watch/')
-      || locationPath === '/reset-password'
-      || locationPath === '/forgot-password'
-    ) {
-      navigate('/', { replace: true })
-    }
+    if (window.location.pathname !== '/') navigate('/')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -417,8 +422,12 @@ function AppShell() {
 
   const navItems = [
     { id: 'home', label: 'Home', action: goHome },
-    { id: 'movies', label: 'Movies', action: () => goTab('movies') },
     { id: 'tv', label: 'TV Shows', action: () => goTab('tv') },
+    { id: 'movies', label: 'Movies', action: () => goTab('movies') },
+    { id: 'games', label: 'Games', action: () => goTab('games') },
+    { id: 'livetv', label: 'LiveTV', action: () => goTab('livetv') },
+    { id: 'sports', label: 'Sports', action: () => goTab('sports') },
+    { id: 'torrents', label: 'Torrents', action: () => goTab('torrents') },
     { id: 'anime', label: 'Anime', action: () => goTab('anime') },
     {
       id: 'my-list',
@@ -427,9 +436,7 @@ function AppShell() {
     },
   ]
   const moreItems = [
-    { id: 'games', label: 'Games', action: () => goTab('games') },
-    { id: 'livetv', label: 'Live TV', action: () => goTab('livetv') },
-    { id: 'sports', label: 'Sports', action: () => goTab('sports') },
+    { id: 'language', label: 'Browse by Language', action: () => goTab('language') },
   ]
 
   function isNavActive(id) {
@@ -444,7 +451,7 @@ function AppShell() {
       <div className={styles.app}>
         {!watchRoute && <header className={`${styles.header}${scrolled || !isHomeBrowse ? ` ${styles.headerSolid}` : ''}`}>
           <button className={styles.logo} onClick={goHome} aria-label="ALPHAPLAY home">
-            ALPHA<span>PLAY</span>
+            <span className={styles.logoSnow} aria-hidden="true" />ALPHA<span>PLAY</span>
           </button>
           <div
             id="customer-navigation"
@@ -514,6 +521,9 @@ function AppShell() {
                 <SearchIcon />
               </button>
             </form>
+            <button type="button" className={styles.iconButton} aria-label="Notifications" title="Notifications">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15L6 16Z" /><path d="M10 21a2.2 2.2 0 0 0 4 0" /></svg>
+            </button>
             {status === 'loading' ? (
               <button type="button" className={styles.iconButton} aria-label="Checking account" disabled>
                 <ProfileAvatar user={null} className={styles.profileAvatar} />
@@ -532,7 +542,7 @@ function AppShell() {
                     setProfileMenuOpen(open => !open)
                   }}
                 >
-                  <ProfileAvatar user={user} className={styles.profileAvatar} />
+                  <ProfileAvatar user={user} className={styles.profileAvatar} /><span aria-hidden="true" className={styles.chevron}>⌄</span>
                 </button>
                 {profileMenuOpen && (
                   <div className={styles.profileDropdown} id="profile-dropdown" role="menu" aria-label="Account menu">

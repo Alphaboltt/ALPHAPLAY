@@ -24,7 +24,6 @@ export default function ContentRow({
       <div className={styles.heading}>
         <div className={styles.headingLeft}>
           <h2>{title}</h2>
-          <button type="button" className={styles.explore} onClick={() => scroll(1)}>Explore All <span aria-hidden="true">›</span></button>
         </div>
         <div className={styles.dashes} aria-hidden="true">
           {Array.from({ length: pages }).map((_, i) => (

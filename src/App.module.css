@@ -634,3 +634,12 @@
 
 .mainTheatre{flex:1;width:100%;padding:0}
 @media(max-width:1020px){.bottomNav{background:rgba(8,8,10,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.mainFlush{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+
+/* 1Flow festive header: maroon vignette, snow-capped logo, taupe active pill */
+.header{background:linear-gradient(180deg,rgba(74,10,16,.82),rgba(40,6,10,.45) 55%,rgba(0,0,0,0))}
+.headerSolid{background:linear-gradient(90deg,rgba(58,8,14,.94),rgba(18,8,12,.92) 55%,rgba(58,8,14,.94));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{position:relative}
+.logoSnow{position:absolute;left:2px;top:-7px;width:52px;height:10px;border-radius:999px;background:#fff;box-shadow:14px 2px 0 -2px #fff,30px 1px 0 -3px #fff;opacity:.95}
+.tab.active,.active{background:#8a7f72!important;color:#fff!important}
+.iconButton svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1280px){.tabs{gap:.15rem}.tab{padding-inline:.55rem;font-size:.84rem}}

@@ -414,7 +414,7 @@
 @media(max-width:700px){.recommendationRow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Exact 1Flow study pass: wider modal, full-width hero, red functional accents */
-.dialog{width:min(96vw,1180px);max-height:94dvh;border-radius:12px}
+.dialog{width:min(96vw,1065px);max-height:94dvh;border-radius:12px}
 .backdrop{padding:1rem}
 .art{width:100%;aspect-ratio:16/9;max-height:62vh}
 .heroContent{padding:3rem clamp(1.25rem,4vw,3rem) 2rem}
