@@ -1,4 +1,5 @@
 import React from 'react'
+import { DISCOVER_LANGUAGES } from '../lib/discoverUrl.js'
 import styles from './DiscoveryFilters.module.css'
 
 export default function DiscoveryFilters({ genres, years, value, onChange, onReset, sortOptions }) {
@@ -40,6 +41,18 @@ export default function DiscoveryFilters({ genres, years, value, onChange, onRes
           <option value="7">7+</option>
           <option value="8">8+</option>
           <option value="9">9+</option>
+        </select>
+      </label>
+
+      <label className={styles.control}>
+        <span>Original language</span>
+        <select
+          value={value.language || 'all'}
+          onChange={event => onChange({ ...value, language: event.target.value })}
+        >
+          {DISCOVER_LANGUAGES.map(language => (
+            <option key={language.value} value={language.value}>{language.label}</option>
+          ))}
         </select>
       </label>
 

@@ -74,7 +74,6 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
     if (show) onWatchEpisode?.(show.id, season, episode, show)
   }
   async function toggleList(item) {
-    if (!isAuthenticated) { onSignIn?.(); return }
     setLibraryBusy(true)
     try {
       if (savedItems.has(`TV:${item.id}`)) await removeFromWatchlist('TV', item.id)

@@ -148,10 +148,6 @@ export default function Movies({
   }
 
   async function toggleList(item, type = 'movie') {
-    if (!isAuthenticated) {
-      onSignIn?.()
-      return
-    }
     const mediaType = type === 'tv' || item.media_type === 'tv' ? 'TV' : 'MOVIE'
     setLibraryBusy(true)
     try {

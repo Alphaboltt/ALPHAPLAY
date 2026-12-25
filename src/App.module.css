@@ -643,3 +643,11 @@
 .tab.active,.active{background:#8a7f72!important;color:#fff!important}
 .iconButton svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:1280px){.tabs{gap:.15rem}.tab{padding-inline:.55rem;font-size:.84rem}}
+
+.footerLinks{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;justify-content:center}
+.footerLinks button{border:0;background:none;color:var(--text-muted);font:inherit;font-size:.8rem;font-weight:650;cursor:pointer;padding:.35rem .1rem}
+.footerLinks button:hover{color:#fff}
+.notificationWrap{position:relative}
+.notificationBadge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#e50914;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;pointer-events:none}
+.notificationPanel{position:absolute;top:calc(100% + .6rem);right:0;z-index:80}
+@media (max-width:640px){.notificationPanel{position:fixed;top:4.2rem;right:.75rem;left:.75rem;display:flex;justify-content:flex-end}}

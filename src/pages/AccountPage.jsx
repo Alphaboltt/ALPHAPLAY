@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
+import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
+import { buildDataExport, loadPreferences, savePreferences } from '../lib/preferences.js'
 import styles from './AccountPage.module.css'
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -74,6 +76,8 @@ async function prepareAvatar(file) {
 
 export default function AccountPage({ onBrowse }) {
   const { user, logout, updateProfile, changePassword } = useCustomerAuth()
+  const { watchlist, recent } = useCustomerLibrary()
+  const [preferences, setPreferences] = useState(() => loadPreferences())
   const fileInputRef = useRef(null)
   const [displayName, setDisplayName] = useState(user?.profile?.displayName || '')
   const [avatarUrl, setAvatarUrl] = useState(user?.profile?.avatarUrl || '')
@@ -162,6 +166,21 @@ export default function AccountPage({ onBrowse }) {
     } finally {
       setPasswordPending(false)
     }
+  }
+
+  function updatePreference(key, value) {
+    setPreferences(current => savePreferences({ ...current, [key]: value }))
+  }
+
+  function downloadData() {
+    const payload = buildDataExport({ user, watchlist, recent })
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'alphaplay-my-data.json'
+    link.click()
+    URL.revokeObjectURL(url)
   }
 
   async function handleLogout() {
@@ -314,6 +333,64 @@ export default function AccountPage({ onBrowse }) {
             {passwordPending ? 'Updating password…' : 'Update password'}
           </button>
         </form>
+
+        <section className={styles.card} aria-labelledby="preferences-title">
+          <div className={styles.cardHeading}>
+            <div>
+              <p className={styles.cardEyebrow}>On this device</p>
+              <h2 id="preferences-title">Preferences</h2>
+            </div>
+          </div>
+          <p className={styles.cardDescription}>
+            These settings are saved on this device. Your profile, My List and
+            Recently Watched sync to your account on every device you sign in on.
+          </p>
+          <label className={styles.field}>
+            <span>Notifications</span>
+            <select
+              value={preferences.notifications ? 'on' : 'off'}
+              onChange={event => updatePreference('notifications', event.target.value === 'on')}
+            >
+              <option value="on">On</option>
+              <option value="off">Off</option>
+            </select>
+          </label>
+          <label className={styles.field}>
+            <span>Autoplay trailers</span>
+            <select
+              value={preferences.autoplayTrailers ? 'on' : 'off'}
+              onChange={event => updatePreference('autoplayTrailers', event.target.value === 'on')}
+            >
+              <option value="on">On</option>
+              <option value="off">Off</option>
+            </select>
+          </label>
+          <label className={styles.field}>
+            <span>Default original language</span>
+            <select
+              value={preferences.defaultLanguage}
+              onChange={event => updatePreference('defaultLanguage', event.target.value)}
+            >
+              <option value="all">All languages</option>
+              <option value="en">English</option>
+              <option value="fr">French</option>
+              <option value="es">Spanish</option>
+              <option value="hi">Hindi</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="ar">Arabic</option>
+              <option value="pt">Portuguese</option>
+              <option value="de">German</option>
+              <option value="it">Italian</option>
+              <option value="zh">Chinese</option>
+            </select>
+          </label>
+          <div className={styles.footerActions}>
+            <button type="button" className={styles.secondaryButton} onClick={downloadData}>
+              Download my data
+            </button>
+          </div>
+        </section>
 
         <section className={`${styles.card} ${styles.accountInfo}`}>
           <div className={styles.cardHeading}>

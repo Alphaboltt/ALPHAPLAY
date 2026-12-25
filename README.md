@@ -51,3 +51,23 @@ npm run build
 ## Deployment
 
 Pushes to `main` auto-deploy on Vercel (project `alphaplay`). Set the environment variables above in Vercel before the first deploy, then redeploy.
+
+## Platform packaging
+
+- **Admin** (`/admin/`): dashboard, movie/TV catalogue management, users,
+  administrators and analytics (registrations, title opens, top titles,
+  watchlist totals) from live account/activity records.
+- **SEO**: canonical/Open Graph/Twitter metadata, JSON-LD, per-route titles,
+  `robots.txt` and `sitemap.xml`.
+- **PWA**: installable manifest with shortcuts, service worker app shell,
+  offline page.
+- **Search & filters**: title search with suggestions; genre, year, rating,
+  original-language and sort filters, shareable via URL query.
+- **Profiles**: display name/avatar, password change, device preferences and
+  a download-my-data export.
+- **Watchlist sync**: guests save to this device; signing in merges the guest
+  list into the account list, which then syncs across devices.
+- **Notifications**: bell panel derived from Continue Watching and My List
+  activity on this account/device, with read state. No push service yet.
+- **Error & legal**: 404 page, error boundary, offline page, and
+  `/about`, `/privacy`, `/terms`, `/dmca`.

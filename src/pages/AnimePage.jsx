@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api.js'
 import { dedupeMedia } from '../lib/catalogQuality.js'
-import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
 import MediaGrid from '../components/MediaGrid.jsx'
 import ContentRow from '../components/ContentRow.jsx'
@@ -27,7 +26,6 @@ const SORT_OPTIONS = {
 }
 
 export default function AnimePage({ onSelectTV, onWatchMovie, onSignIn }) {
-  const { isAuthenticated } = useCustomerAuth()
   const { watchlist, addToWatchlist, removeFromWatchlist } = useCustomerLibrary()
   const [mediaType, setMediaType] = useState('tv')
   const [sort, setSort] = useState('popularity.desc')
@@ -105,10 +103,6 @@ export default function AnimePage({ onSelectTV, onWatchMovie, onSignIn }) {
   }
 
   async function toggleList(item) {
-    if (!isAuthenticated) {
-      onSignIn?.()
-      return
-    }
     const libraryType = mediaType === 'tv' ? 'TV' : 'MOVIE'
     setLibraryBusy(true)
     try {

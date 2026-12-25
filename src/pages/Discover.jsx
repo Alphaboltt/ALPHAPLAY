@@ -2,20 +2,28 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api.js'
 import { combineMediaPages, DISCOVERY_CATEGORIES, normalizeSearchQuery } from '../lib/discoverySearch.js'
 import { getYearOptions } from '../lib/discovery.js'
-import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
+import { buildDiscoverSearch, DISCOVER_DEFAULT_FILTERS, parseDiscoverUrl } from '../lib/discoverUrl.js'
 import DiscoveryFilters from '../components/DiscoveryFilters.jsx'
 import MediaCard from '../components/MediaCard.jsx'
 import MovieDetails from '../components/MovieDetails.jsx'
 import styles from './Discover.module.css'
 
-const INITIAL_FILTERS = { genre: 'all', year: 'all', rating: 'all', sort: 'popularity.desc' }
+const INITIAL_FILTERS = { ...DISCOVER_DEFAULT_FILTERS }
 const SORT_OPTIONS = [
   { value: 'popularity.desc', label: 'Most popular' },
   { value: 'vote_average.desc', label: 'Top rated' },
   { value: 'primary_release_date.desc', label: 'Latest releases' },
   { value: 'primary_release_date.asc', label: 'Oldest releases' },
 ]
+
+function readUrlState() {
+  try {
+    return parseDiscoverUrl(window.location.search)
+  } catch {
+    return parseDiscoverUrl('')
+  }
+}
 
 function readStoredQuery() {
   try {
@@ -46,14 +54,21 @@ function categoryMediaType(category) {
   return DISCOVERY_CATEGORIES.find(item => item.id === category)?.type || 'all'
 }
 
+// onSignIn is accepted for compatibility; guests now save to My List on
+// this device instead of being sent to sign in.
 export default function Discover({ onSelectTV, onWatchMovie, onSignIn, initialQuery }) {
-  const { isAuthenticated } = useCustomerAuth()
   const { watchlist, addToWatchlist, removeFromWatchlist } = useCustomerLibrary()
-  const [queryInput, setQueryInput] = useState(() => (initialQuery !== undefined ? initialQuery : readStoredQuery()))
-  const [submittedQuery, setSubmittedQuery] = useState(() => normalizeSearchQuery(initialQuery !== undefined ? initialQuery : readStoredQuery()))
-  const [mediaType, setMediaType] = useState('all')
+  // Initialise from the URL (?q=&type=&genre=&year=&rating=&sort=&lang=).
+  // A fresh header search (initialQuery) wins over a stale URL query.
+  const [initialUrlState] = useState(readUrlState)
+  const initialQueryValue = normalizeSearchQuery(initialQuery || '')
+    ? initialQuery
+    : initialUrlState.query || (initialQuery !== undefined ? '' : readStoredQuery())
+  const [queryInput, setQueryInput] = useState(initialQueryValue)
+  const [submittedQuery, setSubmittedQuery] = useState(() => normalizeSearchQuery(initialQueryValue))
+  const [mediaType, setMediaType] = useState(initialUrlState.type)
   const [category, setCategory] = useState('trending')
-  const [filters, setFilters] = useState(INITIAL_FILTERS)
+  const [filters, setFilters] = useState(initialUrlState.filters)
   const [genres, setGenres] = useState([])
   const [items, setItems] = useState([])
   const [totalResults, setTotalResults] = useState(0)
@@ -78,6 +93,27 @@ export default function Discover({ onSelectTV, onWatchMovie, onSignIn, initialQu
     () => new Set(watchlist.map(item => `${item.mediaType}:${item.tmdbId}`)),
     [watchlist],
   )
+
+  // Persist search + type + filters in the URL so a reload or shared link
+  // restores this exact view. Defaults are omitted; unrelated params stay.
+  useEffect(() => {
+    try {
+      const nextSearch = buildDiscoverSearch(window.location.search, {
+        query: submittedQuery,
+        type: mediaType,
+        filters,
+      })
+      if (nextSearch !== window.location.search) {
+        window.history.replaceState(
+          window.history.state,
+          '',
+          `${window.location.pathname}${nextSearch}${window.location.hash}`,
+        )
+      }
+    } catch {
+      // URL persistence is best-effort.
+    }
+  }, [submittedQuery, mediaType, filters])
 
   useEffect(() => {
     let active = true
@@ -108,6 +144,7 @@ export default function Discover({ onSelectTV, onWatchMovie, onSignIn, initialQu
             genre: filters.genre === 'all' ? undefined : filters.genre,
             year: filters.year === 'all' ? undefined : filters.year,
             rating: filters.rating === 'all' ? undefined : filters.rating,
+            language: !filters.language || filters.language === 'all' ? undefined : filters.language,
             sort: filters.sort,
             query: submittedQuery,
           }
@@ -343,10 +380,6 @@ export default function Discover({ onSelectTV, onWatchMovie, onSignIn, initialQu
   }
 
   async function toggleList(item, type) {
-    if (!isAuthenticated) {
-      onSignIn?.()
-      return
-    }
     const mediaTypeKey = type === 'tv' ? 'TV' : 'MOVIE'
     setLibraryBusy(true)
     try {

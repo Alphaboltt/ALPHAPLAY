@@ -11,6 +11,16 @@ import PasswordRecoveryPage from './pages/PasswordRecoveryPage.jsx'
 import AccountPage from './pages/AccountPage.jsx'
 import LibraryPage from './pages/LibraryPage.jsx'
 import WatchPage from './pages/WatchPage.jsx'
+import LegalPage from './pages/LegalPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+import { applyPageMeta } from './lib/seo.js'
+import NotificationsPanel from './components/NotificationsPanel.jsx'
+import {
+  countUnreadNotifications,
+  deriveNotifications,
+  loadNotificationReadState,
+} from './lib/notifications.js'
+import { loadPreferences } from './lib/preferences.js'
 import OfflineNotice from './components/OfflineNotice.jsx'
 import Snowfall from './components/Snowfall.jsx'
 import PwaInstallAction from './components/PwaInstallAction.jsx'
@@ -45,6 +55,16 @@ const PLACEHOLDERS = {
 }
 
 const TAB_ROUTES = { home: '/', tv: '/tv-shows', movies: '/movies', games: '/games', livetv: '/live-tv', sports: '/sports', torrents: '/torrents', anime: '/anime', language: '/language', search: '/search' }
+const LEGAL_ROUTES = { '/about': 'about', '/privacy': 'privacy', '/terms': 'terms', '/dmca': 'dmca' }
+const PAGE_ROUTES = { '/my-list': 'my-list', '/recently-watched': 'recent', '/account': 'account' }
+const PAGE_PATHS = Object.fromEntries(Object.entries(PAGE_ROUTES).map(([path, page]) => [page, path]))
+const KNOWN_PATHS = new Set([
+  ...Object.values(TAB_ROUTES),
+  ...Object.keys(LEGAL_ROUTES),
+  ...Object.keys(PAGE_ROUTES),
+  '/reset-password',
+  '/forgot-password',
+])
 const ROUTE_TABS = Object.fromEntries(Object.entries(TAB_ROUTES).map(([tab, path]) => [path, tab]))
 function clearMovieSession() {
   sessionStorage.removeItem('mv_query')
@@ -101,8 +121,12 @@ function AppShell() {
   const [tvEpisodeLaunch, setTvEpisodeLaunch] = useState(null)
   const [movieLaunch, setMovieLaunch] = useState(null)
   const [page, setPage] = useState(() => {
-    if (window.location.pathname === '/reset-password') return 'reset-password'
-    if (window.location.pathname === '/forgot-password') return 'forgot-password'
+    const pathname = window.location.pathname
+    if (pathname === '/reset-password') return 'reset-password'
+    if (pathname === '/forgot-password') return 'forgot-password'
+    if (LEGAL_ROUTES[pathname]) return `legal:${LEGAL_ROUTES[pathname]}`
+    if (PAGE_ROUTES[pathname]) return PAGE_ROUTES[pathname]
+    if (!KNOWN_PATHS.has(pathname) && !pathname.startsWith('/watch/')) return 'not-found'
     return 'browse'
   })
   const [authMode, setAuthMode] = useState('login')
@@ -115,14 +139,23 @@ function AppShell() {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchRun, setSearchRun] = useState(0)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [notificationsReadTick, setNotificationsReadTick] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const headerActionsRef = useRef(null)
   const moreRef = useRef(null)
   const searchInputRef = useRef(null)
   const { user, status, sessionError, retrySessionCheck, logout } = useCustomerAuth()
-  const { error: libraryError, clearError } = useCustomerLibrary()
+  const { error: libraryError, clearError, watchlist, recent, recentStatus, refreshRecent } = useCustomerLibrary()
   const watchRoute = parseWatchPath(locationPath)
   useEffect(() => { if (watchRoute) stopAllTrailers() }, [locationPath])
+  useEffect(() => {
+    if (watchRoute) return
+    const metaPath = page.startsWith('legal:')
+      ? `/${page.slice('legal:'.length)}`
+      : PAGE_PATHS[page] || locationPath
+    applyPageMeta(metaPath)
+  }, [locationPath, page, watchRoute])
   const [showIntro, setShowIntro] = useState(() => {
     if (window.location.pathname.startsWith('/watch/')) return false
     try { return !window.sessionStorage.getItem('alphaplay-intro-seen') } catch { return true }
@@ -141,6 +174,18 @@ function AppShell() {
   }, [showIntro])
 
   const isHomeBrowse = !watchRoute && page === 'browse' && ['home','movies','tv'].includes(tab)
+  const unreadNotifications = loadPreferences().notifications
+    ? countUnreadNotifications(
+      deriveNotifications({ user, watchlist, recent }),
+      loadNotificationReadState(),
+    )
+    : 0
+  // notificationsReadTick forces a recount after the panel marks items read.
+  void notificationsReadTick
+
+  useEffect(() => {
+    if (user && recentStatus === 'idle') refreshRecent().catch(() => {})
+  }, [user, recentStatus, refreshRecent])
 
   useEffect(() => {
     if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return undefined
@@ -180,6 +225,7 @@ function AppShell() {
         setProfileMenuOpen(false)
         setSearchOpen(false)
         setMoreOpen(false)
+        setNotificationsOpen(false)
       }
     }
     window.addEventListener('keydown', closeOnEscape)
@@ -190,6 +236,7 @@ function AppShell() {
     function closeOnOutsideClick(event) {
       if (!headerActionsRef.current?.contains(event.target)) {
         setProfileMenuOpen(false)
+        setNotificationsOpen(false)
       }
       if (!moreRef.current?.contains(event.target)) setMoreOpen(false)
     }
@@ -202,8 +249,11 @@ function AppShell() {
       const pathname = window.location.pathname
       setLocationPath(pathname)
       if (ROUTE_TABS[pathname]) { setTab(ROUTE_TABS[pathname]); setPage('browse') }
-      if (pathname === '/reset-password') setPage('reset-password')
+      else if (pathname === '/reset-password') setPage('reset-password')
       else if (pathname === '/forgot-password') setPage('forgot-password')
+      else if (LEGAL_ROUTES[pathname]) setPage(`legal:${LEGAL_ROUTES[pathname]}`)
+      else if (PAGE_ROUTES[pathname]) setPage(PAGE_ROUTES[pathname])
+      else if (!KNOWN_PATHS.has(pathname) && !pathname.startsWith('/watch/')) setPage('not-found')
       else {
         setPage(currentPage => (
           currentPage === 'reset-password' || currentPage === 'forgot-password'
@@ -283,6 +333,19 @@ function AppShell() {
     setMobileMenuOpen(false)
     setProfileMenuOpen(false)
     setMoreOpen(false)
+    setNotificationsOpen(false)
+  }
+
+  function openNotification(notification) {
+    const entry = notification?.item
+    setNotificationsOpen(false)
+    setNotificationsReadTick(tick => tick + 1)
+    if (!entry?.tmdbId) return
+    if (entry.mediaType === 'TV') {
+      openTVShow({ id: entry.tmdbId, name: entry.title, poster_path: entry.posterPath, media_type: 'tv' })
+    } else {
+      openMovie({ id: entry.tmdbId, title: entry.title, poster_path: entry.posterPath, media_type: 'movie' })
+    }
   }
 
   function goTab(t) {
@@ -312,7 +375,23 @@ function AppShell() {
   function goLibrary(target) {
     closeHeaderPopovers()
     setTvLaunchShow(null)
+    const path = PAGE_PATHS[target]
+    if (path && window.location.pathname !== path) navigate(path)
     setPage(target)
+  }
+
+  function goLegal(kind) {
+    closeHeaderPopovers()
+    const path = `/${kind}`
+    if (window.location.pathname !== path) navigate(path)
+    setPage(`legal:${kind}`)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function goAccount() {
+    closeHeaderPopovers()
+    if (window.location.pathname !== '/account') navigate('/account')
+    setPage('account')
   }
 
   function openTVShow(item, activity = null) {
@@ -432,7 +511,7 @@ function AppShell() {
     {
       id: 'my-list',
       label: 'My List',
-      action: () => (user ? goLibrary('my-list') : openAuth('login')),
+      action: () => goLibrary('my-list'),
     },
   ]
   const moreItems = [
@@ -521,9 +600,43 @@ function AppShell() {
                 <SearchIcon />
               </button>
             </form>
-            <button type="button" className={styles.iconButton} aria-label="Notifications" title="Notifications">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15L6 16Z" /><path d="M10 21a2.2 2.2 0 0 0 4 0" /></svg>
-            </button>
+            <div className={styles.notificationWrap}>
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={unreadNotifications > 0 ? `Notifications, ${unreadNotifications} unread` : 'Notifications'}
+                title="Notifications"
+                aria-expanded={notificationsOpen}
+                aria-haspopup="true"
+                onClick={() => {
+                  setProfileMenuOpen(false)
+                  setMoreOpen(false)
+                  setNotificationsOpen(open => !open)
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15L6 16Z" /><path d="M10 21a2.2 2.2 0 0 0 4 0" /></svg>
+                {unreadNotifications > 0 && (
+                  <span className={styles.notificationBadge} aria-hidden="true">
+                    {unreadNotifications > 9 ? '9+' : unreadNotifications}
+                  </span>
+                )}
+              </button>
+              {notificationsOpen && (
+                <div className={styles.notificationPanel}>
+                  <NotificationsPanel
+                    user={user}
+                    watchlist={watchlist}
+                    recent={recent}
+                    onSignIn={() => { setNotificationsOpen(false); openAuth('login') }}
+                    onOpen={openNotification}
+                    onClose={() => {
+                      setNotificationsOpen(false)
+                      setNotificationsReadTick(tick => tick + 1)
+                    }}
+                  />
+                </div>
+              )}
+            </div>
             {status === 'loading' ? (
               <button type="button" className={styles.iconButton} aria-label="Checking account" disabled>
                 <ProfileAvatar user={null} className={styles.profileAvatar} />
@@ -558,10 +671,7 @@ function AppShell() {
                       type="button"
                       role="menuitem"
                       className={`${styles.dropdownItem} ${page === 'account' ? styles.dropdownItemActive : ''}`}
-                      onClick={() => {
-                        setPage('account')
-                        closeHeaderPopovers()
-                      }}
+                      onClick={goAccount}
                       aria-current={page === 'account' ? 'page' : undefined}
                     >
                       My Account / Profile Settings
@@ -662,7 +772,7 @@ function AppShell() {
                   onBrowse={() => setPage('browse')}
                   onForgotPassword={openPasswordRecovery}
                 />
-              : (page === 'my-list' || page === 'recent') && user
+              : page === 'my-list' || (page === 'recent' && user)
                 ? (
                   <LibraryPage
                     mode={page}
@@ -675,6 +785,10 @@ function AppShell() {
                     onBrowse={goHome}
                   />
                 )
+              : page.startsWith('legal:')
+                ? <LegalPage kind={page.slice('legal:'.length)} onBrowse={goHome} />
+              : page === 'not-found'
+                ? <NotFoundPage onBrowse={goHome} onSearch={() => goTab('search')} />
               : placeholder
                 ? (
                   <ComingSoon
@@ -776,7 +890,7 @@ function AppShell() {
           <button
             type="button"
             className={page === 'my-list' ? styles.bottomActive : ''}
-            onClick={() => (user ? goLibrary('my-list') : openAuth('login'))}
+            onClick={() => goLibrary('my-list')}
           >
             My List
           </button>
@@ -790,6 +904,12 @@ function AppShell() {
             ALPHAPLAY is a discovery experience. Titles, artwork and ratings are provided by TMDB;
             availability can vary and playback is provided by third parties.
           </p>
+          <nav className={styles.footerLinks} aria-label="About and legal">
+            <button type="button" onClick={() => goLegal('about')}>About</button>
+            <button type="button" onClick={() => goLegal('privacy')}>Privacy</button>
+            <button type="button" onClick={() => goLegal('terms')}>Terms</button>
+            <button type="button" onClick={() => goLegal('dmca')}>DMCA</button>
+          </nav>
           <PwaInstallAction />
         </footer>}
       </div>

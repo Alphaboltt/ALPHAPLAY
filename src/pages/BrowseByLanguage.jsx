@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { api } from '../lib/api.js'
 import { dedupeMedia } from '../lib/catalogQuality.js'
-import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
 import MediaGrid from '../components/MediaGrid.jsx'
 import styles from './BrowseByLanguage.module.css'
@@ -35,7 +34,6 @@ const SORTS = {
 }
 
 export default function BrowseByLanguage({ onSelectTV, onWatchMovie, onSignIn }) {
-  const { isAuthenticated } = useCustomerAuth()
   const { watchlist, addToWatchlist, removeFromWatchlist } = useCustomerLibrary()
   const [type, setType] = useState('movie')
   const [language, setLanguage] = useState('en')
@@ -79,7 +77,6 @@ export default function BrowseByLanguage({ onSelectTV, onWatchMovie, onSignIn })
   }
 
   async function toggleList(item) {
-    if (!isAuthenticated) { onSignIn?.(); return }
     const mediaType = type === 'tv' ? 'TV' : 'MOVIE'
     setLibraryBusy(true)
     try {

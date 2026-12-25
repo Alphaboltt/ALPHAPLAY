@@ -47,6 +47,25 @@ function dateKey(value) {
   return new Date(value).toISOString().slice(0, 10)
 }
 
+// Zero-filled per-day series (UTC) for the dashboard range, oldest first.
+function zeroFilledDays(startDate, days, countsByDate) {
+  return Array.from({ length: days }, (_, index) => {
+    const date = new Date(startDate)
+    date.setUTCDate(startDate.getUTCDate() + index)
+    const key = dateKey(date)
+    return { date: key, count: countsByDate.get(key) || 0 }
+  })
+}
+
+function mediaTypeCounts(groups) {
+  const counts = { movie: 0, tv: 0 }
+  for (const group of groups) {
+    if (group.mediaType === 'MOVIE') counts.movie = group._count._all
+    if (group.mediaType === 'TV') counts.tv = group._count._all
+  }
+  return counts
+}
+
 function createLoginLimiter() {
   return createClientIpRateLimiter({
     windowMs: 15 * 60 * 1000,
@@ -167,6 +186,10 @@ export function createAdminRouter({
         titleOpenGroups,
         recentActivity,
         registrationGroups,
+        newUsersInRange,
+        topTitleGroups,
+        watchlistTypeGroups,
+        activityRows,
       ] = await Promise.all([
         prisma.user.count(),
         prisma.user.count({ where: { role: 'ADMIN' } }),
@@ -200,22 +223,51 @@ export function createAdminRouter({
           GROUP BY 1
           ORDER BY 1
         `,
+        prisma.user.count({ where: { createdAt: { gte: startDate } } }),
+        prisma.recentActivity.groupBy({
+          by: ['mediaType', 'tmdbId', 'title'],
+          where: { openedAt: { gte: startDate } },
+          _count: { _all: true },
+        }),
+        // All-time split, so it sums to metrics.watchlistEntries.
+        prisma.watchlistEntry.groupBy({
+          by: ['mediaType'],
+          _count: { _all: true },
+        }),
+        prisma.recentActivity.findMany({
+          where: { openedAt: { gte: startDate } },
+          select: { openedAt: true },
+        }),
       ])
 
       const growthByDate = new Map(
         registrationGroups.map(row => [dateKey(row.date), Number(row.count)]),
       )
-      const registrationGrowth = Array.from({ length: days }, (_, index) => {
-        const date = new Date(startDate)
-        date.setUTCDate(startDate.getUTCDate() + index)
-        const key = dateKey(date)
-        return { date: key, count: growthByDate.get(key) || 0 }
-      })
-      const titleOpens = { movie: 0, tv: 0 }
-      for (const group of titleOpenGroups) {
-        if (group.mediaType === 'MOVIE') titleOpens.movie = group._count._all
-        if (group.mediaType === 'TV') titleOpens.tv = group._count._all
+      const registrationGrowth = zeroFilledDays(startDate, days, growthByDate)
+      const titleOpens = mediaTypeCounts(titleOpenGroups)
+      const watchlistByType = mediaTypeCounts(watchlistTypeGroups)
+
+      const activityByDate = new Map()
+      for (const row of activityRows) {
+        const key = dateKey(row.openedAt)
+        activityByDate.set(key, (activityByDate.get(key) || 0) + 1)
       }
+      const activityByDay = zeroFilledDays(startDate, days, activityByDate)
+
+      const topTitles = topTitleGroups
+        .map(group => ({
+          mediaType: group.mediaType,
+          tmdbId: group.tmdbId,
+          title: group.title,
+          count: group._count._all,
+        }))
+        .sort((a, b) => (
+          b.count - a.count
+          || a.title.localeCompare(b.title)
+          || a.mediaType.localeCompare(b.mediaType)
+          || a.tmdbId - b.tmdbId
+        ))
+        .slice(0, 10)
 
       response.json({
         range: { value: range, days },
@@ -231,6 +283,10 @@ export function createAdminRouter({
         },
         registrationGrowth,
         titleOpens,
+        newUsersInRange,
+        topTitles,
+        watchlistByType,
+        activityByDay,
         recentActivity: recentActivity.map(item => ({
           mediaType: item.mediaType,
           title: item.title,

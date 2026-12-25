@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { posterUrl } from '../lib/api.js'
+import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
 import styles from './LibraryPage.module.css'
 
@@ -35,6 +36,7 @@ function createMediaItem(entry) {
 
 export default function LibraryPage({ mode, onOpenMovie, onOpenTV, onSignIn, onBrowse }) {
   const isRecent = mode === 'recent'
+  const { status: authStatus } = useCustomerAuth()
   const {
     watchlist,
     watchlistStatus,
@@ -91,6 +93,13 @@ export default function LibraryPage({ mode, onOpenMovie, onOpenTV, onSignIn, onB
             : 'Your saved movies and series, all in one place.'}
         </p>
       </header>
+
+      {!isRecent && authStatus === 'unauthenticated' && (
+        <div className={styles.guestNotice}>
+          <span>Saved on this device. Sign in and your list will sync to your account.</span>
+          <button type="button" onClick={onSignIn}>Sign in</button>
+        </div>
+      )}
 
       {pageError && (
         <div className={styles.error} role="alert">
