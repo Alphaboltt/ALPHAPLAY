@@ -116,6 +116,18 @@ function AppShell() {
     try { return !window.sessionStorage.getItem('alphaplay-intro-seen') } catch { return true }
   })
 
+  // Fail-safe: the intro overlay must NEVER strand the page. Whatever
+  // happens inside Intro (audio promise, animation, storage), App force
+  // unmounts it after 3s.
+  useEffect(() => {
+    if (!showIntro) return undefined
+    const hardTimer = window.setTimeout(() => {
+      try { window.sessionStorage.setItem('alphaplay-intro-seen', '1') } catch {}
+      setShowIntro(false)
+    }, 3000)
+    return () => window.clearTimeout(hardTimer)
+  }, [showIntro])
+
   const isHomeBrowse = !watchRoute && page === 'browse' && ['home','movies','tv'].includes(tab)
 
   useEffect(() => {
