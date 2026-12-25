@@ -10,7 +10,7 @@ function isRecent(item) {
   const d = item.release_date || item.first_air_date
   if (!d) return false
   const days = (Date.now() - new Date(d).getTime()) / 86400000
-  return days >= -30 && days <= 120
+  return days >= -7 && days <= 45
 }
 
 export function backdropUrl(path) {
@@ -101,12 +101,14 @@ export default function MediaCard({
               videoId={previewVideo.key}
               title={title}
               mutedAutoplay
+              chrome
               fill
               onUnavailable={onPreviewUnavailable}
             />
           )}
           {badge === 'top10' && <span className={styles.topBadge}>TOP<br />10</span>}
-          {(badge === 'recently-added' || isRecent(item)) && <span className={styles.recentBadge}>Recently added</span>}
+          {badge !== 'top10' && (badge === 'recently-added' || isRecent(item)) && <span className={styles.recentBadge}>Recently added</span>}
+          {isTV && item.last_air_date && (Date.now()-new Date(item.last_air_date).getTime())/86400000 <= 14 && (Date.now()-new Date(item.last_air_date).getTime()) >= 0 && <span className={styles.newEpBadge}>New Episode</span>}
           {isComingSoon(item) && <span className={styles.comingSoonBadge}>Coming soon</span>}
         </div>
         {!isRow && (

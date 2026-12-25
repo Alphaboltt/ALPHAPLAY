@@ -397,3 +397,8 @@
 @media(max-width:700px){.recommendationRow{grid-template-columns:repeat(2,1fr)}.art{aspect-ratio:4/3}}
 @media(max-width:700px){.backdrop{padding:0;place-items:stretch}.dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}.art{aspect-ratio:16/10;max-height:44dvh}.titleLogo{max-width:78%}}
 @media(max-width:700px){.recommendationRow{grid-template-columns:repeat(2,minmax(0,1fr))}.recommendation{min-width:0}.recommendation img{width:100%;height:auto;display:block}}
+
+.body{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:1.5rem 2.5rem}
+.body>section{min-width:0}
+.body .recommendations,.body>section:last-child{grid-column:1/-1}
+@media(max-width:760px){.body{grid-template-columns:1fr}}

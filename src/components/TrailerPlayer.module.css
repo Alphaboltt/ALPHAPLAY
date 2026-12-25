@@ -133,3 +133,7 @@
     transition: none;
   }
 }
+
+.fill .player{transform:scale(1.34)}
+.fill .player iframe{background:transparent}
+.fill .controlButton{right:.55rem;bottom:.55rem;width:34px;height:34px}

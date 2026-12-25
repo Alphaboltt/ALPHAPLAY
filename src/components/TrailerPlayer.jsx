@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { preferredYouTubePlaybackQuality } from '../lib/trailers.js'
-import { requestAudibleTrailerPlayback, requestMutedTrailerPlayback } from '../lib/trailerAudio.js'
+import { requestAudibleTrailerPlayback, requestMutedTrailerPlayback, STOP_ALL_TRAILERS_EVENT } from '../lib/trailerAudio.js'
 import { loadYouTubeIframeApi } from '../lib/youtubeIframeApi.js'
 import styles from './TrailerPlayer.module.css'
 
@@ -81,6 +81,7 @@ export default function TrailerPlayer({
   onUnavailableRef.current = onUnavailable
   onPlayingChangeRef.current = onPlayingChange
   const [status, setStatus] = useState('loading')
+  const [stopped, setStopped] = useState(false)
   const [muted, setMuted] = useState(mutedAutoplay && !audibleAutoplay)
   const visibleRef = useRef(visible)
   const wasVisibleRef = useRef(visible)
@@ -213,6 +214,20 @@ export default function TrailerPlayer({
       window.removeEventListener('pagehide', handlePageHide)
       window.removeEventListener('pageshow', updateVisibility)
     }
+  }, [])
+
+  // Watch player opening (or modal close) stops this trailer outright:
+  // mute, pause, destroy the iframe. No audio overlap, ever.
+  useEffect(() => {
+    const stop = () => {
+      try { playerRef.current?.mute(); playerRef.current?.pauseVideo() } catch { /* already gone */ }
+      try { playerRef.current?.destroy() } catch { /* already gone */ }
+      playerRef.current = null
+      setStopped(true)
+      onPlayingChangeRef.current?.(false)
+    }
+    window.addEventListener(STOP_ALL_TRAILERS_EVENT, stop)
+    return () => window.removeEventListener(STOP_ALL_TRAILERS_EVENT, stop)
   }, [])
 
   useEffect(() => {
@@ -379,13 +394,14 @@ export default function TrailerPlayer({
         window.removeEventListener('alphaplay:pause-home-trailer', handlePauseForNotice)
         window.removeEventListener('alphaplay:resume-home-trailer', resumeAfterNotice)
       }
-      playerRef.current?.destroy()
+      try { playerRef.current?.mute(); playerRef.current?.pauseVideo() } catch { /* already gone */ }
+      try { playerRef.current?.destroy() } catch { /* already gone */ }
       playerRef.current = null
       onPlayingChangeRef.current?.(false)
     }
   }, [active, audibleAutoplay, mutedAutoplay, muteWhenHidden, pauseForNotice, videoId])
 
-  if (status === 'unavailable') return null
+  if (status === 'unavailable' || stopped) return null
 
   const playing = status === 'playing'
   const ended = status === 'ended'

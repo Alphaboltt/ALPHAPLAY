@@ -489,3 +489,7 @@
 .contentPlaying .titleLogo{transform:scale(.8)}
 @media(max-width:700px){.countdownPie{top:.9rem;right:1rem}.heroTrailer > button,.replayButton{top:.7rem;right:.8rem}.heroBadges{right:.8rem;bottom:.8rem}}
 @media(prefers-reduced-motion:reduce){.countdownPie{animation:none}}
+
+.overview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.overviewOpen{-webkit-line-clamp:unset;max-height:none}
+.readMore{border:0;background:none;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:0}

@@ -16,6 +16,7 @@ import PwaInstallAction from './components/PwaInstallAction.jsx'
 import { CustomerAuthProvider, useCustomerAuth } from './context/CustomerAuthContext.jsx'
 import { CustomerLibraryProvider, useCustomerLibrary } from './context/CustomerLibraryContext.jsx'
 import { movieWatchPath, parseWatchPath, tvWatchPath } from './lib/watchRouting.js'
+import { stopAllTrailers } from './lib/trailerAudio.js'
 import styles from './App.module.css'
 
 const TAB_STORAGE_KEY = 'cs_tab_v2'
@@ -112,6 +113,7 @@ function AppShell() {
   const { user, status, sessionError, retrySessionCheck, logout } = useCustomerAuth()
   const { error: libraryError, clearError } = useCustomerLibrary()
   const watchRoute = parseWatchPath(locationPath)
+  useEffect(() => { if (watchRoute) stopAllTrailers() }, [locationPath])
   const [showIntro, setShowIntro] = useState(() => {
     try { return !window.sessionStorage.getItem('alphaplay-intro-seen') } catch { return true }
   })
@@ -222,6 +224,8 @@ function AppShell() {
   }, [])
 
   function navigate(path, { replace = false, returnDetails = null } = {}) {
+    // Silence hero/modal/hover trailers before the watch player mounts.
+    if (path.startsWith('/watch/')) stopAllTrailers()
     if (path.startsWith('/watch/') && returnDetails) {
       window.history.replaceState(
         { ...window.history.state, returnDetails },

@@ -13,3 +13,11 @@
 .poster img{width:100%;height:100%;object-fit:cover;display:block}
 .trees{position:absolute;right:3rem;bottom:.4rem;color:rgba(46,160,90,.5);letter-spacing:2.2rem;font-size:1.4rem}
 @media(max-width:760px){.banner{flex-direction:column;align-items:flex-start;padding:2rem 1.4rem}.posters{padding:0}.poster{width:88px;margin-left:-18px}}
+
+.bannerActions{display:flex;gap:.6rem;margin-top:1rem;position:relative;z-index:2}
+.bannerActions button{padding:.55rem 1.1rem;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4);color:#fff;font-weight:750;cursor:pointer}
+.bannerActions button:hover{background:#fff;color:#0c2b1d}
+.snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snow span{position:absolute;top:-8px;left:var(--x);width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.85);animation:snowfall var(--d) linear var(--delay) infinite}
+@keyframes snowfall{to{transform:translateY(460px) translateX(24px);opacity:.15}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}

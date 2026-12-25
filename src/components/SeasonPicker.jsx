@@ -122,6 +122,7 @@ export default function SeasonPicker({
         <div className={styles.heroShade} />
         {trailerOpen && trailer && (
           <TrailerPlayer
+            chrome
             videoId={trailer.key}
             title={`${title} trailer`}
             controlsTarget={heroRef.current}

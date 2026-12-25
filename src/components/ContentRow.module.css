@@ -26,3 +26,8 @@
 @media(hover:none){.arrow{display:none}}
 @media(hover:hover){.arrow{opacity:.88}.arrow:hover{opacity:1}}
 @media(min-width:701px){.arrow{display:block;opacity:.88}}
+
+.arrow{width:38px;background:linear-gradient(90deg,rgba(8,8,10,.55),transparent);backdrop-filter:none;font-size:1.9rem;opacity:0}
+.arrowRight{background:linear-gradient(-90deg,rgba(8,8,10,.55),transparent)}
+.rowWrap:hover .arrow,.rowWrap:focus-within .arrow{opacity:.85}
+@media(hover:hover){.arrow{opacity:0}.rowWrap:hover .arrow{opacity:.85}}

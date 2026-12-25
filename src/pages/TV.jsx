@@ -45,7 +45,10 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
     if (trending.status === 'rejected') setError(trending.reason?.message || 'TV shows are unavailable right now.')
     setLoading(false)
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => { load()
+    const m = new URLSearchParams(window.location.search).get('m')?.match(/^tv:(\d+)$/)
+    if (m) selectShow({ id: Number(m[1]) })
+  }, [])
   useEffect(() => {
     if (!heroShow) { setHeroDetails(null); return undefined }
     let active = true
@@ -61,6 +64,11 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
 
   function selectShow(item) {
     setSelected(item); persist('tv_selected', item); setShowPicker(true)
+    const url = new URL(window.location.href); url.searchParams.set('m', `tv:${item.id}`); window.history.replaceState(window.history.state, '', url)
+  }
+  function closePicker() {
+    setShowPicker(false)
+    const url = new URL(window.location.href); url.searchParams.delete('m'); window.history.replaceState(window.history.state, '', url)
   }
   function handlePlay(season, episode, show = selected) {
     if (show) onWatchEpisode?.(show.id, season, episode, show)
@@ -86,19 +94,19 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
       {selected && showPicker && (
         <div id="season-picker-anchor">
           <SeasonPicker show={selected} onPlay={handlePlay} isSaved={savedItems.has(`TV:${selected.id}`)}
-            onToggleList={() => toggleList(selected)} libraryBusy={libraryBusy} onSelectRelated={selectShow} onClose={() => setShowPicker(false)} />
+            onToggleList={() => toggleList(selected)} libraryBusy={libraryBusy} onSelectRelated={selectShow} onClose={closePicker} />
         </div>
       )}
       <div className={styles.rows}>
         {error && <p className={styles.discoveryError} role="alert">{error}<button type="button" onClick={load}>Retry</button></p>}
         <ContinueWatchingRow isAuthenticated={isAuthenticated} onResume={onContinueWatching} onSignIn={onSignIn} />
         <ContentRow title="Trending TV Shows" items={rows.trending || []} badge="top10" {...rowProps} />
-        <ContentRow title="Popular TV Shows" items={rows.popular || []} badge="top10" {...rowProps} />
+        <ContentRow title="Popular TV Shows" items={rows.popular || []} {...rowProps} />
         <Top10Row title="Top 10 TV Shows Today" items={rows.trending || []} type="tv" onSelect={selectShow} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
         <ContentRow title="Top Rated TV Shows" items={rows.topRated || []} {...rowProps} />
-        <ContentRow title="Airing Today" items={rows.airing || []} badge="top10" {...rowProps} />
-        <ContentRow title="On Air" items={rows.onAir || []} badge="top10" {...rowProps} />
-        {genreRows.map(row => <ContentRow key={row.id} title={row.label} items={row.items} badge="top10" {...rowProps} />)}
+        <ContentRow title="Airing Today" items={rows.airing || []} {...rowProps} />
+        <ContentRow title="On Air" items={rows.onAir || []} {...rowProps} />
+        {genreRows.map(row => <ContentRow key={row.id} title={row.label} items={row.items} {...rowProps} />)}
       </div>
     </div>
   )

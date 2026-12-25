@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { api, formatRating, getYear } from '../lib/api.js'
 import { authorisedProviders, resolvePlayback } from '../lib/playbackProviders.js'
-import { preferredYouTubeTrailer } from '../lib/trailers.js'
 import {
   featuredCast, movieCertification, movieDirector, productionNames, tvCertification,
 } from '../lib/detailMetadata.js'
@@ -97,7 +96,6 @@ export default function WatchPage({ route, onNavigate, onBack }) {
         if (!active) return
         const yt = (data.results || []).filter(v => v.site === 'YouTube' && v.key)
         setVideos(yt.slice(0, 8))
-        setActiveTrailer(preferredYouTubeTrailer(data.results) || yt[0] || null)
       }).catch(() => {})
       if (isAuthenticated) {
         const ep = season?.episodes?.find(item => item.episode_number === route.episode)
@@ -327,7 +325,7 @@ export default function WatchPage({ route, onNavigate, onBack }) {
               <button
                 type="button" key={video.id || video.key}
                 className={`${styles.trailerCard}${activeTrailer?.key === video.key ? ` ${styles.trailerActive}` : ''}`}
-                onClick={() => setActiveTrailer(video)}
+                onClick={() => setActiveTrailer(current => (current?.key === video.key ? null : video))}
               >
                 <img src={`https://i.ytimg.com/vi/${video.key}/hqdefault.jpg`} alt="" loading="lazy" />
                 <span className={styles.trailerPlay} aria-hidden="true">▶</span>

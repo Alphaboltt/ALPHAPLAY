@@ -35,7 +35,8 @@ export default function CinematicHero({
   const [cycle, setCycle] = useState(0)
   const [trailerPlaying, setTrailerPlaying] = useState(false)
   const [sectionVisible, setSectionVisible] = useState(true)
-  const [muted, setMuted] = useState(false) // sound ON by default, like 1Flow
+  const [muted, setMuted] = useState(false)
+  const [overviewOpen, setOverviewOpen] = useState(false) // sound ON by default, like 1Flow
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const trailerCache = useRef(new Map())
   const heroRef = useRef(null)
@@ -210,7 +211,7 @@ export default function CinematicHero({
           {mediaType !== 'tv' && details?.runtime > 0 && <span className={`${styles.metaItem} ${styles.metaRuntime}`}>{details.runtime} min</span>}
           {certification && <span className={styles.ratingPill}>{certification}</span>}
         </div>
-        <p className={styles.overview}>{overview}</p>
+        <p className={`${styles.overview}${overviewOpen ? ` ${styles.overviewOpen}` : ''}`}>{overview}{overview.length > 160 && <button type="button" className={styles.readMore} onClick={() => setOverviewOpen(o => !o)} aria-expanded={overviewOpen}>{overviewOpen ? ' Read less' : ' Read more'}</button>}</p>
         <div className={styles.actions}>
           <button className={styles.watchButton} onClick={() => onWatch(item)}>
             <span aria-hidden="true">▶</span> Play

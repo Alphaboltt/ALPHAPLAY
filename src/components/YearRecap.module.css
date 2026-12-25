@@ -1,0 +1,30 @@
+.card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:2rem;margin:0 var(--page-gutter,2rem) 2rem;padding:2rem;border-radius:24px;color:#fff;background:linear-gradient(115deg,#2e1065,#7C3AED 45%,#a21caf 80%,#581c87);box-shadow:0 24px 60px rgba(124,58,237,.4);isolation:isolate}
+.glow{position:absolute;inset:-40% -10% auto auto;width:55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%);z-index:-1}
+.copy{max-width:640px}
+.eyebrow{margin:0 0 .4rem;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.copy h2{margin:0 0 .6rem;font-size:clamp(1.7rem,3.4vw,2.6rem);line-height:1.05}
+.copy p{margin:0 0 1rem;color:rgba(255,255,255,.88);line-height:1.5}
+.stats{display:flex;flex-wrap:wrap;gap:1.4rem;margin:1.1rem 0}
+.stats div{display:flex;flex-direction:column}
+.stats strong{font-size:2rem;line-height:1}
+.stats span{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.detail b{color:#fff}
+.actions{display:flex;align-items:center;gap:.8rem}
+.primary{padding:.65rem 1.4rem;border:0;border-radius:999px;background:#fff;color:#2e1065;font-weight:800;cursor:pointer}
+.primary:hover{transform:translateY(-1px)}
+.note{font-size:.75rem!important;color:rgba(255,255,255,.65)!important;margin-top:.7rem!important}
+.posters{display:flex;align-items:center;flex:0 0 auto;padding-right:1rem}
+.posters img{width:104px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;margin-left:-34px;transform:rotate(var(--tilt));box-shadow:0 18px 40px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.25)}
+.posters img:first-child{margin-left:0}
+.yearMark{font-size:5.5rem;font-weight:900;letter-spacing:-.04em;color:rgba(255,255,255,.22)}
+@media(max-width:760px){
+  .card{flex-direction:column;align-items:flex-start;gap:1.2rem;margin:0 1rem 1.6rem;padding:1.4rem}
+  .posters{padding:0}
+  .posters img{width:72px;margin-left:-24px}
+  .yearMark{font-size:3.6rem}
+  .stats{gap:1rem}
+  .stats strong{font-size:1.55rem}
+}
+
+.ghost{padding:.65rem 1.2rem;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.3);color:#fff;font-weight:750;cursor:pointer}
+.actions{flex-wrap:wrap}

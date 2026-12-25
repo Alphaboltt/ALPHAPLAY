@@ -145,6 +145,7 @@ export default function MovieDetails({
             <TrailerPlayer
               videoId={trailer.key}
               title={`${title} trailer`}
+              chrome
               onEnded={() => setPreviewReady(false)}
             />
           )}

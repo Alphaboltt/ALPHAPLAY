@@ -1,14 +1,16 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { posterUrl } from '../lib/api.js'
 import styles from './SeasonalBanner.module.css'
 
 // Holiday panel, 1Flow style. Only renders in December; posters are real
 // TMDB artwork passed from the homepage rows, no fake collection claims.
-export default function SeasonalBanner({ now = new Date(), items = [], onSelect }) {
+export default function SeasonalBanner({ now = new Date(), items = [], onSelect, onOpenAll }) {
+  const [offset, setOffset] = useState(0)
   if (now.getMonth() !== 11) return null
   const christmas = new Date(now.getFullYear(), 11, 25)
   const days = Math.ceil((christmas - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000)
-  const posters = items.filter(i => i.poster_path).slice(0, 5)
+  const pool = items.filter(i => i.poster_path)
+  const posters = pool.length ? Array.from({length:Math.min(5,pool.length)},(_,i)=>pool[(offset+i)%pool.length]) : []
   return (
     <section className={styles.banner} aria-label="Christmas on ALPHAPLAY">
       <div className={styles.lights} aria-hidden="true">
@@ -22,7 +24,12 @@ export default function SeasonalBanner({ now = new Date(), items = [], onSelect 
           <strong>Holiday Picks collection</strong>
           <span>Family favourites below in Animation &amp; Family and Comedy</span>
         </div>
+        <div className={styles.bannerActions}>
+          <button type="button" onClick={() => setOffset(o => o + 5)}>Shuffle picks</button>
+          <button type="button" onClick={() => (onOpenAll ? onOpenAll() : posters[0] && onSelect?.(posters[0]))}>Open all</button>
+        </div>
       </div>
+      <div className={styles.snow} aria-hidden="true">{Array.from({length:36}).map((_,i)=><span key={i} style={{'--x':`${(i*37)%100}%`,'--d':`${6+(i%7)}s`,'--delay':`${-(i%9)}s`}} />)}</div>
       <div className={styles.posters} aria-hidden={!onSelect}>
         {posters.map((item, i) => (
           <button key={item.id} type="button" className={styles.poster} style={{ '--r': `${(i - 2) * 5}deg`, zIndex: i }}
