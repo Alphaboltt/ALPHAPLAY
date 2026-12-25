@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { api, formatRating, getYear } from '../lib/api.js'
 import { HERO_TRAILER_DELAY_MS, pickBestTrailer, prefersReducedMotion } from '../lib/trailer.js'
-import { movieCertification } from '../lib/detailMetadata.js'
+import { movieCertification, tvCertification } from '../lib/detailMetadata.js'
 import TrailerPlayer from './TrailerPlayer.jsx'
 import styles from './CinematicHero.module.css'
 
@@ -151,8 +151,12 @@ export default function CinematicHero({
   const year = getYear(item.release_date || item.first_air_date)
   const rating = formatRating(item.vote_average)
   const genres = details?.genres?.map(genre => genre.name) || []
-  const certification = movieCertification(details?.release_dates)
+  const certification = (mediaType === 'tv'
+    ? tvCertification(details?.content_ratings)
+    : movieCertification(details?.release_dates))
     || (item.adult || details?.adult ? '18+' : null)
+  const episodeCount = details?.number_of_episodes || item.number_of_episodes
+  const seasonCount = details?.number_of_seasons || item.number_of_seasons
   const logos = details?.images?.logos || []
   const logo = logos.find(l => l.iso_639_1 === 'en') || logos[0]
   const logoUrl = logo?.file_path ? `https://image.tmdb.org/t/p/w500${logo.file_path}` : null
@@ -209,15 +213,18 @@ export default function CinematicHero({
           ))}
           {year && <span className={styles.metaItem}>{year}</span>}
           {mediaType !== 'tv' && details?.runtime > 0 && <span className={`${styles.metaItem} ${styles.metaRuntime}`}>{details.runtime} min</span>}
+          {mediaType === 'tv' && seasonCount > 0 && <span className={styles.metaItem}>{seasonCount} Season{seasonCount > 1 ? 's' : ''}</span>}
+          {mediaType === 'tv' && episodeCount > 0 && <span className={styles.metaItem}>{episodeCount} Episodes</span>}
           {certification && <span className={styles.ratingPill}>{certification}</span>}
         </div>
-        <p className={`${styles.overview}${overviewOpen ? ` ${styles.overviewOpen}` : ''}`}>{overview}{overview.length > 160 && <button type="button" className={styles.readMore} onClick={() => setOverviewOpen(o => !o)} aria-expanded={overviewOpen}>{overviewOpen ? ' Read less' : ' Read more'}</button>}</p>
+        <p className={`${styles.overview}${overviewOpen ? ` ${styles.overviewOpen}` : ''}`}>{overview}</p>
+        {overview.length > 160 && <button type="button" className={styles.readMore} onClick={() => setOverviewOpen(o => !o)} aria-expanded={overviewOpen}>{overviewOpen ? 'Read less' : 'Read more'}</button>}
         <div className={styles.actions}>
           <button className={styles.watchButton} onClick={() => onWatch(item)}>
             <span aria-hidden="true">▶</span> Play
           </button>
           <button className={styles.infoButton} onClick={() => onMoreInfo(item, details)}>
-            <span aria-hidden="true">ⓘ</span> More Info
+            More Info
           </button>
         </div>
       </div>

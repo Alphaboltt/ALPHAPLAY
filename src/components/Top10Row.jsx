@@ -24,7 +24,6 @@ export default function Top10Row({ title, items, type = 'movie', onSelect, onPla
       <div className={styles.heading}>
         <div className={styles.headingLeft}>
           <h2>{title}</h2>
-          <button type="button" className={styles.explore} onClick={() => scroll(1)}>Explore All <span aria-hidden="true">›</span></button>
         </div>
         <div className={styles.dashes} aria-hidden="true">
           {Array.from({ length: pages }).map((_, i) => <span key={i} className={i === page ? styles.dashActive : ''} />)}
@@ -39,10 +38,10 @@ export default function Top10Row({ title, items, type = 'movie', onSelect, onPla
               <article key={`${item.media_type || type}-${item.id}`} className={styles.entry}>
                 <span className={styles.numeral} aria-hidden="true">{index + 1}</span>
                 <div className={styles.cardWrap}>
-                  <MediaCard item={item} type={isTV ? 'tv' : type} variant="row" portraitBase badge="top10"
+                  <MediaCard item={item} type={isTV ? 'tv' : type} variant="row" portraitBase
                     onClick={onSelect} onPlay={onPlay}
                     isSaved={savedItems?.has(`${isTV ? 'TV' : 'MOVIE'}:${item.id}`)}
-                    onToggleList={onToggleList} libraryBusy={libraryBusy} />
+                    libraryBusy={libraryBusy} />
                 </div>
               </article>
             )

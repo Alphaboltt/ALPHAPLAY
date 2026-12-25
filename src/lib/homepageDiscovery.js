@@ -18,6 +18,20 @@ export const TV_GENRE_ROWS = [
   { id: 80, label: 'Crime TV Shows' },
   { id: 10765, label: 'Sci-Fi & Fantasy TV Shows' },
 ]
+// TV Shows page: 17 rails like 1Flow = Continue, Trending, Popular,
+// Top 10, Top Rated, Airing Today, Currently On The Air + these 10.
+export const TV_PAGE_GENRE_ROWS = [
+  { id: 10759, label: 'Action & Adventure TV Shows' },
+  { id: 16, label: 'Animation TV Shows' },
+  { id: 35, label: 'Comedy TV Shows' },
+  { id: 80, label: 'Crime TV Shows' },
+  { id: 99, label: 'Documentary TV Shows' },
+  { id: 18, label: 'Drama TV Shows' },
+  { id: 10751, label: 'Family TV Shows' },
+  { id: 10762, label: 'Kids TV Shows' },
+  { id: 9648, label: 'Mystery TV Shows' },
+  { id: 10765, label: 'Sci-Fi & Fantasy TV Shows' },
+]
 
 const HERO_MOVIE_LIMIT = 5
 

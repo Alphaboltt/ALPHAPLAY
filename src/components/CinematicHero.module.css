@@ -495,3 +495,10 @@
 .readMore{border:0;background:none;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:0}
 
 .rankMark{background:#e50914!important;color:#fff!important}.metaItem + .metaItem::before{background:#e50914!important}
+
+/* TV/1Flow exact hero */
+@media(min-width:1101px){.hero{margin-left:64px;margin-right:64px}}
+.recentBadge{background:#e50914;border-color:transparent;color:#fff}
+.rankBadge{background:rgba(8,8,10,.72)}
+.readMore{display:inline-block;margin-top:.35rem;color:#fff;font-size:.92rem;pointer-events:auto}
+.content .readMore{position:relative;z-index:4}

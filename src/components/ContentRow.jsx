@@ -4,7 +4,7 @@ import styles from './ContentRow.module.css'
 
 export default function ContentRow({
   title, items, selectedId, onSelect, onPlay, type = 'movie',
-  savedItems, onToggleList, libraryBusy, badge = null,
+  savedItems, onToggleList, libraryBusy, badge = null, top10Ids = null,
 }) {
   const rowRef = useRef(null)
   const [page, setPage] = useState(0)
@@ -47,7 +47,7 @@ export default function ContentRow({
               isSaved={savedItems?.has(`${item.media_type === 'tv' ? 'TV' : 'MOVIE'}:${item.id}`)}
               onToggleList={onToggleList}
               libraryBusy={libraryBusy}
-              badge={badge === 'top10' && index >= 10 ? null : badge}
+              badge={top10Ids ? (top10Ids.has(item.id) ? 'top10' : null) : (badge === 'top10' && index >= 10 ? null : badge)}
             />
           ))}
         </div>

@@ -142,7 +142,7 @@ export default function MediaCard({
           }
           {badge === 'top10' && <span className={styles.topBadge}>TOP<br />10</span>}
           {(badge === 'recently-added' || isRecent(item)) && <span className={styles.recentBadge}>Recently added</span>}
-          {isTV && item.last_air_date && (Date.now()-new Date(item.last_air_date).getTime())/86400000 <= 14 && (Date.now()-new Date(item.last_air_date).getTime()) >= 0 && <span className={styles.newEpBadge}>New Episode</span>}
+          {isTV && item.last_air_date && (Date.now()-new Date(item.last_air_date).getTime())/86400000 <= 14 && (Date.now()-new Date(item.last_air_date).getTime()) >= 0 && <span className={styles.newEpBadge}>{(Date.now()-new Date(item.last_air_date).getTime())/86400000 <= 1 ? 'Watch Now' : 'New Episode'}</span>}
           {isComingSoon(item) && <span className={styles.comingSoonBadge}>Coming soon</span>}
         </div>
         {!isRow && (

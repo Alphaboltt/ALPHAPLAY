@@ -296,3 +296,19 @@
 .numeral{font-size:320px}
 @media(max-width:1100px){.entry{flex-basis:272px}.cardWrap{width:156px}.numeral{font-size:280px}}
 @media(max-width:700px){.entry{flex-basis:218px}.cardWrap{width:128px}.numeral{font-size:220px}}
+
+/* Numeral full poster height: 180x270 poster, 312 pitch, no badge */
+.row{gap:0;align-items:flex-end}
+.entry{flex:0 0 312px;height:270px;align-items:flex-end;justify-content:flex-end}
+.cardWrap{width:180px;height:270px}
+.cardWrap article,.cardWrap .cardMain{height:100%}
+.numeral{flex:0 0 150px;height:270px;font-size:360px;line-height:.75;margin:0 -18px 0 0;text-align:right;transform:scaleX(.72);transform-origin:right bottom}
+@media(max-width:1100px){.entry{flex-basis:272px;height:234px}.cardWrap{width:156px;height:234px}.numeral{flex-basis:134px;height:234px;font-size:312px}}
+@media(max-width:700px){.entry{flex-basis:218px;height:192px}.cardWrap{width:128px;height:192px}.numeral{flex-basis:108px;height:192px;font-size:256px}}
+
+/* 1Flow numeral exact: poster173x260 pitch287 gap114 glyph243h 93% bottom aligned top17 below poster, 124 visible beside 36 behind, font260 stroke3 grey transparent */
+@media(min-width:701px){
+.entry{flex:0 0 287px;height:277px;align-items:flex-end;justify-content:flex-end}
+.cardWrap{width:173px;height:260px;align-self:flex-start}
+.numeral{flex:0 0 160px;height:243px;font-size:260px;line-height:.935;margin:0 -36px 0 0;padding:0;text-align:right;transform:none;color:transparent;-webkit-text-stroke:3px rgba(255,255,255,.55)}
+}

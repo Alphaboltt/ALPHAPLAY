@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { api } from '../lib/api.js'
-import { TV_GENRE_ROWS } from '../lib/homepageDiscovery.js'
+import { TV_PAGE_GENRE_ROWS } from '../lib/homepageDiscovery.js'
 import { cleanRow } from '../lib/catalogQuality.js'
 import CinematicHero from '../components/CinematicHero.jsx'
 import ContentRow from '../components/ContentRow.jsx'
@@ -28,20 +28,20 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
   const [selected, setSelected] = useState(() => initialShow || hydrate('tv_selected'))
   const [showPicker, setShowPicker] = useState(() => Boolean(initialShow || hydrate('tv_selected')))
   const savedItems = new Set(watchlist.map(item => `${item.mediaType}:${item.tmdbId}`))
-  const heroShows = (rows.trending || []).slice(0, 10)
+  const heroShows = (rows.popular || []).slice(0, 10)
   const heroShow = heroShows[heroIndex]
 
   async function load() {
     setLoading(true); setError('')
     const [trending, popular, topRated, airing, onAir, ...genres] = await Promise.allSettled([
       api.trendingTV(1), api.popularTV(1), api.topRatedTV(1), api.airingTodayTV(1), api.onAirTV(1),
-      ...TV_GENRE_ROWS.map(row => api.discoverTV({ genre: row.id, sort: 'popularity.desc' })),
+      ...TV_PAGE_GENRE_ROWS.map(row => api.discoverTV({ genre: row.id, sort: 'popularity.desc' })),
     ])
     setRows({ trending: list(trending), popular: list(popular), topRated: list(topRated), airing: list(airing), onAir: list(onAir) })
     // Random hero per load from trending Top 10; #N is its real position.
-    const pool = Math.min(list(trending).length, 10)
+    const pool = Math.min(list(popular).length, 10)
     if (pool) setHeroIndex(Math.floor(Math.random() * pool))
-    setGenreRows(TV_GENRE_ROWS.map((row, i) => ({ ...row, items: list(genres[i]) })).filter(row => row.items.length))
+    setGenreRows(TV_PAGE_GENRE_ROWS.map((row, i) => ({ ...row, items: list(genres[i]) })).filter(row => row.items.length))
     if (trending.status === 'rejected') setError(trending.reason?.message || 'TV shows are unavailable right now.')
     setLoading(false)
   }
@@ -81,7 +81,8 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
       else await addToWatchlist({ mediaType: 'TV', tmdbId: item.id, title: item.name, posterPath: item.poster_path || null })
     } catch {} finally { setLibraryBusy(false) }
   }
-  const rowProps = { type: 'tv', onSelect: selectShow, onPlay: selectShow, savedItems, onToggleList: toggleList, libraryBusy }
+  const top10Ids = new Set((rows.popular || []).slice(0, 10).map(item => item.id))
+  const rowProps = { type: 'tv', onSelect: selectShow, onPlay: selectShow, savedItems, onToggleList: toggleList, libraryBusy, top10Ids }
 
   return (
     <div className={styles.moviesPage}>
@@ -102,10 +103,10 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
         <ContinueWatchingRow isAuthenticated={isAuthenticated} onResume={onContinueWatching} onSignIn={onSignIn} />
         <ContentRow title="Trending TV Shows" items={rows.trending || []} {...rowProps} />
         <ContentRow title="Popular TV Shows" items={rows.popular || []} {...rowProps} />
-        <Top10Row title="Top 10 TV Shows Today" items={rows.trending || []} type="tv" onSelect={selectShow} onPlay={selectShow} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+        <Top10Row title="Top 10 TV Shows Today" items={rows.popular || []} type="tv" onSelect={selectShow} onPlay={selectShow} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
         <ContentRow title="Top Rated TV Shows" items={rows.topRated || []} {...rowProps} />
         <ContentRow title="Airing Today" items={rows.airing || []} {...rowProps} />
-        <ContentRow title="On Air" items={rows.onAir || []} {...rowProps} />
+        <ContentRow title="Currently On The Air" items={rows.onAir || []} {...rowProps} />
         {genreRows.map(row => <ContentRow key={row.id} title={row.label} items={row.items} {...rowProps} />)}
       </div>
     </div>

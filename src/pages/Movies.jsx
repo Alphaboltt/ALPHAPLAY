@@ -41,6 +41,8 @@ export default function Movies({
   const infoRequestId = useRef(0)
   const heroMovie = heroMovies[heroIndex]
   const savedItems = new Set(watchlist.map(item => `${item.mediaType}:${item.tmdbId}`))
+  const movieTop10Ids = new Set((home.popularMovies || []).slice(0, 10).map(item => item.id))
+  const tvTop10Ids = new Set((home.popularTV || []).slice(0, 10).map(item => item.id))
 
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get('m')
@@ -100,7 +102,7 @@ export default function Movies({
       setHome(discovery)
       // Hero title is random per load from the trending Top 10, so the
       // #N badge is its real trending position and changes per title.
-      const heroPool = discovery.trendingMovies.slice(0, 10)
+      const heroPool = (discovery.popularMovies || []).slice(0, 10)
       setHeroMovies(heroPool.length ? heroPool : discovery.heroMovies)
       setTrendingMovies(discovery.trendingMovies)
       setTopRatedMovies(discovery.topRatedMovies)
@@ -233,7 +235,7 @@ export default function Movies({
           <div id="row-trending-now">
             <ContentRow title={isHome ? "Trending Now" : "Trending Movies"} items={isHome ? (home.trendingNow || trendingMovies) : trendingMovies}
               onSelect={select} onPlay={item => (item.media_type === 'tv' ? onSelectTV?.(item) : onWatchMovie?.(item))}
-              savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+              savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} top10Ids={movieTop10Ids} />
           </div>
           {isHome && (home.becauseRows || []).map(row => (
             <ContentRow key={row.id} title={row.label} items={row.items} type={row.type}
@@ -242,25 +244,25 @@ export default function Movies({
               savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           ))}
           <ContentRow title="Popular Movies" items={home.popularMovies || []}
-            onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
-          <Top10Row title="Top 10 Movies Today" items={trendingMovies}
+            onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} top10Ids={movieTop10Ids} />
+          <Top10Row title="Top 10 Movies Today" items={home.popularMovies || []}
             onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           <ContentRow title="Top Rated Movies" items={topRatedMovies}
             onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           {isHome && <><ContentRow title="Popular TV Shows" items={home.popularTV || []} type="tv"
-            onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
-          <Top10Row title="Top 10 TV Shows Today" items={trendingTV} type="tv"
-            onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+            onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} top10Ids={tvTop10Ids} />
+          <Top10Row title="Top 10 TV Shows Today" items={home.popularTV || []} type="tv"
+            onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} top10Ids={tvTop10Ids} />
           <ContentRow title="Top Rated TV Shows" items={home.topRatedTV || []} type="tv"
-            onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+            onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} top10Ids={tvTop10Ids} />
           </>}
           {genreRows.map(row => (
             <ContentRow key={row.id} title={row.label} items={row.items}
-              onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+              onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} top10Ids={movieTop10Ids} />
           ))}
           {isHome && (home.tvGenreRows || []).map(row => (
             <ContentRow key={`tv-${row.id}`} title={row.label} items={row.items} type="tv"
-              onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+              onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} top10Ids={tvTop10Ids} />
           ))}
         </div>
 
