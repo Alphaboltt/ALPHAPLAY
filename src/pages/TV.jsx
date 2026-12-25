@@ -28,7 +28,7 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
   const [selected, setSelected] = useState(() => initialShow || hydrate('tv_selected'))
   const [showPicker, setShowPicker] = useState(() => Boolean(initialShow || hydrate('tv_selected')))
   const savedItems = new Set(watchlist.map(item => `${item.mediaType}:${item.tmdbId}`))
-  const heroShows = (rows.trending || []).slice(0, 5)
+  const heroShows = (rows.trending || []).slice(0, 10)
   const heroShow = heroShows[heroIndex]
 
   async function load() {
@@ -38,6 +38,9 @@ export default function TV({ initialShow = null, initialEpisode = null, onInitia
       ...TV_GENRE_ROWS.map(row => api.discoverTV({ genre: row.id, sort: 'popularity.desc' })),
     ])
     setRows({ trending: list(trending), popular: list(popular), topRated: list(topRated), airing: list(airing), onAir: list(onAir) })
+    // Random hero per load from trending Top 10; #N is its real position.
+    const pool = Math.min(list(trending).length, 10)
+    if (pool) setHeroIndex(Math.floor(Math.random() * pool))
     setGenreRows(TV_GENRE_ROWS.map((row, i) => ({ ...row, items: list(genres[i]) })).filter(row => row.items.length))
     if (trending.status === 'rejected') setError(trending.reason?.message || 'TV shows are unavailable right now.')
     setLoading(false)

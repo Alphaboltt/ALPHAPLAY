@@ -25,11 +25,17 @@ export default function CinematicHero({
   mediaType = 'movie',
 }) {
   const [trailer, setTrailer] = useState(null)
-  const [previewReady, setPreviewReady] = useState(false)
+  // Studied 1Flow hero cycle: 'countdown' (static backdrop + pie filling
+  // top-right for ~5s) -> 'trailer' (crossfade, sound on, synopsis
+  // collapses, title shrinks) -> 'ended' (static returns, replay arrow).
+  // Scrolling away stops the trailer and returns to static; scrolling
+  // back restarts the countdown and the trailer from the beginning,
+  // same title. No rotation timer: the title is chosen per page load.
+  const [phase, setPhase] = useState('static')
+  const [cycle, setCycle] = useState(0)
   const [trailerPlaying, setTrailerPlaying] = useState(false)
   const [sectionVisible, setSectionVisible] = useState(true)
   const [muted, setMuted] = useState(false) // sound ON by default, like 1Flow
-  const [heroHovered, setHeroHovered] = useState(false)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const trailerCache = useRef(new Map())
   const heroRef = useRef(null)
@@ -42,7 +48,11 @@ export default function CinematicHero({
     }, { threshold: [0, 0.2, 0.5] })
     observer.observe(section)
     return () => observer.disconnect()
-  }, [])
+    // Re-run when the loaded hero replaces the loading placeholder:
+    // on first mount heroRef points at the placeholder (or nothing),
+    // so a mount-only observer never watched the real hero and
+    // scrolling away never stopped the trailer.
+  }, [item?.id])
 
   useEffect(() => {
     const updateVisibility = () => setPageVisible(document.visibilityState !== 'hidden')
@@ -103,28 +113,23 @@ export default function CinematicHero({
   // `undefined === undefined` would otherwise dereference trailer.video.
   const trailerVideo = trailer && trailer.movieId === item?.id ? trailer.video : null
 
-  // Netflix billboard cycle: show the backdrop first, then after a short
-  // delay crossfade into the trailer (with sound; see TrailerPlayer). The cycle resets for every
-  // featured title and only runs while the hero is on screen, the tab is
-  // visible, and the viewer has not asked for reduced motion.
   useEffect(() => {
-    setPreviewReady(false)
     setTrailerPlaying(false)
-    if (!item?.id || !trailerVideo || !previewEnabled) return undefined
-    if (prefersReducedMotion()) return undefined
-    const timer = window.setTimeout(() => setPreviewReady(true), HERO_TRAILER_DELAY_MS)
+    if (!item?.id || !trailerVideo || !previewEnabled || prefersReducedMotion()) {
+      setPhase('static')
+      return undefined
+    }
+    if (!sectionVisible || !pageVisible) {
+      // Scrolled away (or tab hidden): trailer stops, static backdrop
+      // and synopsis return. Coming back reruns this effect, so the
+      // countdown pie shows again and the trailer restarts from 0.
+      setPhase('static')
+      return undefined
+    }
+    setPhase('countdown')
+    const timer = window.setTimeout(() => setPhase('trailer'), HERO_TRAILER_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [item?.id, previewEnabled, trailerVideo])
-
-  // Gentle billboard rotation; pauses on hover, while a trailer plays,
-  // off-screen, or when the viewer prefers reduced motion.
-  useEffect(() => {
-    if (!item?.id || total <= 1 || !previewEnabled) return undefined
-    if (heroHovered || trailerPlaying || !sectionVisible || !pageVisible) return undefined
-    if (prefersReducedMotion()) return undefined
-    const timer = window.setTimeout(() => onNext?.(), 9000)
-    return () => window.clearTimeout(timer)
-  }, [heroHovered, item?.id, onNext, pageVisible, previewEnabled, sectionVisible, total, trailerPlaying])
+  }, [item?.id, pageVisible, previewEnabled, sectionVisible, trailerVideo, cycle])
 
   if (!item) {
     return (
@@ -150,14 +155,15 @@ export default function CinematicHero({
   const logos = details?.images?.logos || []
   const logo = logos.find(l => l.iso_639_1 === 'en') || logos[0]
   const logoUrl = logo?.file_path ? `https://image.tmdb.org/t/p/w500${logo.file_path}` : null
+  const releaseTime = new Date(item.release_date || item.first_air_date || '').getTime()
+  const daysSinceRelease = Number.isFinite(releaseTime) ? (Date.now() - releaseTime) / 86400000 : Infinity
+  const isRecent = daysSinceRelease >= -30 && daysSinceRelease <= 120
 
   return (
     <section
       ref={heroRef}
       className={styles.hero}
       aria-label="Trending now"
-      onMouseEnter={() => setHeroHovered(true)}
-      onMouseLeave={() => setHeroHovered(false)}
     >
       <div
         key={item.id}
@@ -170,20 +176,20 @@ export default function CinematicHero({
         role="img"
         aria-label={item.backdrop_path ? `${title} backdrop` : ''}
       />
-      {previewReady && previewEnabled && trailerVideo && (
+      {phase === 'trailer' && previewEnabled && trailerVideo && (
         <TrailerPlayer
-          key={`${item.id}-${trailerVideo.key}`}
+          key={`${item.id}-${trailerVideo.key}-${cycle}`}
           videoId={trailerVideo.key}
           title={title}
           audibleAutoplay
           visible={sectionVisible}
-          muteWhenHidden
           muted={muted}
           onMutedChange={setMuted}
           chrome
           className={styles.heroTrailer}
           pauseForNotice
           onPlayingChange={setTrailerPlaying}
+          onEnded={() => { setTrailerPlaying(false); setPhase('ended') }}
           onUnavailable={() => {
             trailerCache.current.set(item.id, null)
             setTrailer({ movieId: item.id, video: null })
@@ -191,7 +197,7 @@ export default function CinematicHero({
         />
       )}
       <div className={styles.shade} />
-      <div className={`${styles.content}${trailerPlaying ? ` ${styles.contentPlaying}` : ''}`} key={`content-${item.id}`}>
+      <div className={`${styles.content}${trailerPlaying && !muted ? ` ${styles.contentPlaying}` : ''}`} key={`content-${item.id}`}>
         {logoUrl
           ? <img className={styles.titleLogo} src={logoUrl} alt={title} />
           : <h1 className={styles.title}>{title}</h1>}
@@ -204,6 +210,7 @@ export default function CinematicHero({
           {mediaType !== 'tv' && details?.runtime > 0 && <span className={`${styles.metaItem} ${styles.metaRuntime}`}>{details.runtime} min</span>}
           {certification && <span className={styles.ratingPill}>{certification}</span>}
         </div>
+        <p className={styles.overview}>{overview}</p>
         <div className={styles.actions}>
           <button className={styles.watchButton} onClick={() => onWatch(item)}>
             <span aria-hidden="true">▶</span> Play
@@ -214,25 +221,35 @@ export default function CinematicHero({
         </div>
       </div>
 
-      <span className={styles.rankBadge}>
-        <span className={styles.rankMark} aria-hidden="true">A</span>
-        #{index + 1} in {mediaType === 'tv' ? 'Shows' : 'Movies'} Today
-      </span>
+      <div className={styles.heroBadges}>
+        {isRecent && <span className={styles.recentBadge}>Recently Added</span>}
+        {index < 10 && (
+          <span className={styles.rankBadge}>
+            <span className={styles.rankMark} aria-hidden="true">TOP 10</span>
+            #{index + 1} in {mediaType === 'tv' ? 'TV Shows' : 'Movies'}
+          </span>
+        )}
+      </div>
 
-      {!trailerPlaying && !previewReady && (
+      {phase === 'countdown' && (
+        <span
+          className={styles.countdownPie}
+          role="progressbar"
+          aria-label="Trailer audio starting"
+          aria-valuemin={0}
+          aria-valuemax={100}
+        />
+      )}
+
+      {phase === 'ended' && (
         <button
           type="button"
-          className={styles.muteButton}
-          onClick={() => setMuted(value => !value)}
-          aria-label={muted ? `Unmute ${title} trailer` : `Mute ${title} trailer`}
-          aria-pressed={!muted}
-          title={muted ? 'Unmute trailer' : 'Mute trailer'}
+          className={styles.replayButton}
+          onClick={() => setCycle(value => value + 1)}
+          aria-label={`Replay ${title} trailer`}
+          title="Replay trailer"
         >
-          {muted ? (
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4Z" fill="currentColor" /><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-          ) : (
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4Z" fill="currentColor" /><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-          )}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.2A8 8 0 1 1 4 13.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /><path d="M4.6 3.8v4.8h4.8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
       )}
 

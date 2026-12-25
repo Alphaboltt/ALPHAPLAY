@@ -5,7 +5,7 @@ import { api } from './api.js'
 // lazily with a shared cache (used by the homepage hero billboard and by
 // row-card hover previews).
 
-export const HERO_TRAILER_DELAY_MS = 2800
+export const HERO_TRAILER_DELAY_MS = 5000
 export const HOVER_TRAILER_DELAY_MS = 700
 
 const VIDEO_KEY_PATTERN = /^[\w-]{11}$/

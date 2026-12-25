@@ -95,14 +95,17 @@ export default function Movies({
     const discovery = await loadHomepageDiscovery()
     if (isActive()) {
       setHome(discovery)
-      setHeroMovies(discovery.heroMovies)
+      // Hero title is random per load from the trending Top 10, so the
+      // #N badge is its real trending position and changes per title.
+      const heroPool = discovery.trendingMovies.slice(0, 10)
+      setHeroMovies(heroPool.length ? heroPool : discovery.heroMovies)
       setTrendingMovies(discovery.trendingMovies)
       setTopRatedMovies(discovery.topRatedMovies)
       setTrendingTV(discovery.trendingTV)
       setGenreRows(discovery.genreRows || [])
       setRecentlyAddedMovies(discovery.recentlyAdded)
       setDiscoveryErrors(discovery.errors)
-      setHeroIndex(0)
+      setHeroIndex(heroPool.length ? Math.floor(Math.random() * heroPool.length) : 0)
       setDiscoveryLoading(false)
     }
   }

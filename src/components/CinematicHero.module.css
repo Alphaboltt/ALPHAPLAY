@@ -470,3 +470,22 @@
 .muteButton{right:1.2rem;bottom:4rem;width:40px;height:40px}
 .shade{background:linear-gradient(90deg,rgba(5,5,8,.78),rgba(5,5,8,.25) 48%,transparent 72%),linear-gradient(0deg,rgba(5,5,8,.88),transparent 52%)}
 @media(max-width:700px){.hero{margin:calc(var(--header-height) + 8px) .7rem 0;height:62svh;min-height:440px;border-radius:16px}.content{padding:0 1.2rem 3.6rem}.titleLogo{max-width:78vw;max-height:130px}.rankBadge{right:.8rem;bottom:.8rem}.muteButton{right:.8rem;bottom:3.4rem}}
+
+/* Studied 1Flow hero cycle */
+@property --pie { syntax: '<number>'; initial-value: 0; inherits: false; }
+.countdownPie{position:absolute;z-index:5;top:1.25rem;right:1.4rem;width:20px;height:20px;border-radius:50%;background:conic-gradient(from 0deg,#fff calc(var(--pie)*1turn),rgba(255,255,255,.28) 0);box-shadow:0 2px 10px rgba(0,0,0,.45);animation:pie-fill 5s linear forwards}
+@keyframes pie-fill{from{--pie:0}to{--pie:1}}
+.heroTrailer > button{top:1rem;right:1.2rem;bottom:auto;width:40px;height:40px}
+.replayButton{position:absolute;z-index:5;top:1rem;right:1.2rem;display:grid;width:40px;height:40px;place-items:center;border:1.5px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(8,8,8,.45);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}
+.replayButton svg{width:20px;height:20px}
+.replayButton:hover{border-color:#fff;background:rgba(8,8,8,.75)}
+.heroBadges{position:absolute;z-index:4;right:1.2rem;bottom:1.2rem;display:flex;gap:.5rem;align-items:center}
+.heroBadges .rankBadge{position:static}
+.recentBadge{display:inline-flex;align-items:center;padding:.42rem .75rem;border:1px solid var(--glass-border);border-radius:8px;background:rgba(8,8,12,.72);backdrop-filter:var(--glass-blur-soft);color:#fff;font-size:.76rem;font-weight:750}
+.rankMark{width:auto;padding:0 .3rem;font-size:.62rem;letter-spacing:.04em}
+.overview{max-height:3.4em;transition:opacity 700ms ease,max-height 700ms ease,margin 700ms ease}
+.contentPlaying .overview{opacity:0;max-height:0;margin-top:0}
+.titleLogo{transform-origin:left bottom;transition:transform 700ms ease}
+.contentPlaying .titleLogo{transform:scale(.8)}
+@media(max-width:700px){.countdownPie{top:.9rem;right:1rem}.heroTrailer > button,.replayButton{top:.7rem;right:.8rem}.heroBadges{right:.8rem;bottom:.8rem}}
+@media(prefers-reduced-motion:reduce){.countdownPie{animation:none}}
