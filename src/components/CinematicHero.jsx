@@ -73,7 +73,7 @@ export default function CinematicHero({
       controller.abort()
       trailerCache.current.set(item.id, null)
       setTrailer({ movieId: item.id, video: null })
-    }, TRAILER_LOOKUP_TIMEOUT_MS)
+    }, TRAILER_LOOKUP_TIMEOUT_MS);
 
     (mediaType === 'tv' ? api.tvVideos(item.id, { signal: controller.signal }) : api.movieVideos(item.id, { signal: controller.signal }))
       .then(data => {
