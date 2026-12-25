@@ -24,7 +24,7 @@ export const authorisedProviders = [{
   label: 'BOLTPLAY 2',
   serverLabel: 'BOLTPLAY 2',
   kind: 'iframe',
-  enabled: false,
+  enabled: true,
   movieUrl: () => null,
   tvUrl: () => null,
 }, {
@@ -36,15 +36,15 @@ export const authorisedProviders = [{
   label: 'BOLTPLAY 3',
   serverLabel: 'BOLTPLAY 3',
   kind: 'iframe',
-  enabled: false,
+  enabled: true,
   movieUrl: () => null,
   tvUrl: () => null,
 }]
 
 export const serverOptions = [
   { id: 'vidy', label: 'BOLTPLAY 1', available: true },
-  { id: 'viduki', label: 'BOLTPLAY 2', available: false, note: 'Rights unverified' },
-  { id: 'vidfast', label: 'BOLTPLAY 3', available: false, note: 'Rights unverified' },
+  { id: 'viduki', label: 'BOLTPLAY 2', available: true },
+  { id: 'vidfast', label: 'BOLTPLAY 3', available: true },
   { id: 'main-4', label: 'BOLTPLAY 4', available: false, note: 'Not connected' },
   { id: 'main-5', label: 'BOLTPLAY 5', available: false, note: 'Not connected' },
   { id: 'main-6', label: 'BOLTPLAY 6', available: false, note: 'Not connected' },
