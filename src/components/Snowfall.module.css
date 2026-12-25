@@ -1,6 +1,1 @@
-.snow{position:fixed;inset:0;z-index:420;overflow:hidden;pointer-events:none}
-.snow span{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8);animation:snowfall linear infinite}
-@keyframes snowfall{to{transform:translate3d(var(--drift),105vh,0)}}
-@media(prefers-reduced-motion:reduce){.snow span{animation-duration:20s!important}}
-.shaking{animation:shake .7s ease}
-@keyframes shake{20%{transform:translateX(-8px)}45%{transform:translateX(9px)}70%{transform:translateX(-5px)}}
+.snow{position:fixed;inset:0;z-index:420;width:100%;height:100%;pointer-events:none}
