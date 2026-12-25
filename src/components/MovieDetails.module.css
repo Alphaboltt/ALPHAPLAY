@@ -395,3 +395,5 @@
 .hdBadge{padding:.08rem .4rem;border:1px solid rgba(255,255,255,.45);border-radius:4px;font-size:.66rem;font-weight:800}
 .recommendationRow{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;overflow:visible}
 @media(max-width:700px){.recommendationRow{grid-template-columns:repeat(2,1fr)}.art{aspect-ratio:4/3}}
+@media(max-width:700px){.backdrop{padding:0;place-items:stretch}.dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}.art{aspect-ratio:16/10;max-height:44dvh}.titleLogo{max-width:78%}}
+@media(max-width:700px){.recommendationRow{grid-template-columns:repeat(2,minmax(0,1fr))}.recommendation{min-width:0}.recommendation img{width:100%;height:auto;display:block}}

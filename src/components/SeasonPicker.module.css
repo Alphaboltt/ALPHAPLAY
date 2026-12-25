@@ -525,3 +525,4 @@
 .circleBtn{display:grid;width:42px;height:42px;place-items:center;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(20,20,20,.65);color:#fff;font-size:1.25rem;cursor:pointer}
 .circleBtn:hover{border-color:#fff}
 .circleBtn.reacted{border-color:#a855f7;color:#d8b4fe}
+@media(max-width:700px){.modalBackdrop{padding:0;place-items:stretch}.wrap{width:100%;min-height:100dvh;border-radius:0}.titleLogo{max-width:78%}}

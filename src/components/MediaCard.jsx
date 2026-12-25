@@ -58,7 +58,7 @@ export default function MediaCard({
   const [reaction, setReaction] = useState(null)
   const cardRef = useRef(null)
   const expandTimer = useRef(null)
-  useEffect(()=>{ if(!expanded||!cardRef.current) return; const t=setTimeout(()=>{const el=cardRef.current; if(!el) return; const row=el.closest('[data-row-scroll]')||el.parentElement; if(!row) return; const er=el.getBoundingClientRect(), rr=row.getBoundingClientRect(); let d=0; if(er.left<rr.left+8) d=er.left-rr.left-8; else if(er.right>rr.right-8) d=er.right-rr.right+8; if(d) row.scrollBy({left:d,behavior:'smooth'})},400); return ()=>clearTimeout(t)},[expanded])
+  useEffect(()=>{ if(!expanded||!cardRef.current) return; const t=setTimeout(()=>{const el=cardRef.current; if(!el) return; const row=el.closest('[data-row-scroll]')||el.parentElement; if(!row) return; const er=el.getBoundingClientRect(), rr=row.getBoundingClientRect(); let d=0; if(er.left<rr.left+8) d=er.left-rr.left-8; else if(er.right>rr.right-8) d=er.right-rr.right+8; if(d) row.scrollBy({left:d,behavior:'smooth'}); const r2=el.getBoundingClientRect(); if(r2.bottom>window.innerHeight-96) window.scrollBy({top:r2.bottom-(window.innerHeight-96),behavior:'smooth'})},400); return ()=>clearTimeout(t)},[expanded])
   useEffect(() => () => clearTimeout(expandTimer.current), [])
   function handleEnter() {
     previewEnter?.()
