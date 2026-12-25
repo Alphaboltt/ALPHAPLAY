@@ -2,9 +2,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { authorisedProviders, resolvePlayback } from './playbackProviders.js'
 
-test('no unverified provider is preconfigured', () => {
-  assert.deepEqual(authorisedProviders, [])
-  assert.equal(resolvePlayback({ type: 'movie', tmdbId: 550 }), null)
+test('Vidy is configured for movie and TV playback', () => {
+  assert.equal(authorisedProviders[0].id, 'vidy')
+  assert.equal(
+    resolvePlayback({ type: 'movie', tmdbId: 550 })?.url,
+    'https://vidy.st/movie/550',
+  )
+  assert.equal(
+    resolvePlayback({ type: 'tv', tmdbId: 1399, season: 2, episode: 3 })?.url,
+    'https://vidy.st/tv/1399/2/3',
+  )
 })
 
 test('an authorised provider adapter resolves movie and episode URLs', () => {

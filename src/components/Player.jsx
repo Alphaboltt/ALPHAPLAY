@@ -144,7 +144,7 @@ export default function Player({
           className={frameState === 'error' ? styles.frameFailed : ''}
           src={src}
           allowFullScreen
-          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allow="encrypted-media; autoplay *; fullscreen *; picture-in-picture"
           title={`${title} streaming player`}
           onLoad={() => setFrameState('loaded')}
           onError={() => setFrameState('error')}
