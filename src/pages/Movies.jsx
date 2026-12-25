@@ -1,26 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { api } from '../lib/api.js'
 import { loadHomepageDiscovery } from '../lib/homepageDiscovery.js'
-import MediaGrid from '../components/MediaGrid.jsx'
 import CinematicHero from '../components/CinematicHero.jsx'
 import ContentRow from '../components/ContentRow.jsx'
 import Top10Row from '../components/Top10Row.jsx'
 import ContinueWatchingRow from '../components/ContinueWatchingRow.jsx'
 import MovieDetails from '../components/MovieDetails.jsx'
-import DiscoveryFilters from '../components/DiscoveryFilters.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
-import { getYearOptions } from '../lib/discovery.js'
-import { dedupeMedia } from '../lib/catalogQuality.js'
 import SeasonalBanner from '../components/SeasonalBanner.jsx'
 import styles from './Movies.module.css'
-
-const MOVIE_SORT_OPTIONS = [
-  { value: 'popularity.desc', label: 'Most popular' },
-  { value: 'vote_average.desc', label: 'Top rated' },
-  { value: 'primary_release_date.desc', label: 'Newest first' },
-  { value: 'primary_release_date.asc', label: 'Oldest first' },
-]
 
 export default function Movies({
   variant = 'home',
@@ -35,17 +24,6 @@ export default function Movies({
   const { watchlist, addToWatchlist, removeFromWatchlist } = useCustomerLibrary()
   const [libraryBusy, setLibraryBusy] = useState(false)
   const isHome = variant === 'home'
-  const [submittedQuery] = useState('')
-  const [results, setResults] = useState([])
-  const [filters, setFilters] = useState({ genre: 'all', year: 'all', rating: 'all', sort: 'popularity.desc' })
-  const [movieGenres, setMovieGenres] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [hasSearched] = useState(() => variant !== 'home')
-  const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [totalResults, setTotalResults] = useState(0)
-  const [retrySearch, setRetrySearch] = useState(0)
-  const [searchRun, setSearchRun] = useState(0)
   const [trendingMovies, setTrendingMovies] = useState([])
   const [home, setHome] = useState({})
   const [topRatedMovies, setTopRatedMovies] = useState([])
@@ -54,7 +32,6 @@ export default function Movies({
   const [discoveryLoading, setDiscoveryLoading] = useState(true)
   const [discoveryErrors, setDiscoveryErrors] = useState({ movies: '', tvSeries: '', recentlyAdded: '' })
   const [recentlyAddedMovies, setRecentlyAddedMovies] = useState([])
-  const [searchError, setSearchError] = useState('')
   const [heroMovies, setHeroMovies] = useState([])
   const [heroIndex, setHeroIndex] = useState(0)
   const [heroDetails, setHeroDetails] = useState(null)
@@ -68,47 +45,8 @@ export default function Movies({
   useEffect(() => {
     let active = true
     loadHomepage(() => active)
-    api.movieGenres()
-      .then(data => {
-        if (active) setMovieGenres(data.genres || [])
-      })
-      .catch(error => {
-        if (active) setSearchError(error.message || 'Movie genres are unavailable.')
-      })
     return () => { active = false }
   }, [])
-
-  useEffect(() => {
-    if (!hasSearched) return undefined
-    const controller = new AbortController()
-    setLoading(true)
-    setSearchError('')
-    api.discoverMovies({
-      page,
-      genre: filters.genre === 'all' ? undefined : filters.genre,
-      year: filters.year === 'all' ? undefined : filters.year,
-      rating: filters.rating === 'all' ? undefined : filters.rating,
-      sort: filters.sort,
-      query: submittedQuery,
-    }, { signal: controller.signal })
-      .then(data => {
-        setResults(dedupeMedia(data.results || []))
-        setTotalPages(Math.min(data.total_pages || 1, 500))
-        setTotalResults(data.total_results || 0)
-      })
-      .catch(error => {
-        if (error.name !== 'AbortError') {
-          setResults([])
-          setTotalPages(1)
-          setTotalResults(0)
-          setSearchError(error.message || 'Movie discovery is unavailable.')
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
-      })
-    return () => controller.abort()
-  }, [filters.genre, filters.rating, filters.sort, filters.year, hasSearched, page, retrySearch, searchRun, submittedQuery])
 
   useEffect(() => {
     if (!initialMovie) return
@@ -167,11 +105,6 @@ export default function Movies({
       setHeroIndex(0)
       setDiscoveryLoading(false)
     }
-  }
-
-  function changeFilters(nextFilters) {
-    setFilters(nextFilters)
-    setPage(1)
   }
 
   function select(item) {
@@ -243,11 +176,10 @@ export default function Movies({
 
   return (
     <div className={isHome ? styles.home : styles.moviesPage}>
-      {isHome && (
       <CinematicHero
         item={heroMovie}
         details={heroDetails}
-        previewEnabled={!infoMovie && !hasSearched}
+        previewEnabled={!infoMovie}
         index={heroIndex}
         total={heroMovies.length}
         onWatch={item => onWatchMovie?.(item)}
@@ -259,54 +191,7 @@ export default function Movies({
         error={discoveryErrors.movies}
         onRetry={() => loadHomepage()}
       />
-      )}
 
-      {hasSearched ? (
-        <section className={styles.searchResults}>
-          <div className={styles.resultsHeading}>
-            <div>
-              <span className={styles.searchEyebrow}>Browse</span>
-              <h1 className={styles.sectionLabel}>Movies</h1>
-            </div>
-            {!loading && (
-              <span className={styles.resultsCount}>
-                {totalResults.toLocaleString()} {totalResults === 1 ? 'title' : 'titles'}
-              </span>
-            )}
-          </div>
-          <DiscoveryFilters
-              genres={movieGenres}
-              years={getYearOptions()}
-              value={filters}
-              onChange={changeFilters}
-              sortOptions={MOVIE_SORT_OPTIONS}
-              onReset={() => changeFilters({ genre: 'all', year: 'all', rating: 'all', sort: 'popularity.desc' })}
-            />
-          {searchError && (
-            <p className={styles.discoveryError} role="alert">
-              {searchError}
-              <button type="button" onClick={() => setRetrySearch(value => value + 1)}>Retry</button>
-            </p>
-          )}
-          <MediaGrid
-            items={results}
-            type="movie"
-            loading={loading}
-            emptyMessage={searchError ? 'Movie discovery is unavailable.' : 'No movies match these filters.'}
-            onSelect={select}
-            savedItems={savedItems}
-            onToggleList={toggleList}
-            libraryBusy={libraryBusy}
-          />
-          {!loading && !searchError && totalPages > 1 && (
-            <div className={styles.pagination} aria-label="Movie search pages">
-              <button type="button" disabled={page <= 1} onClick={() => setPage(current => current - 1)}>Previous</button>
-              <span>Page {page} of {totalPages.toLocaleString()}</span>
-              <button type="button" disabled={page >= totalPages} onClick={() => setPage(current => current + 1)}>Next</button>
-            </div>
-          )}
-        </section>
-      ) : (
         <div className={styles.rows}>
           {discoveryLoading && !trendingMovies.length && (
             <div className={styles.skeletonRows} role="status" aria-label="Loading titles">
@@ -333,23 +218,23 @@ export default function Movies({
           {!discoveryLoading && !trendingMovies.length && !trendingTV.length && (
               <p className={styles.discoveryStatus}>No discovery titles are available right now.</p>
             )}
-          <SeasonalBanner items={[...(home.genreRows?.find(r => r.label.startsWith('Animation'))?.items || []), ...trendingMovies]} onSelect={select} />
+          {isHome && <SeasonalBanner items={[...(home.genreRows?.find(r => r.label.startsWith('Animation'))?.items || []), ...trendingMovies]} onSelect={select} />}
           <div id="row-continue-watching">
             <ContinueWatchingRow isAuthenticated={isAuthenticated} onResume={onContinueWatching} onSignIn={onSignIn} />
           </div>
-          <section className={styles.yearBanner} aria-label="Your year on ALPHAPLAY">
+          {isHome && <section className={styles.yearBanner} aria-label="Your year on ALPHAPLAY">
             <div>
               <strong>Your {new Date().getFullYear()} on ALPHAPLAY</strong>
               <span>{isAuthenticated ? 'Your watch history lives in Continue Watching and Recently Watched.' : 'Sign in to track your year of watching.'}</span>
             </div>
             <button type="button" onClick={() => document.getElementById('row-trending-now')?.scrollIntoView({ behavior: 'smooth' })}>Play</button>
-          </section>
+          </section>}
           <div id="row-trending-now">
-            <ContentRow title="Trending Now" items={home.trendingNow || trendingMovies} badge="top10"
+            <ContentRow title={isHome ? "Trending Now" : "Trending Movies"} items={isHome ? (home.trendingNow || trendingMovies) : trendingMovies} badge="top10"
               onSelect={select} onPlay={item => (item.media_type === 'tv' ? onSelectTV?.(item) : onWatchMovie?.(item))}
               savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           </div>
-          {(home.becauseRows || []).map(row => (
+          {isHome && (home.becauseRows || []).map(row => (
             <ContentRow key={row.id} title={row.label} items={row.items} type={row.type}
               onSelect={row.type === 'tv' ? (item => onSelectTV?.(item)) : select}
               onPlay={item => (row.type === 'tv' ? onSelectTV?.(item) : onWatchMovie?.(item))}
@@ -361,22 +246,22 @@ export default function Movies({
             onSelect={select} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           <ContentRow title="Top Rated Movies" items={topRatedMovies}
             onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
-          <ContentRow title="Popular TV Shows" items={home.popularTV || []} type="tv" badge="top10"
+          {isHome && <><ContentRow title="Popular TV Shows" items={home.popularTV || []} type="tv" badge="top10"
             onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           <Top10Row title="Top 10 TV Shows Today" items={trendingTV} type="tv"
             onSelect={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           <ContentRow title="Top Rated TV Shows" items={home.topRatedTV || []} type="tv"
             onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+          </>}
           {genreRows.map(row => (
             <ContentRow key={row.id} title={row.label} items={row.items} badge="top10"
               onSelect={select} onPlay={item => onWatchMovie?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           ))}
-          {(home.tvGenreRows || []).map(row => (
+          {isHome && (home.tvGenreRows || []).map(row => (
             <ContentRow key={`tv-${row.id}`} title={row.label} items={row.items} type="tv" badge="top10"
               onSelect={item => onSelectTV?.(item)} onPlay={item => onSelectTV?.(item)} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
           ))}
         </div>
-      )}
 
       {infoMovie && (
         <MovieDetails

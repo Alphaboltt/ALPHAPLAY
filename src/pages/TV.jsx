@@ -1,253 +1,103 @@
 import React, { useState, useEffect } from 'react'
 import { api } from '../lib/api.js'
-import MediaGrid from '../components/MediaGrid.jsx'
+import { TV_GENRE_ROWS } from '../lib/homepageDiscovery.js'
+import { cleanRow } from '../lib/catalogQuality.js'
+import CinematicHero from '../components/CinematicHero.jsx'
+import ContentRow from '../components/ContentRow.jsx'
+import Top10Row from '../components/Top10Row.jsx'
+import ContinueWatchingRow from '../components/ContinueWatchingRow.jsx'
 import SeasonPicker from '../components/SeasonPicker.jsx'
-import DiscoveryFilters from '../components/DiscoveryFilters.jsx'
 import { useCustomerAuth } from '../context/CustomerAuthContext.jsx'
 import { useCustomerLibrary } from '../context/CustomerLibraryContext.jsx'
-import { dedupeMedia } from '../lib/catalogQuality.js'
-import { getYearOptions } from '../lib/discovery.js'
-import styles from './TV.module.css'
+import styles from './Movies.module.css'
 
 function persist(key, val) { try { sessionStorage.setItem(key, JSON.stringify(val)) } catch {} }
 function hydrate(key) { try { const v = sessionStorage.getItem(key); return v ? JSON.parse(v) : null } catch { return null } }
+const list = r => (r.status === 'fulfilled' ? cleanRow(r.value.results || [], 'tv') : [])
 
-const TV_SORT_OPTIONS = [
-  { value: 'popularity.desc', label: 'Most popular' },
-  { value: 'vote_average.desc', label: 'Top rated' },
-  { value: 'first_air_date.desc', label: 'Newest first' },
-  { value: 'first_air_date.asc', label: 'Oldest first' },
-]
-
-export default function TV({
-  initialShow = null,
-  initialEpisode = null,
-  onInitialShowHandled,
-  onWatchEpisode,
-  onSignIn,
-}) {
+export default function TV({ initialShow = null, initialEpisode = null, onInitialShowHandled, onWatchEpisode, onSignIn, onContinueWatching }) {
   const { isAuthenticated } = useCustomerAuth()
   const { watchlist, addToWatchlist, removeFromWatchlist } = useCustomerLibrary()
   const [libraryBusy, setLibraryBusy] = useState(false)
-  const [query, setQuery] = useState(() => hydrate('tv_query') || '')
-  const [submittedQuery, setSubmittedQuery] = useState(() => hydrate('tv_query') || '')
-  const [results, setResults] = useState([])
-  const [filters, setFilters] = useState({ genre: 'all', year: 'all', rating: 'all', sort: 'popularity.desc' })
-  const [genres, setGenres] = useState([])
+  const [rows, setRows] = useState({})
+  const [genreRows, setGenreRows] = useState([])
   const [loading, setLoading] = useState(true)
-  const [hasSearched, setHasSearched] = useState(() => Boolean(hydrate('tv_query')))
-  const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [totalResults, setTotalResults] = useState(0)
-  const [searchError, setSearchError] = useState('')
-  const [retrySearch, setRetrySearch] = useState(0)
-  const [searchRun, setSearchRun] = useState(0)
+  const [error, setError] = useState('')
+  const [heroIndex, setHeroIndex] = useState(0)
+  const [heroDetails, setHeroDetails] = useState(null)
   const [selected, setSelected] = useState(() => initialShow || hydrate('tv_selected'))
   const [showPicker, setShowPicker] = useState(() => Boolean(initialShow || hydrate('tv_selected')))
-  const filtersApplied = filters.genre !== 'all'
-    || filters.year !== 'all'
-    || filters.rating !== 'all'
-    || filters.sort !== 'popularity.desc'
   const savedItems = new Set(watchlist.map(item => `${item.mediaType}:${item.tmdbId}`))
+  const heroShows = (rows.trending || []).slice(0, 5)
+  const heroShow = heroShows[heroIndex]
 
+  async function load() {
+    setLoading(true); setError('')
+    const [trending, popular, topRated, airing, onAir, ...genres] = await Promise.allSettled([
+      api.trendingTV(1), api.popularTV(1), api.topRatedTV(1), api.airingTodayTV(1), api.onAirTV(1),
+      ...TV_GENRE_ROWS.map(row => api.discoverTV({ genre: row.id, sort: 'popularity.desc' })),
+    ])
+    setRows({ trending: list(trending), popular: list(popular), topRated: list(topRated), airing: list(airing), onAir: list(onAir) })
+    setGenreRows(TV_GENRE_ROWS.map((row, i) => ({ ...row, items: list(genres[i]) })).filter(row => row.items.length))
+    if (trending.status === 'rejected') setError(trending.reason?.message || 'TV shows are unavailable right now.')
+    setLoading(false)
+  }
+  useEffect(() => { load() }, [])
   useEffect(() => {
+    if (!heroShow) { setHeroDetails(null); return undefined }
     let active = true
-    api.tvGenres()
-      .then(data => {
-        if (active) setGenres(data.genres || [])
-      })
-      .catch(error => {
-        if (active) setSearchError(error.message || 'TV genres are unavailable.')
-      })
+    api.tvPresentationDetails(heroShow.id).then(d => { if (active) setHeroDetails(d) }).catch(() => {})
     return () => { active = false }
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    setLoading(true)
-    setSearchError('')
-    const isFiltered = hasSearched
-      || filters.genre !== 'all'
-      || filters.year !== 'all'
-      || filters.rating !== 'all'
-      || filters.sort !== 'popularity.desc'
-    const request = isFiltered
-      ? api.discoverTV({
-        page,
-        genre: filters.genre === 'all' ? undefined : filters.genre,
-        year: filters.year === 'all' ? undefined : filters.year,
-        rating: filters.rating === 'all' ? undefined : filters.rating,
-        sort: filters.sort,
-        query: submittedQuery,
-      }, { signal: controller.signal })
-      : api.trendingTV(page, { signal: controller.signal })
-
-    request.then(data => {
-      setResults(dedupeMedia(data.results || [], 'tv'))
-      setTotalPages(Math.min(data.total_pages || 1, 500))
-      setTotalResults(data.total_results || 0)
-    }).catch(error => {
-      if (error.name !== 'AbortError') {
-        setResults([])
-        setTotalPages(1)
-        setTotalResults(0)
-        setSearchError(error.message || 'TV discovery is unavailable.')
-      }
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoading(false)
-    })
-    return () => controller.abort()
-  }, [filters.genre, filters.rating, filters.sort, filters.year, hasSearched, page, retrySearch, searchRun, submittedQuery])
-
-  // If user had a show selected + episode playing on last visit, restore it
+  }, [heroShow?.id])
   useEffect(() => {
     if (!initialShow) return
-    setSelected(initialShow)
-    persist('tv_selected', initialShow)
-    setShowPicker(true)
-    if (initialEpisode?.season && initialEpisode?.episode) {
-      handlePlay(initialEpisode.season, initialEpisode.episode, initialShow)
-    }
+    setSelected(initialShow); persist('tv_selected', initialShow); setShowPicker(true)
+    if (initialEpisode?.season && initialEpisode?.episode) handlePlay(initialEpisode.season, initialEpisode.episode, initialShow)
     onInitialShowHandled?.()
   }, [initialShow])
 
-  async function search(e) {
-    e.preventDefault()
-    const q = query.trim()
-    if (!q) return
-    setResults([])
-    setHasSearched(true)
-    setPage(1)
-    setFilters({ genre: 'all', year: 'all', rating: 'all', sort: 'popularity.desc' })
-    setSubmittedQuery(q)
-    persist('tv_query', q)
-    setSearchRun(run => run + 1)
-  }
-
-  function changeFilters(nextFilters) {
-    setFilters(nextFilters)
-    setPage(1)
-  }
-
   function selectShow(item) {
-    setSelected(item)
-    persist('tv_selected', item)
-    setShowPicker(true)
-    setTimeout(() => {
-      document.getElementById('season-picker-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }, 80)
+    setSelected(item); persist('tv_selected', item); setShowPicker(true)
+    setTimeout(() => document.getElementById('season-picker-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
   }
-
   function handlePlay(season, episode, show = selected) {
-    if (!show) return
-    onWatchEpisode?.(show.id, season, episode, show)
+    if (show) onWatchEpisode?.(show.id, season, episode, show)
   }
-
   async function toggleList(item) {
-    if (!isAuthenticated) {
-      onSignIn?.()
-      return
-    }
+    if (!isAuthenticated) { onSignIn?.(); return }
     setLibraryBusy(true)
     try {
-      if (savedItems.has(`TV:${item.id}`)) {
-        await removeFromWatchlist('TV', item.id)
-      } else {
-        await addToWatchlist({
-          mediaType: 'TV',
-          tmdbId: item.id,
-          title: item.name,
-          posterPath: item.poster_path || null,
-        })
-      }
-    } catch {
-      // The shared library context surfaces request errors in the app shell.
-    } finally {
-      setLibraryBusy(false)
-    }
+      if (savedItems.has(`TV:${item.id}`)) await removeFromWatchlist('TV', item.id)
+      else await addToWatchlist({ mediaType: 'TV', tmdbId: item.id, title: item.name, posterPath: item.poster_path || null })
+    } catch {} finally { setLibraryBusy(false) }
   }
+  const rowProps = { type: 'tv', onSelect: selectShow, onPlay: selectShow, savedItems, onToggleList: toggleList, libraryBusy }
 
   return (
-    <div>
-      <section className={styles.discovery}>
-        <div className={styles.discoveryIntro}>
-          <h1>TV Series</h1>
-          <p>Explore TV series and choose a season to start watching.</p>
-        </div>
-        <form className={styles.searchRow} onSubmit={search}>
-          <label className={styles.searchLabel} htmlFor="tv-search">Search shows</label>
-          <div className={styles.searchControls}>
-            <input
-              id="tv-search"
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              placeholder="Search by series title…"
-              className={styles.input}
-            />
-            <button type="submit" className={styles.btn}>Search</button>
-          </div>
-        </form>
-      </section>
-
+    <div className={styles.moviesPage}>
+      <CinematicHero item={heroShow} details={heroDetails} mediaType="tv" previewEnabled={!showPicker}
+        index={heroIndex} total={heroShows.length}
+        onWatch={selectShow} onMoreInfo={selectShow}
+        onPrevious={() => setHeroIndex(i => (i - 1 + heroShows.length) % heroShows.length)}
+        onNext={() => setHeroIndex(i => (i + 1) % Math.max(heroShows.length, 1))}
+        onChoose={setHeroIndex} loading={loading} error={error} onRetry={load} />
       {selected && showPicker && (
         <div id="season-picker-anchor">
-          <SeasonPicker
-            show={selected}
-            onPlay={handlePlay}
-            isSaved={savedItems.has(`TV:${selected.id}`)}
-            onToggleList={() => toggleList(selected)}
-            libraryBusy={libraryBusy}
-            onSelectRelated={selectShow}
-          />
+          <SeasonPicker show={selected} onPlay={handlePlay} isSaved={savedItems.has(`TV:${selected.id}`)}
+            onToggleList={() => toggleList(selected)} libraryBusy={libraryBusy} onSelectRelated={selectShow} />
         </div>
       )}
-
-      <section className={styles.results}>
-        <div className={styles.resultsHeading}>
-          <div>
-            <span className={styles.eyebrow}>{hasSearched ? 'Search results' : 'Automatic discovery'}</span>
-            <h2 className={styles.sectionLabel}>
-              {hasSearched ? 'Shows matching your search' : filtersApplied ? 'Discover TV series' : 'Trending now'}
-            </h2>
-          </div>
-          {!loading && (
-            <span className={styles.resultsCount}>
-              {totalResults.toLocaleString()} {totalResults === 1 ? 'show' : 'shows'}
-            </span>
-          )}
-        </div>
-        <DiscoveryFilters
-          genres={genres}
-          years={getYearOptions()}
-          value={filters}
-          onChange={changeFilters}
-          sortOptions={TV_SORT_OPTIONS}
-          onReset={() => changeFilters({ genre: 'all', year: 'all', rating: 'all', sort: 'popularity.desc' })}
-        />
-        {searchError && (
-          <p className={styles.discoveryError} role="alert">
-            {searchError}
-            <button type="button" onClick={() => setRetrySearch(value => value + 1)}>Retry</button>
-          </p>
-        )}
-        <MediaGrid
-          items={results}
-          type="tv"
-          loading={loading}
-          emptyMessage={searchError ? 'TV discovery is unavailable.' : 'No TV series match these filters.'}
-          onSelect={selectShow}
-          savedItems={savedItems}
-          onToggleList={toggleList}
-          libraryBusy={libraryBusy}
-        />
-        {!loading && !searchError && totalPages > 1 && (
-          <div className={styles.pagination} aria-label="TV series pages">
-            <button type="button" disabled={page <= 1} onClick={() => setPage(current => current - 1)}>Previous</button>
-            <span>Page {page} of {totalPages.toLocaleString()}</span>
-            <button type="button" disabled={page >= totalPages} onClick={() => setPage(current => current + 1)}>Next</button>
-          </div>
-        )}
-      </section>
+      <div className={styles.rows}>
+        {error && <p className={styles.discoveryError} role="alert">{error}<button type="button" onClick={load}>Retry</button></p>}
+        <ContinueWatchingRow isAuthenticated={isAuthenticated} onResume={onContinueWatching} onSignIn={onSignIn} />
+        <ContentRow title="Trending TV Shows" items={rows.trending || []} badge="top10" {...rowProps} />
+        <ContentRow title="Popular TV Shows" items={rows.popular || []} badge="top10" {...rowProps} />
+        <Top10Row title="Top 10 TV Shows Today" items={rows.trending || []} type="tv" onSelect={selectShow} savedItems={savedItems} onToggleList={toggleList} libraryBusy={libraryBusy} />
+        <ContentRow title="Top Rated TV Shows" items={rows.topRated || []} {...rowProps} />
+        <ContentRow title="Airing Today" items={rows.airing || []} badge="top10" {...rowProps} />
+        <ContentRow title="On Air" items={rows.onAir || []} badge="top10" {...rowProps} />
+        {genreRows.map(row => <ContentRow key={row.id} title={row.label} items={row.items} badge="top10" {...rowProps} />)}
+      </div>
     </div>
   )
 }

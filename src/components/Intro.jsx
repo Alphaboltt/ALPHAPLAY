@@ -86,6 +86,7 @@ function teardownSoundSession(session) {
   if (soundSession === session) soundSession = null
   document.removeEventListener('pointerdown', session.gestureHandler, true)
   document.removeEventListener('keydown', session.gestureHandler, true)
+  document.removeEventListener('touchstart', session.gestureHandler, true)
   window.clearTimeout(session.teardownTimer)
   if (session.controller) {
     session.controller.close().catch(error => {
@@ -173,6 +174,7 @@ function getSoundSession() {
   }
   document.addEventListener('pointerdown', session.gestureHandler, true)
   document.addEventListener('keydown', session.gestureHandler, true)
+  document.addEventListener('touchstart', session.gestureHandler, true)
 
   return session
 }

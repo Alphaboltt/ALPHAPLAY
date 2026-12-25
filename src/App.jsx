@@ -26,27 +26,15 @@ const VALID_TABS = new Set([
 const PLACEHOLDERS = {
   games: {
     title: 'Games',
-    blurb: 'Games are not on ALPHAPLAY yet. We are building this section properly before it opens, so there is nothing to play here for now.',
+    blurb: 'Games are not on ALPHAPLAY yet.',
   },
   livetv: {
-    title: 'LiveTV',
-    blurb: 'Live channels in one guide: news, entertainment, movies, kids and music, playing in the ALPHAPLAY player.',
-    categories: ['All Channels', 'News', 'Entertainment', 'Movies', 'Kids', 'Music', 'Documentary'],
-    features: [
-      { title: 'Channel guide', text: 'Browse every connected channel by category, with what is on now and next.' },
-      { title: 'Watch live', text: 'Channels play in the same ALPHAPLAY player as movies and series, with no extra apps.' },
-      { title: 'Favourites', text: 'Pin the channels you watch most so they are always one tap away.' },
-    ],
+    title: 'Live TV',
+    blurb: 'Live TV is not on ALPHAPLAY yet.',
   },
   sports: {
     title: 'Sports',
-    blurb: 'Live matches, fixtures and results in one place, from football to fight nights.',
-    categories: ['Football', 'Basketball', 'Tennis', 'Formula 1', 'Boxing & MMA', 'Athletics'],
-    features: [
-      { title: 'Live now', text: 'Matches in progress from connected sources, with kick-off times in your timezone.' },
-      { title: 'Fixtures & results', text: 'What is coming up and what already finished, without hunting across sites.' },
-      { title: 'Follow your teams', text: 'Pick your teams and get their matches surfaced first when Sports opens.' },
-    ],
+    blurb: 'Sports is not on ALPHAPLAY yet.',
   },
 }
 
@@ -78,15 +66,6 @@ function SearchIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="11" cy="11" r="6.5" />
       <path d="m16 16 4.5 4.5" />
-    </svg>
-  )
-}
-
-function BellIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M18 16.5H6c1.2-1.6 1.8-3.4 1.8-6a4.2 4.2 0 0 1 8.4 0c0 2.6.6 4.4 1.8 6Z" />
-      <path d="M10 19.5a2.2 2.2 0 0 0 4 0" />
     </svg>
   )
 }
@@ -125,9 +104,10 @@ function AppShell() {
   const [searchValue, setSearchValue] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [searchRun, setSearchRun] = useState(0)
-  const [bellOpen, setBellOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const headerActionsRef = useRef(null)
+  const moreRef = useRef(null)
   const searchInputRef = useRef(null)
   const { user, status, sessionError, retrySessionCheck, logout } = useCustomerAuth()
   const { error: libraryError, clearError } = useCustomerLibrary()
@@ -136,7 +116,7 @@ function AppShell() {
     try { return !window.sessionStorage.getItem('alphaplay-intro-seen') } catch { return true }
   })
 
-  const isHomeBrowse = !watchRoute && page === 'browse' && tab === 'home'
+  const isHomeBrowse = !watchRoute && page === 'browse' && ['home','movies','tv'].includes(tab)
 
   useEffect(() => {
     if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return undefined
@@ -175,7 +155,7 @@ function AppShell() {
         setMobileMenuOpen(false)
         setProfileMenuOpen(false)
         setSearchOpen(false)
-        setBellOpen(false)
+        setMoreOpen(false)
       }
     }
     window.addEventListener('keydown', closeOnEscape)
@@ -186,8 +166,8 @@ function AppShell() {
     function closeOnOutsideClick(event) {
       if (!headerActionsRef.current?.contains(event.target)) {
         setProfileMenuOpen(false)
-        setBellOpen(false)
       }
+      if (!moreRef.current?.contains(event.target)) setMoreOpen(false)
     }
     document.addEventListener('pointerdown', closeOnOutsideClick)
     return () => document.removeEventListener('pointerdown', closeOnOutsideClick)
@@ -275,7 +255,7 @@ function AppShell() {
   function closeHeaderPopovers() {
     setMobileMenuOpen(false)
     setProfileMenuOpen(false)
-    setBellOpen(false)
+    setMoreOpen(false)
   }
 
   function goTab(t) {
@@ -420,18 +400,19 @@ function AppShell() {
 
   const navItems = [
     { id: 'home', label: 'Home', action: goHome },
-    { id: 'tv', label: 'TV Shows', action: () => goTab('tv') },
     { id: 'movies', label: 'Movies', action: () => goTab('movies') },
-    { id: 'games', label: 'Games', action: () => goTab('games') },
-    { id: 'livetv', label: 'LiveTV', action: () => goTab('livetv') },
-    { id: 'sports', label: 'Sports', action: () => goTab('sports') },
+    { id: 'tv', label: 'TV Shows', action: () => goTab('tv') },
     { id: 'anime', label: 'Anime', action: () => goTab('anime') },
     {
       id: 'my-list',
       label: 'My List',
       action: () => (user ? goLibrary('my-list') : openAuth('login')),
     },
-    { id: 'language', label: 'Browse by Language', action: () => goTab('language') },
+  ]
+  const moreItems = [
+    { id: 'games', label: 'Games', action: () => goTab('games') },
+    { id: 'livetv', label: 'Live TV', action: () => goTab('livetv') },
+    { id: 'sports', label: 'Sports', action: () => goTab('sports') },
   ]
 
   function isNavActive(id) {
@@ -464,6 +445,26 @@ function AppShell() {
                   {item.label}
                 </button>
               ))}
+              <div className={styles.moreWrap} ref={moreRef}>
+                <button
+                  type="button"
+                  className={`${styles.tab}${moreItems.some(item => isNavActive(item.id)) ? ` ${styles.active}` : ''}`}
+                  aria-expanded={moreOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setMoreOpen(open => !open)}
+                >
+                  More <span aria-hidden="true" className={styles.chevron}>⌄</span>
+                </button>
+                {moreOpen && (
+                  <div className={styles.moreMenu} role="menu" aria-label="More sections">
+                    {moreItems.map(item => (
+                      <button key={item.id} type="button" role="menuitem" className={styles.moreItem} onClick={item.action} aria-current={isNavActive(item.id) ? 'page' : undefined}>
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </nav>
           </div>
           <div className={styles.accountNav} ref={headerActionsRef}>
@@ -488,7 +489,7 @@ function AppShell() {
                 aria-label={searchOpen ? 'Search' : 'Open search'}
                 aria-expanded={searchOpen}
                 onClick={searchOpen ? undefined : () => {
-                  setBellOpen(false)
+                  setMoreOpen(false)
                   setProfileMenuOpen(false)
                   setSearchOpen(true)
                 }}
@@ -496,27 +497,6 @@ function AppShell() {
                 <SearchIcon />
               </button>
             </form>
-            <div className={styles.popoverWrap}>
-              <button
-                type="button"
-                className={styles.iconButton}
-                aria-label="Notifications"
-                aria-expanded={bellOpen}
-                aria-haspopup="dialog"
-                onClick={() => {
-                  setProfileMenuOpen(false)
-                  setBellOpen(open => !open)
-                }}
-              >
-                <BellIcon />
-              </button>
-              {bellOpen && (
-                <div className={styles.glassPopover} role="dialog" aria-label="Notifications">
-                  <strong>Notifications</strong>
-                  <p>No notifications yet. New releases and account updates will show up here.</p>
-                </div>
-              )}
-            </div>
             {status === 'loading' ? (
               <button type="button" className={styles.iconButton} aria-label="Checking account" disabled>
                 <ProfileAvatar user={null} className={styles.profileAvatar} />
@@ -531,7 +511,7 @@ function AppShell() {
                   aria-controls="profile-dropdown"
                   aria-label={`Account menu for ${user.profile?.displayName || 'your account'}`}
                   onClick={() => {
-                    setBellOpen(false)
+                    setMoreOpen(false)
                     setProfileMenuOpen(open => !open)
                   }}
                 >
@@ -672,8 +652,6 @@ function AppShell() {
                   <ComingSoon
                     title={placeholder.title}
                     blurb={placeholder.blurb}
-                    categories={placeholder.categories}
-                    features={placeholder.features}
                     onBrowseHome={goHome}
                   />
                 )
@@ -733,6 +711,7 @@ function AppShell() {
                 )
                 : (
                   <TV
+                    onContinueWatching={resumeActivity}
                     initialShow={tvLaunchShow}
                     initialEpisode={tvEpisodeLaunch}
                     onInitialShowHandled={() => {

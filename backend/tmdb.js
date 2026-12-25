@@ -283,6 +283,10 @@ export function createTmdbRouter({ tmdbApiKey, fetchImpl = globalThis.fetch }) {
     }
 
     addCategoryRoute('top-rated', 'top_rated')
+    if (type === 'tv') {
+      addCategoryRoute('airing-today', 'airing_today')
+      addCategoryRoute('on-air', 'on_the_air')
+    }
     if (type === 'movies') {
       addCategoryRoute('upcoming', 'upcoming')
       addCategoryRoute('recently-released', 'now_playing')

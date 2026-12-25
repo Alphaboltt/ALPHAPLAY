@@ -22,6 +22,7 @@ export default function CinematicHero({
   error = '',
   onRetry,
   previewEnabled = true,
+  mediaType = 'movie',
 }) {
   const [trailer, setTrailer] = useState(null)
   const [previewReady, setPreviewReady] = useState(false)
@@ -74,7 +75,7 @@ export default function CinematicHero({
       setTrailer({ movieId: item.id, video: null })
     }, TRAILER_LOOKUP_TIMEOUT_MS)
 
-    api.movieVideos(item.id, { signal: controller.signal })
+    (mediaType === 'tv' ? api.tvVideos(item.id, { signal: controller.signal }) : api.movieVideos(item.id, { signal: controller.signal }))
       .then(data => {
         if (active && !controller.signal.aborted) {
           window.clearTimeout(lookupTimeout)
@@ -175,7 +176,8 @@ export default function CinematicHero({
           videoId={trailerVideo.key}
           title={title}
           audibleAutoplay
-          visible={sectionVisible && pageVisible}
+          visible={sectionVisible}
+          muteWhenHidden
           muted={muted}
           onMutedChange={setMuted}
           chrome
@@ -194,12 +196,12 @@ export default function CinematicHero({
           ? <img className={styles.titleLogo} src={logoUrl} alt={title} />
           : <h1 className={styles.title}>{title}</h1>}
         <div className={styles.metadata}>
-          <span className={styles.metaItem}>Movie</span>
+          <span className={styles.metaItem}>{mediaType === 'tv' ? 'TV Show' : 'Movie'}</span>
           {genres.slice(0, 2).map(genre => (
             <span className={styles.metaItem} key={genre}>{genre}</span>
           ))}
           {year && <span className={styles.metaItem}>{year}</span>}
-          {details?.runtime > 0 && <span className={`${styles.metaItem} ${styles.metaRuntime}`}>{details.runtime} min</span>}
+          {mediaType !== 'tv' && details?.runtime > 0 && <span className={`${styles.metaItem} ${styles.metaRuntime}`}>{details.runtime} min</span>}
           {certification && <span className={styles.ratingPill}>{certification}</span>}
         </div>
         <div className={styles.actions}>
@@ -214,7 +216,7 @@ export default function CinematicHero({
 
       <span className={styles.rankBadge}>
         <span className={styles.rankMark} aria-hidden="true">A</span>
-        #{index + 1} in Movies Today
+        #{index + 1} in {mediaType === 'tv' ? 'Shows' : 'Movies'} Today
       </span>
 
       {!trailerPlaying && !previewReady && (

@@ -62,6 +62,9 @@ export default function TrailerPlayer({
   // Pause when scrolled out of view / tab hidden, resume when back,
   // without destroying the player (so playback continues, not restarts).
   visible = true,
+  // 1Flow hero behaviour: scrolling away mutes (video keeps playing),
+  // scrolling back unmutes. Tab hidden still pauses.
+  muteWhenHidden = false,
   muted: mutedPreference,
   onMutedChange,
   chrome = false,
@@ -141,7 +144,7 @@ export default function TrailerPlayer({
     if (!audibleAutoplay || !soundBlocked) return undefined
     const unlock = event => {
       if (event.target?.closest?.('[data-trailer-mute-toggle]')) return
-      if (userMutedRef.current) return
+      if (userMutedRef.current || !visibleRef.current) return
       const player = playerRef.current
       soundBlockedRef.current = false
       setSoundBlocked(false)
@@ -158,24 +161,32 @@ export default function TrailerPlayer({
     return () => events.forEach(name => window.removeEventListener(name, unlock, { capture: true }))
   }, [audibleAutoplay, soundBlocked])
 
-  // Scroll/tab visibility: pause out of view, resume back in view.
+  // Scroll: mute when hero leaves view (keeps playing), unmute on return
+  // unless viewer muted it. Tab hidden: pause, resume on return.
   useEffect(() => {
-    const nowVisible = visible && pageVisible
-    const becameVisible = nowVisible && !wasVisibleRef.current
-    const becameHidden = !nowVisible && wasVisibleRef.current
-    visibleRef.current = nowVisible
-    wasVisibleRef.current = nowVisible
+    const wasVisible = wasVisibleRef.current
+    visibleRef.current = visible
+    wasVisibleRef.current = visible
     const player = playerRef.current
     if (!player || endedRef.current) return
     try {
-      if (becameHidden) {
+      if (!pageVisible) {
         player.pauseVideo()
-      } else if (becameVisible) {
+      } else if (muteWhenHidden) {
+        if (!visible && wasVisible) {
+          player.mute(); setMuted(true)
+        } else if (visible && !wasVisible) {
+          player.playVideo()
+          if (!userMutedRef.current && !soundBlockedRef.current) { player.unMute(); player.setVolume?.(100); setMuted(false) }
+        }
+      } else if (!visible && wasVisible) {
+        player.pauseVideo()
+      } else if (visible && !wasVisible) {
         if (audibleAutoplay && !userMutedRef.current && !soundBlockedRef.current) player.unMute()
         player.playVideo()
       }
     } catch { /* player not ready; onReady honours visibleRef */ }
-  }, [visible, pageVisible, audibleAutoplay])
+  }, [visible, pageVisible, audibleAutoplay, muteWhenHidden])
 
   function replay() {
     const player = playerRef.current
@@ -281,9 +292,12 @@ export default function TrailerPlayer({
               startupTimer = window.setTimeout(fail, PLAYER_TIMEOUT_MS)
               requestBestAvailableQuality(event.target)
               try {
-                if (!visibleRef.current) {
+                if (!visibleRef.current && !muteWhenHidden) {
                   window.clearTimeout(startupTimer)
                   event.target.pauseVideo()
+                } else if (!visibleRef.current && muteWhenHidden) {
+                  requestMutedTrailerPlayback(event.target)
+                  setMuted(true)
                 } else if (userMutedRef.current || (mutedAutoplay && !audibleAutoplay)) {
                   requestMutedTrailerPlayback(event.target)
                   setMuted(true)
@@ -369,7 +383,7 @@ export default function TrailerPlayer({
       playerRef.current = null
       onPlayingChangeRef.current?.(false)
     }
-  }, [active, audibleAutoplay, mutedAutoplay, pauseForNotice, videoId])
+  }, [active, audibleAutoplay, mutedAutoplay, muteWhenHidden, pauseForNotice, videoId])
 
   if (status === 'unavailable') return null
 

@@ -80,6 +80,8 @@ export const api = {
   trendingTV: (page = 1, options) => tmdbFetch('/tv/trending', { page, window: 'week' }, options),
   popularTV: (page = 1, options) => tmdbFetch('/tv/popular', { page }, options),
   topRatedTV: (page = 1, options) => tmdbFetch('/tv/top-rated', { page }, options),
+  airingTodayTV: (page = 1, options) => tmdbFetch('/tv/airing-today', { page }, options),
+  onAirTV: (page = 1, options) => tmdbFetch('/tv/on-air', { page }, options),
   discoverTV: (params = {}, options) => tmdbFetch('/tv/discover', {
     page: params.page,
     genre: params.genre,

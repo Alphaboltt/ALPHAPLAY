@@ -620,3 +620,11 @@
     animation: none;
   }
 }
+
+/* Clean header: fewer links, secondary sections under More. */
+.moreWrap{position:relative}
+.chevron{display:inline-block;margin-left:.15rem;transform:translateY(-1px);font-size:.8em;opacity:.75}
+.moreMenu{position:absolute;top:calc(100% + .65rem);left:0;z-index:130;width:190px;padding:.45rem;border:1px solid var(--glass-border);border-radius:18px;background:var(--glass-bg-strong);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);animation:profile-dropdown-in 180ms ease-out}
+.moreItem{display:block;width:100%;min-height:44px;padding:.65rem .8rem;border:0;border-radius:12px;background:transparent;color:#e2e2e8;font-size:.88rem;font-weight:600;text-align:left}
+.moreItem:hover,.moreItem[aria-current="page"]{background:rgba(255,255,255,.1);color:#fff}
+@media (max-width:1020px){.moreWrap{grid-column:span 1}.moreMenu{position:static;width:100%;margin-top:.35rem;box-shadow:none}}
